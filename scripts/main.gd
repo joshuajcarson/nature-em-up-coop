@@ -47,11 +47,11 @@ func show_menu(message: String) -> void:
 	add_child(m)
 
 
-func _on_session_started(seed: int, players: Dictionary) -> void:
+func _on_session_started(seed_value: int, players: Dictionary) -> void:
 	_clear()
 	var s := Session.new()
 	s.name = "Session"  # same node path on every peer so RPCs resolve
-	s.setup(seed, players)
+	s.setup(seed_value, players)
 	s.exited.connect(func():
 		Game.leave()
 		show_menu(""))

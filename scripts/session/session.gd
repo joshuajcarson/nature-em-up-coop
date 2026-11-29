@@ -11,14 +11,11 @@ const Fx := preload("res://scripts/session/fx.gd")
 const World := preload("res://scripts/session/world.gd")
 const Hud := preload("res://scripts/session/hud.gd")
 
-const SITES_TO_OPEN_GROVE := 3
-const COMBO_WINDOW := 2.5
-const CONTACT_DAMAGE := 8.0
-const RESPAWN_TIME := 3.0
-const GROVE_GATHER_TIME := 2.0
+const COOLDOWN_SLACK := 0.1   # network jitter allowed on a client's cooldown
+const POS_SLACK := 48.0       # how far a client's cast position may be from the host's copy
 
 var run_seed := 0
-var roster := {}   # peer -> {class, basic, skill, special}
+var party := {}    # peer -> loadout {class, basic, skill, special}
 var world: World
 var players := {}  # peer -> Player
 var enemies := {}  # id -> Enemy
@@ -27,6 +24,7 @@ var charges := {}  # peer -> special charge, 0..Roster.CHARGE_MAX
 var combos := {}   # peer -> int
 var hps := {}      # peer -> float
 var sites_done := 0
+var sites_needed := 0  # to open the grove
 var elapsed := 0.0
 var ended := false
 var hud: Hud
@@ -49,9 +47,9 @@ var _bot_deadline := 0.0
 var _pending := {}   # peer -> {at, dir}: special waiting for a charged partner
 
 
-func setup(seed_value: int, party: Dictionary) -> void:
+func setup(seed_value: int, loadouts: Dictionary) -> void:
 	run_seed = seed_value
-	roster = party
+	party = loadouts
 
 
 func _ready() -> void:
@@ -60,18 +58,16 @@ func _ready() -> void:
 	world.z_index = -10
 	add_child(world)
 	world.generate(run_seed)
+	sites_needed = mini(Roster.SITES_TO_OPEN_GROVE, world.sites.size())
 
-	var ids := roster.keys()
+	var ids := party.keys()
 	ids.sort()
 	for n in ids.size():
 		var id: int = ids[n]
 		var p := Player.new()
 		p.name = "P%d" % id
 		p.peer_id = id
-		p.class_id = roster[id]["class"]
-		p.basic_id = roster[id].basic
-		p.skill_id = roster[id].skill
-		p.special_id = roster[id].special
+		p.choice = party[id]
 		p.session = self
 		p.is_local = id == multiplayer.get_unique_id()
 		p.bot = Game.args.has("bot_seconds")
@@ -109,7 +105,7 @@ func local_player():
 
 
 func grove_open() -> bool:
-	return sites_done >= mini(SITES_TO_OPEN_GROVE, world.sites.size())
+	return sites_done >= sites_needed
 
 
 func charge_of(id: int) -> float:
@@ -131,7 +127,7 @@ func aim(from: Vector2, facing: Vector2, reach: float) -> Vector2:
 
 
 func combo_mult(id: int) -> float:
-	return 1.0 + mini(combos.get(id, 0), 30) * 0.1
+	return 1.0 + mini(combos.get(id, 0), Roster.COMBO_CAP) * Roster.COMBO_STEP
 
 
 func _physics_process(delta: float) -> void:
@@ -173,8 +169,8 @@ func request_ability(ability: String, pos: Vector2, dir: Vector2) -> void:
 	_to_host("_req_ability", [ability, pos, dir])
 
 
-func request_special(pos: Vector2, dir: Vector2) -> void:
-	_to_host("_req_special", [pos, dir])
+func request_special(dir: Vector2) -> void:
+	_to_host("_req_special", [dir])
 
 
 @rpc("any_peer", "reliable")
@@ -184,31 +180,23 @@ func _req_ability(ability: String, pos: Vector2, dir: Vector2) -> void:
 	if not multiplayer.is_server() or p == null or p.dead or ended:
 		return
 	# trust boundary: only abilities in this player's loadout, at most once per cooldown
-	if ability != p.basic_id and ability != p.skill_id:
+	if ability != p.choice.basic and ability != p.choice.skill:
 		return
 	var key := "%d:%s" % [id, ability]
-	if _ready_at.get(key, 0.0) > elapsed + 0.1:
+	if _ready_at.get(key, 0.0) > elapsed + COOLDOWN_SLACK:
 		return
 	var ab: Dictionary = Roster.ABILITIES[ability]
 	_ready_at[key] = elapsed + ab.cooldown
-	if pos.distance_to(p.position) > 48.0:
-		pos = p.position
-	dir = dir.normalized() if dir.length() > 0.01 else Vector2.DOWN
-	_fx.rpc(ab, pos, dir)
-	if ab.shape == "zone":
-		_zones.append({"owner": id, "ab": ab, "pos": pos, "left": ab.duration, "tick": 0.0})
-	else:
-		_resolve([p.class_id], ab, pos, dir, [id])
+	_cast(p, ab, pos if pos.distance_to(p.position) <= POS_SLACK else p.position, dir)
 
 
 @rpc("any_peer", "reliable")
-func _req_special(_pos: Vector2, dir: Vector2) -> void:
+func _req_special(dir: Vector2) -> void:
 	var id := _sender()
 	var p = players.get(id)
 	# trust boundary: needs a full charge; position always comes from the host's copy of the player
 	if not multiplayer.is_server() or p == null or p.dead or ended or _pending.has(id) or charge_of(id) < Roster.CHARGE_MAX:
 		return
-	dir = dir.normalized() if dir.length() > 0.01 else Vector2.DOWN
 	for other in _pending:
 		if players.has(other) and not players[other].dead:
 			_pending.erase(other)
@@ -223,13 +211,19 @@ func _req_special(_pos: Vector2, dir: Vector2) -> void:
 
 func _fire_special(p, dir: Vector2) -> void:
 	charges[p.peer_id] = 0.0
-	var ab: Dictionary = Roster.ABILITIES[p.special_id]
-	_fx.rpc(ab, p.position, dir)
+	var ab: Dictionary = Roster.ABILITIES[p.choice.special]
 	_special_done.rpc(ab.name, false)
+	_cast(p, ab, p.position, dir)
+
+
+## Host: show an ability and apply it (now, or over time for zones).
+func _cast(p, ab: Dictionary, pos: Vector2, dir: Vector2) -> void:
+	dir = dir.normalized() if dir.length() > 0.01 else Vector2.DOWN
+	_fx.rpc(ab, pos, dir)
 	if ab.shape == "zone":
-		_zones.append({"owner": p.peer_id, "ab": ab, "pos": p.position, "left": ab.duration, "tick": 0.0})
+		_zones.append({"owner": p.peer_id, "ab": ab, "pos": pos, "left": ab.duration, "tick": 0.0})
 	else:
-		_resolve([p.class_id], ab, p.position, dir, [p.peer_id])
+		_resolve([p.class_id], ab, pos, dir, [p.peer_id])
 
 
 ## Both partners pressed Special inside the sync window: the pair's joint attack erupts around each of them.
@@ -237,12 +231,13 @@ func _fire_joint(a, b) -> void:
 	charges[a.peer_id] = 0.0
 	charges[b.peer_id] = 0.0
 	var j: Dictionary = Roster.joint_for(a.class_id, b.class_id).duplicate()
-	score += 300
+	var fx := j.duplicate()
+	fx.shape = "joint"
+	j.shape = "circle"
+	score += Roster.SCORE.joint
 	_special_done.rpc(j.name, true)
 	for q in [a, b]:
-		j.shape = "joint"
-		_fx.rpc(j, q.position, Vector2.DOWN)
-		j.shape = "circle"
+		_fx.rpc(fx, q.position, Vector2.DOWN)
 		_resolve([a.class_id, b.class_id], j, q.position, Vector2.DOWN, [a.peer_id, b.peer_id])
 
 
@@ -279,7 +274,7 @@ func _resolve(classes: Array, ab: Dictionary, pos: Vector2, dir: Vector2, scorer
 	var res := world.cleanse(bounds, shape, func(type: String): return ab.cleanse * best_mult.call(type))
 	if not res.cleared.is_empty():
 		for i in res.cleared:
-			score += int(10.0 * best_mult.call(world.pollution_type(i)) * cm)
+			score += int(Roster.SCORE.cell * best_mult.call(world.pollution_type(i)) * cm)
 		_cleared.rpc(res.cleared)
 	var enemy_hits := 0
 	for e in enemies.values():
@@ -287,13 +282,13 @@ func _resolve(classes: Array, ab: Dictionary, pos: Vector2, dir: Vector2, scorer
 			e.hp -= ab.damage * best_mult.call(e.type)
 			enemy_hits += 1
 			if e.hp <= 0.0:
-				score += int((300 if e.elite else 50) * cm)
+				score += int(Roster.SCORE["elite_kill" if e.elite else "kill"] * cm)
 				_enemy_dead.rpc(e.id)
 	var gained := enemy_hits + (1 if res.hits > 0 else 0)
 	if gained > 0:
 		for id in scorers:
 			combos[id] = combos.get(id, 0) + gained
-			_combo_t[id] = COMBO_WINDOW
+			_combo_t[id] = Roster.COMBO_WINDOW
 			charges[id] = minf(Roster.CHARGE_MAX, charge_of(id) + gained * Roster.CHARGE_PER_HIT)
 
 
@@ -331,19 +326,19 @@ func _host_tick(delta: float) -> void:
 		_site_check_t = 0.25
 		for i in world.sites.size():
 			var s: Dictionary = world.sites[i]
-			if s.done or s.remaining > s.cells * 0.15:
+			if s.done or s.remaining > s.cells * Roster.SITE_DONE_FRACTION:
 				continue
 			if enemies.values().any(func(e): return e.site == i):
 				continue
-			score += 1500 if s.event else 500
+			score += Roster.SCORE["event_site" if s.event else "site"]
 			_cleared_types[s.type] = true
 			_site_done.rpc(i, world.remaining_cells(i))
 
 	if grove_open():
 		var alive := players.values().filter(func(p): return not p.dead)
-		if not alive.is_empty() and alive.all(func(p): return p.position.distance_to(world.grove_center) <= 44.0):
+		if not alive.is_empty() and alive.all(func(p): return p.position.distance_to(world.grove_center) <= Roster.GROVE_GATHER_RADIUS):
 			_grove_t += delta
-			if _grove_t >= GROVE_GATHER_TIME:
+			if _grove_t >= Roster.GROVE_GATHER_TIME:
 				_end.rpc({"score": score, "time": elapsed, "sites": sites_done, "of": world.sites.size(),
 					"types": _cleared_types.keys(), "event": world.sites.any(func(s): return s.event and s.done)})
 				return
@@ -360,14 +355,14 @@ func _host_tick(delta: float) -> void:
 			ids.append(e.id)
 			pos.append(e.position)
 			hp.append(e.hp)
-		_snap.rpc(ids, pos, hp, score, charges, combos, hps, elapsed, sites_done)
+		_snap.rpc(ids, pos, hp, score, charges, combos, hps, elapsed)
 
 
 func _enemy_ai(delta: float) -> void:
 	for e in enemies.values():
 		e.hit_cd -= delta
 		var target = null
-		var reach := 160.0 if e.elite else 120.0
+		var reach: float = Roster.ELITE.aggro if e.elite else Roster.ENEMY_AGGRO
 		for p in players.values():
 			var d: float = p.position.distance_to(e.position)
 			if not p.dead and d < reach:
@@ -381,7 +376,7 @@ func _enemy_ai(delta: float) -> void:
 			if e.wander_t <= 0.0:
 				e.wander_t = randf_range(1.0, 2.0)
 				e.wander = Vector2.from_angle(randf() * TAU) if randf() < 0.7 else Vector2.ZERO
-			if e.position.distance_to(e.home) > 48.0:
+			if e.position.distance_to(e.home) > Roster.ENEMY_LEASH:
 				e.wander = (e.home - e.position).normalized()
 			dir = e.wander * 0.5
 		var step: Vector2 = dir * e.speed() * delta
@@ -389,16 +384,16 @@ func _enemy_ai(delta: float) -> void:
 			e.position.x += step.x
 		if e.flies() or world.is_walkable(e.position + Vector2(0, step.y)):
 			e.position.y += step.y
-		if target and e.hit_cd <= 0.0 and e.position.distance_to(target.position) < (18.0 if e.elite else 11.0):
-			e.hit_cd = 0.9
-			_damage_player(target.peer_id, CONTACT_DAMAGE * (2.0 if e.elite else 1.0))
+		if target and e.hit_cd <= 0.0 and e.position.distance_to(target.position) < (Roster.ELITE.reach if e.elite else Roster.ENEMY_REACH):
+			e.hit_cd = Roster.ENEMY_HIT_COOLDOWN
+			_damage_player(target.peer_id, Roster.CONTACT_DAMAGE * (Roster.ELITE.damage if e.elite else 1.0))
 
 
 func _damage_player(id: int, dmg: float) -> void:
 	hps[id] = maxf(0.0, hps[id] - dmg)
 	if hps[id] <= 0.0 and not players[id].dead:
 		combos[id] = 0
-		_respawn_t[id] = RESPAWN_TIME
+		_respawn_t[id] = Roster.RESPAWN_TIME
 		_player_down.rpc(id)
 
 
@@ -441,7 +436,7 @@ func _site_done(i: int, leftover: PackedInt32Array) -> void:
 	sites_done += 1
 	var s: Dictionary = world.sites[i]
 	hud.toast("%s cleansed!%s" % [Roster.POLLUTION[s.type].name, "  Seed Vault recovered!" if s.event else ""])
-	if grove_open() and sites_done == mini(SITES_TO_OPEN_GROVE, world.sites.size()):
+	if grove_open() and sites_done == sites_needed:
 		hud.toast("The Rebirth Grove has awakened. Gather there to finish, or keep cleansing for score.")
 
 
@@ -474,7 +469,7 @@ func _special_done(ability_name: String, joint: bool) -> void:
 
 
 @rpc("authority", "unreliable_ordered")
-func _snap(ids: PackedInt32Array, pos: PackedVector2Array, hp: PackedFloat32Array, s: int, ch: Dictionary, c: Dictionary, p_hp: Dictionary, t: float, done: int) -> void:
+func _snap(ids: PackedInt32Array, pos: PackedVector2Array, hp: PackedFloat32Array, s: int, ch: Dictionary, c: Dictionary, p_hp: Dictionary, t: float) -> void:
 	for n in ids.size():
 		var e = enemies.get(ids[n])
 		if e:
@@ -504,6 +499,8 @@ func _on_peer_left(id: int) -> void:
 		hud.toast("%s left the party" % Roster.CLASSES[players[id].class_id].name)
 		players[id].queue_free()
 		players.erase(id)
+		for d in [hps, charges, combos, _pending, _respawn_t, _combo_t]:
+			d.erase(id)
 
 
 # ---------------------------------------------------------------- bot helpers (tests)

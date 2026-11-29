@@ -2,8 +2,8 @@
 
     python tools/art/make_placeholder_art.py
 
-Writes art/generated/tiles.png (16x16 atlas, order = TILES below, mirrored in
-scripts/session/world.gd) and one 2-frame 32x16 sheet per sprite.
+Writes art/generated/tiles.png (16x16 atlas, in the order tiles() returns them, which must match the tile
+enum in scripts/session/world.gd and TILE_COLORS in hud.gd) and one 2-frame 32x16 sheet per sprite.
 Replace any file with a Forge-made one via tools/art/forge_generate.py; keep names and sizes.
 """
 import random

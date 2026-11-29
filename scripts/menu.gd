@@ -16,7 +16,6 @@ var _lobby_label: Label
 var _start_btn: Button
 var _msg: Label
 var _addr: LineEdit
-var _menu_box: VBoxContainer
 
 
 func _ready() -> void:
@@ -80,19 +79,17 @@ func _ready() -> void:
 	var p := Game.profile
 	root.add_child(_label("Seeds %d   ·   Best score %d   ·   First clears %d/%d" % [p.seeds, p.best_score, p.first_clears.size(), Roster.CLASSES.size() * Roster.POLLUTION.size()], 6, "straw"))
 
-	_menu_box = VBoxContainer.new()
-	root.add_child(_menu_box)
-	var row2 := HBoxContainer.new()
-	row2.alignment = BoxContainer.ALIGNMENT_CENTER
-	_menu_box.add_child(row2)
-	_button(row2, "Play solo", func(): Game.solo(); Game.start_session())
-	_button(row2, "Host co-op", _host)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	root.add_child(buttons)
+	_button(buttons, "Play solo", func(): Game.solo(); Game.start_session())
+	_button(buttons, "Host co-op", _host)
 	_addr = LineEdit.new()
 	_addr.text = "127.0.0.1"
 	_addr.custom_minimum_size.x = 80
-	row2.add_child(_addr)
-	_button(row2, "Join", _join)
-	_button(row2, "Quit", get_tree().quit)
+	buttons.add_child(_addr)
+	_button(buttons, "Join", _join)
+	_button(buttons, "Quit", get_tree().quit)
 
 	_lobby_label = _label("", 6, "white")
 	root.add_child(_lobby_label)
@@ -169,9 +166,7 @@ func _refresh_choice(changed: String) -> void:
 	_name.text = "%s · %s" % [c.name, c.theme]
 	var strong := ", ".join(c.strong.keys().map(func(k): return Roster.POLLUTION[k].name))
 	var weak := ", ".join(c.weak.keys().map(func(k): return Roster.POLLUTION[k].name))
-	_blurb.text = "%s
-Strong: %s
-Weak: %s" % [c.blurb, strong, weak]
+	_blurb.text = "%s\nStrong: %s\nWeak: %s" % [c.blurb, strong, weak]
 	_look.set_choice(choice)
 
 

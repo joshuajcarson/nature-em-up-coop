@@ -1,16 +1,9 @@
 extends Node2D
 ## A pollution creature. The host runs its AI (session.gd); clients only interpolate.
 
-const STATS := {
-	"sludgeling": {"speed": 30.0, "hp": 30.0, "flies": false},
-	"blightmoth": {"speed": 46.0, "hp": 22.0, "flies": true},
-	"frostwraith": {"speed": 38.0, "hp": 34.0, "flies": true},
-	"dusthusk": {"speed": 34.0, "hp": 40.0, "flies": false},
-}
-
 var id := 0
 var type := "toxic"        # pollution type
-var kind := "sludgeling"   # sprite / stats
+var kind := "sludgeling"   # sprite name
 var site := 0
 var elite := false
 var hp := 30.0
@@ -30,7 +23,7 @@ func setup(enemy_id: int, spawn: Dictionary) -> void:
 	kind = Roster.POLLUTION[type].enemy
 	site = spawn.site
 	elite = spawn.elite
-	max_hp = STATS[kind].hp * (4.0 if elite else 1.0)
+	max_hp = Roster.POLLUTION[type].hp * (Roster.ELITE.hp if elite else 1.0)
 	hp = max_hp
 	position = spawn.pos
 	home = position
@@ -48,11 +41,11 @@ func _ready() -> void:
 
 
 func speed() -> float:
-	return STATS[kind].speed * (0.8 if elite else 1.0)
+	return Roster.POLLUTION[type].speed * (Roster.ELITE.speed if elite else 1.0)
 
 
 func flies() -> bool:
-	return STATS[kind].flies
+	return Roster.POLLUTION[type].flies
 
 
 func _process(delta: float) -> void:

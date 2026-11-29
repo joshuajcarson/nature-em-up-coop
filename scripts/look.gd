@@ -5,10 +5,7 @@ extends Node2D
 ##   skill   -> a small mote orbiting the character
 ##   special -> a ground ring that pulses when the special is charged
 
-var class_id := "mycelia"
-var basic := ""
-var skill := ""
-var special := ""
+var choice := {}  # loadout {class, basic, skill, special}
 var charged := false
 var sprite := Sprite2D.new()
 var _mote := Node2D.new()  # skill mark, a child so it draws above the sprite
@@ -20,17 +17,13 @@ func _ready() -> void:
 	sprite.offset = Vector2(0, -8)
 	add_child(sprite)
 	add_child(_mote)
-	_mote.draw.connect(func(): _mote.draw_circle(Vector2.ZERO, 1.5, _col(skill)))
-	set_choice(Roster.default_choice(class_id) if basic == "" else {"class": class_id, "basic": basic, "skill": skill, "special": special})
+	_mote.draw.connect(func(): _mote.draw_circle(Vector2.ZERO, 1.5, _col(choice.skill)))
 
 
-func set_choice(choice: Dictionary) -> void:
-	class_id = choice["class"]
-	basic = choice.basic
-	skill = choice.skill
-	special = choice.special
-	sprite.texture = load("res://art/generated/%s.png" % Roster.CLASSES[class_id].sprite)
-	sprite.self_modulate = Color.WHITE.lerp(_col(basic), 0.3)
+func set_choice(loadout: Dictionary) -> void:
+	choice = loadout
+	sprite.texture = load("res://art/generated/%s.png" % Roster.CLASSES[choice["class"]].sprite)
+	sprite.self_modulate = Color.WHITE.lerp(_col(choice.basic), 0.3)
 	queue_redraw()
 
 
@@ -50,5 +43,5 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.45))
 	draw_circle(Vector2.ZERO, 6, Color(Game.col("ink"), 0.45))
 	var ring := 0.6 + (0.25 + 0.15 * sin(_t * 8.0) if charged else 0.0)
-	draw_arc(Vector2.ZERO, 8, 0, TAU, 20, Color(_col(special), ring), 1.0 if not charged else 2.0)
+	draw_arc(Vector2.ZERO, 8, 0, TAU, 20, Color(_col(choice.special), ring), 1.0 if not charged else 2.0)
 	draw_set_transform(Vector2.ZERO)

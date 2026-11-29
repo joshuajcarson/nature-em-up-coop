@@ -3,15 +3,44 @@ class_name Roster
 ## Tuning lives here so designers can edit numbers without touching logic.
 
 const POLLUTION := {
-	"toxic": {"name": "Chemical Sludge", "enemy": "sludgeling", "tile": 7,
+	"toxic": {"name": "Chemical Sludge", "enemy": "sludgeling", "tile": 7, "speed": 30.0, "hp": 30.0, "flies": false,
 		"lore": "Spilled agro-chemicals and nerve-agent stockpiles soaked the lowlands."},
-	"blight": {"name": "Engineered Blight", "enemy": "blightmoth", "tile": 8,
+	"blight": {"name": "Engineered Blight", "enemy": "blightmoth", "tile": 8, "speed": 46.0, "hp": 22.0, "flies": true,
 		"lore": "A crop-killing bioweapon that still drifts on the wind as spores."},
-	"frost": {"name": "Nuclear Winter", "enemy": "frostwraith", "tile": 9,
+	"frost": {"name": "Nuclear Winter", "enemy": "frostwraith", "tile": 9, "speed": 38.0, "hp": 34.0, "flies": true,
 		"lore": "Ash-choked skies froze the uplands; the cold remembers the bombs."},
-	"barren": {"name": "Dust Wasteland", "enemy": "dusthusk", "tile": 10,
+	"barren": {"name": "Dust Wasteland", "enemy": "dusthusk", "tile": 10, "speed": 34.0, "hp": 40.0, "flies": false,
 		"lore": "Farmland stripped of soil by runaway heat and endless monoculture."},
 }
+
+## Run rules
+const SITE_COUNT := 6
+const SITES_TO_OPEN_GROVE := 3
+const SITE_DONE_FRACTION := 0.15  # a site is cleansed once this share of its pollution is left and its creatures are gone
+const GROVE_GATHER_RADIUS := 44.0
+const GROVE_GATHER_TIME := 2.0
+const RESPAWN_TIME := 3.0
+const COMBO_WINDOW := 2.5
+const COMBO_CAP := 30
+const COMBO_STEP := 0.1           # score multiplier = 1 + min(combo, COMBO_CAP) * COMBO_STEP
+
+## Score, and the Seeds it turns into after a run
+const SCORE := {"cell": 10, "kill": 50, "elite_kill": 300, "site": 500, "event_site": 1500, "joint": 300}
+const SCORE_PER_SEED := 100
+const FIRST_CLEAR_SEEDS := 50
+
+## Player movement
+const DASH_SPEED := 3.0
+const DASH_TIME := 0.15
+const DASH_COOLDOWN := 0.8
+
+## Creatures (per-type speed/hp/flies live in POLLUTION)
+const CONTACT_DAMAGE := 8.0
+const ENEMY_HIT_COOLDOWN := 0.9
+const ENEMY_AGGRO := 120.0
+const ENEMY_LEASH := 48.0         # wanders back home past this distance
+const ENEMY_REACH := 11.0         # contact distance
+const ELITE := {"hp": 4.0, "speed": 0.8, "damage": 2.0, "aggro": 160.0, "reach": 18.0}
 
 ## strong/weak multiply both cleansing and damage against that pollution type.
 const CLASSES := {
@@ -43,6 +72,7 @@ const CHARGE_PER_HIT := 1.5
 const SPECIAL_SYNC_WINDOW := 0.6
 ## Basic attacks that aim (line, cone, projectile) lock onto the nearest creature within reach + this.
 const AUTO_AIM_SLACK := 24.0
+const SPECIAL_AIM_REACH := 200.0
 
 ## shape: circle (around caster), line, cone, projectile, zone (lingering circle).
 ## color is the ability's effect colour and its mild mark on the character (see look.gd).

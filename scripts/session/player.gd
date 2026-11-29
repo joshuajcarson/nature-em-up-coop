@@ -3,10 +3,9 @@ extends Node2D
 ## co-op); everyone else interpolates. Abilities are requested from the host, which resolves them.
 
 var peer_id := 1
-var class_id := "mycelia"
-var basic_id := "spore_burst"
-var skill_id := "mycelium_bloom"
-var special_id := "great_decomposer"
+var choice := {}          # loadout {class, basic, skill, special}, set by session.gd
+var class_id: String:
+	get: return choice["class"]
 var is_local := false
 var bot := false          # test mode: drives itself
 var dead := false
@@ -27,10 +26,7 @@ var _bot_goal := Vector2.INF
 
 
 func _ready() -> void:
-	_look.class_id = class_id
-	_look.basic = basic_id
-	_look.skill = skill_id
-	_look.special = special_id
+	_look.set_choice(choice)
 	add_child(_look)
 	_target_pos = position
 
@@ -79,11 +75,11 @@ func _local_control(delta: float) -> void:
 	var speed: float = Roster.CLASSES[class_id].speed
 	if _dash_time > 0.0:
 		_dash_time -= delta
-		speed *= 3.0
+		speed *= Roster.DASH_SPEED
 		dir = facing
 	elif (Input.is_action_just_pressed("dash") and not bot) and _dash_cd <= 0.0:
-		_dash_time = 0.15
-		_dash_cd = 0.8
+		_dash_time = Roster.DASH_TIME
+		_dash_cd = Roster.DASH_COOLDOWN
 	var step := dir.limit_length(1.0) * speed * delta
 	# axis-separated so you slide along walls
 	if session.world.is_walkable(position + Vector2(step.x, 0)):
@@ -92,12 +88,12 @@ func _local_control(delta: float) -> void:
 		position.y += step.y
 
 	if _wants("attack"):
-		_use(basic_id)
+		_use(choice.basic)
 	if _wants("skill"):
-		_use(skill_id)
+		_use(choice.skill)
 	if _wants("special") and session.charge_of(peer_id) >= Roster.CHARGE_MAX and _cooldowns.get("special", 0.0) <= 0.0:
 		_cooldowns["special"] = Roster.SPECIAL_SYNC_WINDOW + 0.4  # no resend while the host decides
-		session.request_special(position, session.aim(position, facing, 200.0))
+		session.request_special(session.aim(position, facing, Roster.SPECIAL_AIM_REACH))
 
 
 func _wants(action: String) -> bool:
@@ -112,7 +108,7 @@ func _use(ability: String) -> void:
 	var ab: Dictionary = Roster.ABILITIES[ability]
 	_cooldowns[ability] = ab.cooldown
 	var dir := facing
-	if ability == basic_id and ab.shape in ["line", "cone", "projectile"]:
+	if ability == choice.basic and ab.shape in ["line", "cone", "projectile"]:
 		dir = session.aim(position, facing, ab.get("length", ab.get("range", ab.get("radius", 40.0))) + Roster.AUTO_AIM_SLACK)
 		facing = dir
 	session.request_ability(ability, position, dir)

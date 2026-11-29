@@ -53,16 +53,15 @@ func _process(delta: float) -> void:
 	var me = session.local_player()
 	var t := int(session.elapsed)
 	_score.text = "Score %d   x%.1f combo   %d:%02d" % [session.score, session.combo_mult(me.peer_id) if me else 1.0, t / 60, t % 60]
-	var need := mini(session.SITES_TO_OPEN_GROVE, session.world.sites.size())
 	if session.grove_open():
 		_objective.text = "Rebirth Grove open: gather there to finish  ·  sites %d/%d" % [session.sites_done, session.world.sites.size()]
 		_objective.add_theme_color_override("font_color", Game.col("lime"))
 	else:
-		_objective.text = "Cleanse polluted sites %d/%d to wake the Grove" % [session.sites_done, need]
+		_objective.text = "Cleanse polluted sites %d/%d to wake the Grove" % [session.sites_done, session.sites_needed]
 	if me:
 		var hp: float = session.hps.get(me.peer_id, 0.0)
 		var lines := ["HP %d/%d%s" % [hp, Roster.CLASSES[me.class_id].hp, "   DOWN - regrowing..." if me.dead else ""]]
-		var skill: String = me.skill_id
+		var skill: String = me.choice.skill
 		var cd: float = me.cooldown_left(skill)
 		lines.append("%s: %s" % [Roster.ABILITIES[skill].name, "ready (K / X)" if cd <= 0.0 else "%.1fs" % cd])
 		var charge: float = session.charge_of(me.peer_id)
@@ -70,7 +69,7 @@ func _process(delta: float) -> void:
 		var ready := ""
 		if charge >= Roster.CHARGE_MAX:
 			ready = "  READY (E / Y)" + ("  partner ready too: press together!" if session.partner_charged(me.peer_id) else "")
-		lines.append("%s [%s%s]%s" % [Roster.ABILITIES[me.special_id].name, "#".repeat(bar), "-".repeat(10 - bar), ready])
+		lines.append("%s [%s%s]%s" % [Roster.ABILITIES[me.choice.special].name, "#".repeat(bar), "-".repeat(10 - bar), ready])
 		var cell: int = session.world.cell_at(me.position)
 		var type: String = session.world.pollution_type(cell) if cell >= 0 and session.world.is_polluted(cell) else ""
 		if type != "":
@@ -116,7 +115,8 @@ func show_results(r: Dictionary, lines: Array) -> void:
 
 
 class Minimap extends Control:
-	const TILE_COLORS := ["soil", "soil", "leaf", "leaf_light", "water", "leaf_dark", "grey", "toxic", "blight", "frost", "sand", "lime"]
+	const TILE_COLORS := [  # one per world.gd tile enum value, same order
+		"soil", "soil", "leaf", "leaf_light", "water", "leaf_dark", "grey", "toxic", "blight", "frost", "sand", "lime"]
 	var session
 	var _img: Image
 	var _tex: ImageTexture

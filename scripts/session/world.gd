@@ -16,14 +16,14 @@ var sites := []                       # {type, center: Vector2, cells, remaining
 var spawns := []                      # {site, type, pos, elite}
 var grove_center: Vector2
 var layer := TileMapLayer.new()
-var astar := AStarGrid2D.new()  # used by test bots; handy later for AI companions
+var astar := AStarGrid2D.new()  # used by test bots
 
 
-func generate(seed: int, site_count := 6) -> void:
+func generate(seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = seed_value
 	var noise := FastNoiseLite.new()
-	noise.seed = seed
+	noise.seed = seed_value
 	noise.frequency = 0.08
 	var n := W * H
 	cells.resize(n)
@@ -51,14 +51,14 @@ func generate(seed: int, site_count := 6) -> void:
 	# sites: every pollution type at least once, spread apart, away from the grove
 	var types: Array = Roster.POLLUTION.keys()
 	var bag := []
-	while bag.size() < site_count:
+	while bag.size() < Roster.SITE_COUNT:
 		bag.append_array(types)
 	for i in range(bag.size() - 1, 0, -1):  # seeded shuffle (Array.shuffle uses the global RNG)
 		var j := rng.randi_range(0, i)
 		var tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp
 	var centers: Array[Vector2i] = []
 	var tries := 0
-	while centers.size() < site_count and tries < 2000:
+	while centers.size() < Roster.SITE_COUNT and tries < 2000:
 		tries += 1
 		var c := Vector2i(rng.randi_range(8, W - 9), rng.randi_range(7, H - 8))
 		if c.distance_to(gc) < 12 or centers.any(func(o): return o.distance_to(c) < 15):
@@ -135,11 +135,10 @@ func pollution_type(i: int) -> String:
 
 
 ## Host only. Subtracts cleansing from polluted cells inside `shape` (Callable(Vector2)->bool,
-## bounded by `bounds`). `power` is Callable(type: String)->float. Returns {cleared, hits, amount}.
+## bounded by `bounds`). `power` is Callable(type: String)->float. Returns {cleared, hits}.
 func cleanse(bounds: Rect2, shape: Callable, power: Callable) -> Dictionary:
 	var cleared := PackedInt32Array()
 	var hits := 0
-	var amount := 0.0
 	for y in range(maxi(0, floori(bounds.position.y / T)), mini(H, ceili(bounds.end.y / T))):
 		for x in range(maxi(0, floori(bounds.position.x / T)), mini(W, ceili(bounds.end.x / T))):
 			var i := y * W + x
@@ -148,12 +147,11 @@ func cleanse(bounds: Rect2, shape: Callable, power: Callable) -> Dictionary:
 			if not shape.call((Vector2(x, y) + Vector2(0.5, 0.5)) * T):
 				continue
 			var p: float = power.call(pollution_type(i))
-			amount += minf(p, toxicity[i])
 			toxicity[i] -= p
 			hits += 1
 			if toxicity[i] <= 0.0:
 				cleared.append(i)
-	return {"cleared": cleared, "hits": hits, "amount": amount}
+	return {"cleared": cleared, "hits": hits}
 
 
 ## All peers: flip cleared cells to new growth.

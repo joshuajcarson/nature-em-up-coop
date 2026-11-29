@@ -16,6 +16,7 @@ var profile := {"seeds": 0, "best_score": 0, "runs": 0, "first_clears": {}}
 var local_choice := Roster.default_choice("mycelia")
 var lobby := {}  # peer_id -> {"class", "basic", "skill", "special"}
 var args := {}   # user cmdline args after "--": --flag or --key=value
+var in_session := false
 
 
 func _ready() -> void:
@@ -93,13 +94,13 @@ func save_profile() -> void:
 ## Applies a finished session to the local profile; returns lines describing what was earned.
 func award(score: int, class_id: String, cleansed_types: Array) -> Array:
 	var lines := []
-	var seeds := score / 100
+	var seeds := score / Roster.SCORE_PER_SEED
 	for t in cleansed_types:
 		var key := "%s:%s" % [class_id, t]
 		if not profile.first_clears.has(key):
 			profile.first_clears[key] = true
-			seeds += 50
-			lines.append("First clear: %s as %s (+50 seeds)" % [Roster.POLLUTION[t].name, Roster.CLASSES[class_id].name])
+			seeds += Roster.FIRST_CLEAR_SEEDS
+			lines.append("First clear: %s as %s (+%d seeds)" % [Roster.POLLUTION[t].name, Roster.CLASSES[class_id].name, Roster.FIRST_CLEAR_SEEDS])
 	profile.seeds += seeds
 	profile.runs += 1
 	profile.best_score = max(profile.best_score, score)
@@ -147,6 +148,7 @@ func leave() -> void:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	lobby = {}
+	in_session = false
 
 
 func set_choice(choice: Dictionary) -> void:
@@ -168,7 +170,14 @@ func start_session() -> void:
 func _register(choice: Dictionary) -> void:
 	# trust boundary: clients may send anything
 	var id := multiplayer.get_remote_sender_id()
-	if not multiplayer.is_server() or (not lobby.has(id) and lobby.size() >= MAX_PLAYERS):
+	if not multiplayer.is_server():
+		return
+	if in_session or (not lobby.has(id) and lobby.size() >= MAX_PLAYERS):
+		_kick.rpc_id(id, "That session already started" if in_session else "The party is full")
+		# the client leaves by itself on _kick; this backstop drops it if it doesn't
+		get_tree().create_timer(1.0).timeout.connect(func():
+			if multiplayer.is_server() and id in multiplayer.get_peers():
+				multiplayer.multiplayer_peer.disconnect_peer(id))
 		return
 	if not Roster.valid_choice(choice):
 		return
@@ -176,6 +185,11 @@ func _register(choice: Dictionary) -> void:
 	for slot in Roster.SLOTS:
 		lobby[id][slot] = choice[slot]
 	_publish_lobby()
+
+
+@rpc("authority", "reliable")
+func _kick(reason: String) -> void:
+	_drop(reason)
 
 
 func _publish_lobby() -> void:
@@ -190,9 +204,10 @@ func _lobby_sync(new_lobby: Dictionary) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _start(seed: int, players: Dictionary) -> void:
+func _start(seed_value: int, players: Dictionary) -> void:
 	lobby = players
-	session_started.emit(seed, players)
+	in_session = true
+	session_started.emit(seed_value, players)
 
 
 func _on_peer_disconnected(id: int) -> void:
