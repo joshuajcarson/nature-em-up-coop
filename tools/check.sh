@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# One-shot project check: palette compliance, GDScript parse, solo bot run, 2-peer co-op bot run.
+#   GODOT=/path/to/godot tools/check.sh          (defaults to `godot` on PATH)
+#   tools/check.sh --quick                        (skip the co-op run)
+set -u
+cd "$(dirname "$0")/.."
+GODOT="${GODOT:-godot}"
+fail=0
+step() { echo; echo "== $*"; }
+# pass only if the run printed a winning RESULT and no script errors
+judge() { echo "$1" | grep -E "RESULT|SCRIPT ERROR|NET"; echo "$1" | grep -q "SCRIPT ERROR" && return 1; echo "$1" | grep -q '"won":true'; }
+
+step "palette"
+python tools/art/check_palette.py || fail=1
+
+step "import + parse"
+# --import alone never compiles the game scripts; booting the main scene for one frame does
+out=$("$GODOT" --headless --path . --import 2>&1; timeout 60 "$GODOT" --headless --path . --quit 2>&1)
+if echo "$out" | grep -E "SCRIPT ERROR|Parse Error|Failed to load" ; then fail=1; else echo ok; fi
+
+step "solo bot run"
+judge "$(timeout 300 "$GODOT" --headless --path . --fixed-fps 60 -- --autotest --seed=${SEED:-3} --bot_seconds=${BOT_SECONDS:-600} 2>&1)" || fail=1
+
+if [ "${1:-}" != "--quick" ]; then
+  step "co-op bot run (host + 1 client on localhost)"
+  log=$(mktemp)
+  timeout 150 "$GODOT" --headless --path . -- --host --seed=${SEED:-3} --class=mycelia --bot_seconds=120 > "$log" 2>&1 &
+  hp=$!
+  sleep 2
+  judge "$(timeout 150 "$GODOT" --headless --path . -- --join=127.0.0.1 --class=solenne --bot_seconds=110 2>&1)" || fail=1
+  wait $hp
+  judge "$(cat "$log")" || fail=1
+  rm -f "$log"
+fi
+
+echo; [ $fail = 0 ] && echo "CHECK: ok" || echo "CHECK: FAILED"
+exit $fail
