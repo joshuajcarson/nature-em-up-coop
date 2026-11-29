@@ -1,16 +1,15 @@
-Art and audio assets: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
-https://creativecommons.org/licenses/by-sa/4.0/legalcode
+Art and audio assets: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/legalcode
 
 Applies to everything under art/ (sprites, tiles, palette, style files) and any future audio,
 unless a file or folder says otherwise. Code is MIT; see LICENSE.
 
-You may copy, change and redistribute these assets, including commercially, if you:
-  - credit "Nature-em-up Coop contributors" and link this project, and
-  - release your changed versions of the assets under CC BY-SA 4.0 too.
+You may copy, change and redistribute these assets, including commercially, if you credit
+"Nature-em-up Coop contributors" and link this project.
 
 Some assets are AI-assisted (see art/forge_log.jsonl). Purely machine-generated material may not
 be protected by copyright in some countries; this license covers whatever rights do exist.
 
 The game's name and any logo are not licensed here.
 
-By contributing assets you agree to license them under CC BY-SA 4.0.
+By contributing assets you agree to license them under CC BY 4.0.

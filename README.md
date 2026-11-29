@@ -58,4 +58,4 @@ More docs: [platforms, Steam Deck and Steam release](docs/PLATFORMS.md) · [proc
 
 ## License
 
-Code: MIT (see `LICENSE`). Art and audio: CC BY-SA 4.0 (see `ASSETS-LICENSE`). The name and logo are not licensed.
+Code: MIT (see `LICENSE`). Art and audio: CC BY 4.0 (see `ASSETS-LICENSE`). The name and logo are not licensed.
