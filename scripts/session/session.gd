@@ -13,18 +13,17 @@ const Hud := preload("res://scripts/session/hud.gd")
 
 const SITES_TO_OPEN_GROVE := 3
 const COMBO_WINDOW := 2.5
-const JOINT_RANGE := 80.0
 const CONTACT_DAMAGE := 8.0
 const RESPAWN_TIME := 3.0
 const GROVE_GATHER_TIME := 2.0
 
 var run_seed := 0
-var roster := {}   # peer -> {class, basic}
+var roster := {}   # peer -> {class, basic, skill, special}
 var world: World
 var players := {}  # peer -> Player
 var enemies := {}  # id -> Enemy
 var score := 0
-var harmony := 0.0
+var charges := {}  # peer -> special charge, 0..Roster.CHARGE_MAX
 var combos := {}   # peer -> int
 var hps := {}      # peer -> float
 var sites_done := 0
@@ -35,6 +34,7 @@ var camera := Camera2D.new()
 var cleared_count := 0
 var deaths := 0
 var joints := 0
+var specials := 0
 
 # host-only state
 var _combo_t := {}
@@ -46,6 +46,7 @@ var _grove_t := 0.0
 var _site_check_t := 0.0
 var _cleared_types := {}
 var _bot_deadline := 0.0
+var _pending := {}   # peer -> {at, dir}: special waiting for a charged partner
 
 
 func setup(seed_value: int, party: Dictionary) -> void:
@@ -69,6 +70,8 @@ func _ready() -> void:
 		p.peer_id = id
 		p.class_id = roster[id]["class"]
 		p.basic_id = roster[id].basic
+		p.skill_id = roster[id].skill
+		p.special_id = roster[id].special
 		p.session = self
 		p.is_local = id == multiplayer.get_unique_id()
 		p.bot = Game.args.has("bot_seconds")
@@ -77,6 +80,7 @@ func _ready() -> void:
 		players[id] = p
 		hps[id] = float(Roster.CLASSES[p.class_id].hp)
 		combos[id] = 0
+		charges[id] = 0.0
 		if p.is_local:
 			camera.limit_right = World.W * World.T
 			camera.limit_bottom = World.H * World.T
@@ -106,6 +110,24 @@ func local_player():
 
 func grove_open() -> bool:
 	return sites_done >= mini(SITES_TO_OPEN_GROVE, world.sites.size())
+
+
+func charge_of(id: int) -> float:
+	return charges.get(id, 0.0)
+
+
+func partner_charged(id: int) -> bool:
+	return players.values().any(func(q): return q.peer_id != id and not q.dead and charge_of(q.peer_id) >= Roster.CHARGE_MAX)
+
+
+## Auto-aim: toward the nearest live creature within reach, else keep the given facing.
+func aim(from: Vector2, facing: Vector2, reach: float) -> Vector2:
+	var best = null
+	for e in enemies.values():
+		var d: float = e.position.distance_to(from)
+		if e.hp > 0.0 and d <= reach and d > 1.0 and (best == null or d < best.position.distance_to(from)):
+			best = e
+	return (best.position - from).normalized() if best else facing
 
 
 func combo_mult(id: int) -> float:
@@ -151,8 +173,8 @@ func request_ability(ability: String, pos: Vector2, dir: Vector2) -> void:
 	_to_host("_req_ability", [ability, pos, dir])
 
 
-func request_joint() -> void:
-	_to_host("_req_joint", [])
+func request_special(pos: Vector2, dir: Vector2) -> void:
+	_to_host("_req_special", [pos, dir])
 
 
 @rpc("any_peer", "reliable")
@@ -162,7 +184,7 @@ func _req_ability(ability: String, pos: Vector2, dir: Vector2) -> void:
 	if not multiplayer.is_server() or p == null or p.dead or ended:
 		return
 	# trust boundary: only abilities in this player's loadout, at most once per cooldown
-	if ability != p.basic_id and ability != Roster.CLASSES[p.class_id].skill:
+	if ability != p.basic_id and ability != p.skill_id:
 		return
 	var key := "%d:%s" % [id, ability]
 	if _ready_at.get(key, 0.0) > elapsed + 0.1:
@@ -180,27 +202,48 @@ func _req_ability(ability: String, pos: Vector2, dir: Vector2) -> void:
 
 
 @rpc("any_peer", "reliable")
-func _req_joint() -> void:
+func _req_special(_pos: Vector2, dir: Vector2) -> void:
 	var id := _sender()
 	var p = players.get(id)
-	if not multiplayer.is_server() or p == null or p.dead or harmony < 100.0 or ended:
+	# trust boundary: needs a full charge; position always comes from the host's copy of the player
+	if not multiplayer.is_server() or p == null or p.dead or ended or _pending.has(id) or charge_of(id) < Roster.CHARGE_MAX:
 		return
-	var partner = null
-	for q in players.values():
-		if q != p and not q.dead and q.position.distance_to(p.position) <= JOINT_RANGE:
-			if partner == null or q.position.distance_to(p.position) < partner.position.distance_to(p.position):
-				partner = q
-	if partner == null:
-		return
-	harmony = 0.0
-	var j: Dictionary = Roster.joint_for(p.class_id, partner.class_id).duplicate()
-	var pos: Vector2 = (p.position + partner.position) / 2.0
-	j.shape = "joint"
-	_fx.rpc(j, pos, Vector2.DOWN)
-	_toast.rpc("%s!" % j.name)
-	j.shape = "circle"
+	dir = dir.normalized() if dir.length() > 0.01 else Vector2.DOWN
+	for other in _pending:
+		if players.has(other) and not players[other].dead:
+			_pending.erase(other)
+			_fire_joint(players[other], p)
+			return
+	if partner_charged(id):
+		_pending[id] = {"at": elapsed + Roster.SPECIAL_SYNC_WINDOW, "dir": dir}
+		_special_wait.rpc(id)
+	else:
+		_fire_special(p, dir)
+
+
+func _fire_special(p, dir: Vector2) -> void:
+	charges[p.peer_id] = 0.0
+	var ab: Dictionary = Roster.ABILITIES[p.special_id]
+	_fx.rpc(ab, p.position, dir)
+	_special_done.rpc(ab.name, false)
+	if ab.shape == "zone":
+		_zones.append({"owner": p.peer_id, "ab": ab, "pos": p.position, "left": ab.duration, "tick": 0.0})
+	else:
+		_resolve([p.class_id], ab, p.position, dir, [p.peer_id])
+
+
+## Both partners pressed Special inside the sync window: the pair's joint attack erupts around each of them.
+func _fire_joint(a, b) -> void:
+	charges[a.peer_id] = 0.0
+	charges[b.peer_id] = 0.0
+	var j: Dictionary = Roster.joint_for(a.class_id, b.class_id).duplicate()
 	score += 300
-	_resolve([p.class_id, partner.class_id], j, pos, Vector2.DOWN, [id, partner.peer_id])
+	_special_done.rpc(j.name, true)
+	for q in [a, b]:
+		j.shape = "joint"
+		_fx.rpc(j, q.position, Vector2.DOWN)
+		j.shape = "circle"
+		_resolve([a.class_id, b.class_id], j, q.position, Vector2.DOWN, [a.peer_id, b.peer_id])
 
 
 # ---------------------------------------------------------------- host simulation
@@ -251,8 +294,7 @@ func _resolve(classes: Array, ab: Dictionary, pos: Vector2, dir: Vector2, scorer
 		for id in scorers:
 			combos[id] = combos.get(id, 0) + gained
 			_combo_t[id] = COMBO_WINDOW
-		if players.size() > 1:
-			harmony = minf(100.0, harmony + gained * 2.5)
+			charges[id] = minf(Roster.CHARGE_MAX, charge_of(id) + gained * Roster.CHARGE_PER_HIT)
 
 
 func _host_tick(delta: float) -> void:
@@ -276,6 +318,12 @@ func _host_tick(delta: float) -> void:
 				_resolve([players[z.owner].class_id], z.ab, z.pos, Vector2.DOWN, [z.owner])
 		if z.left <= 0.0:
 			_zones.erase(z)
+	for id in _pending.keys():
+		if elapsed >= _pending[id].at:  # partner didn't press in time: fire the solo special
+			var d: Vector2 = _pending[id].dir
+			_pending.erase(id)
+			if players.has(id) and not players[id].dead:
+				_fire_special(players[id], d)
 	_enemy_ai(delta)
 
 	_site_check_t -= delta
@@ -312,7 +360,7 @@ func _host_tick(delta: float) -> void:
 			ids.append(e.id)
 			pos.append(e.position)
 			hp.append(e.hp)
-		_snap.rpc(ids, pos, hp, score, harmony, combos, hps, elapsed, sites_done)
+		_snap.rpc(ids, pos, hp, score, charges, combos, hps, elapsed, sites_done)
 
 
 func _enemy_ai(delta: float) -> void:
@@ -414,20 +462,26 @@ func _respawn(id: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _toast(text: String) -> void:
-	joints += int(text.ends_with("!"))  # test counter: only joint names come through _toast
-	hud.toast(text)
+func _special_wait(id: int) -> void:
+	hud.toast("Waiting for your partner's Special..." if id == multiplayer.get_unique_id() else "Partner is charging! Press Special (E / Y) now for a joint attack")
+
+
+@rpc("authority", "call_local", "reliable")
+func _special_done(ability_name: String, joint: bool) -> void:
+	joints += int(joint)
+	specials += int(not joint)
+	hud.toast("%s!" % ability_name)
 
 
 @rpc("authority", "unreliable_ordered")
-func _snap(ids: PackedInt32Array, pos: PackedVector2Array, hp: PackedFloat32Array, s: int, h: float, c: Dictionary, p_hp: Dictionary, t: float, done: int) -> void:
+func _snap(ids: PackedInt32Array, pos: PackedVector2Array, hp: PackedFloat32Array, s: int, ch: Dictionary, c: Dictionary, p_hp: Dictionary, t: float, done: int) -> void:
 	for n in ids.size():
 		var e = enemies.get(ids[n])
 		if e:
 			e.target_pos = pos[n]
 			e.hp = hp[n]
 	score = s
-	harmony = h
+	charges = ch
 	combos = c
 	hps = p_hp
 	elapsed = t
@@ -477,7 +531,7 @@ func bot_goal(from: Vector2) -> Vector2:
 
 func _bot_report(won: bool) -> void:
 	var r := {"won": won, "peer": multiplayer.get_unique_id(), "players": players.size(), "score": score,
-		"sites_done": sites_done, "cleared_cells": cleared_count, "time": snappedf(elapsed, 0.1), "enemies_left": enemies.size(), "deaths": deaths, "joints": joints}
+		"sites_done": sites_done, "cleared_cells": cleared_count, "time": snappedf(elapsed, 0.1), "enemies_left": enemies.size(), "deaths": deaths, "joints": joints, "specials": specials}
 	print("RESULT ", JSON.stringify(r))
 	ended = true
 	get_tree().quit(0 if cleared_count > 0 else 1)

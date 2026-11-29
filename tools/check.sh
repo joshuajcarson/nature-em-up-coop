@@ -14,7 +14,8 @@ step "palette"
 python tools/art/check_palette.py || fail=1
 
 step "import + parse"
-out=$("$GODOT" --headless --path . --import 2>&1)
+# --import alone never compiles the game scripts; booting the main scene for one frame does
+out=$("$GODOT" --headless --path . --import 2>&1; timeout 60 "$GODOT" --headless --path . --quit 2>&1)
 if echo "$out" | grep -E "SCRIPT ERROR|Parse Error|Failed to load" ; then fail=1; else echo ok; fi
 
 step "solo bot run"

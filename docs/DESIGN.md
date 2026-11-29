@@ -13,7 +13,7 @@ harder places, more completely, with higher scores.
 ## Pillars
 
 1. **Always a win, never a grind wall.** A run (15–45 min target) restores one area. Meta progression lets you win *harder*: later stages, nastier pollution, special areas.
-2. **Easy to play, deep to master.** Move, attack, one skill, dash. Score-chasing adds the depth: route choice, combos, class matchups, joint attacks.
+2. **Easy to play, deep to master.** Move, attack, one skill, one charged special, dash. Aimed basics auto-aim. Score-chasing adds the depth: route choice, combos, class matchups, joint attacks.
 3. **Co-op first.** Every pair of classes has a joint attack. Classes cover each other's weaknesses.
 4. **Choose where to go.** The map shows sites and events (Ravenswatch-style). Sites that suit your class score more.
 
@@ -23,16 +23,17 @@ harder places, more completely, with higher scores.
 2. **The area:** a procedural map of polluted sites, each one pollution type with matching creatures. One event site (Seed Vault + elite guardian).
 3. **Cleansing:** abilities cleanse tiles (dead ground becomes grass and flowers) and hurt creatures. Hits chain combos (score multiplier up to x4).
 4. **Class matchup:** each class is strong (x1.5–x2) or weak (x0.5) against pollution types, for cleansing, damage and score.
-5. **Joint attacks:** co-op combos fill a shared Harmony meter. When it's full, two players together trigger their pair's joint attack.
+5. **Specials and joint attacks:** your hits charge a Special. Solo, it fires your chosen special. In co-op, if a partner is also charged, pressing waits briefly (`SPECIAL_SYNC_WINDOW`); both pressing together fires the pair's joint attack around each of them.
+   Every loadout choice leaves a mild mark on the character: basic tints the sprite, skill adds an orbiting mote, special colours the ground ring (which pulses when charged).
 6. **Finish:** cleanse N sites to wake the Rebirth Grove. Gather there to end the run. Ending later with more sites means more score.
 7. **Rewards:** score becomes Seeds (meta currency). First clear of each pollution type per class gives a bonus.
 
 ## Classes
 
-| Class | Theme | Strong | Weak | Basics (loadout) | Skill |
-|---|---|---|---|---|---|
-| Mycelia | Fungus, decomposition | Chemical Sludge x2, Dust Wasteland x1.5 | Nuclear Winter x0.5 | Spore Burst (ring) / Hyphae Lash (line) | Mycelium Bloom (lingering zone) |
-| Solenne | Sunlight | Nuclear Winter x2, Engineered Blight x1.5 | Chemical Sludge x0.5 | Sunbeam (bolt) / Solar Flare (cone) | Dawn Pulse (big burst) |
+| Class | Theme | Strong | Weak | Basic (pick 1) | Skill (pick 1) | Special (pick 1) |
+|---|---|---|---|---|---|---|
+| Mycelia | Fungus, decomposition | Chemical Sludge x2, Dust Wasteland x1.5 | Nuclear Winter x0.5 | Spore Burst (ring) / Hyphae Lash (line) | Mycelium Bloom (zone) / Decay Wave (cone) | Great Decomposer (burst) / Spore Storm (zone) |
+| Solenne | Sunlight | Nuclear Winter x2, Engineered Blight x1.5 | Chemical Sludge x0.5 | Sunbeam (bolt) / Solar Flare (cone) | Dawn Pulse (burst) / Solar Zenith (beam) | Supernova (burst) / Sunspear (beam) |
 
 Planned: Fauna (animals, pack summons), Tide (water, pushes and spreads), Seasons (stance-switching),
 Evolution (adapts to the last pollution touched), Pollinator, Lichen (slow, unkillable tank).
@@ -59,7 +60,7 @@ Planned: Radiation zones, Plastic tides, Acid rain, Drowned coasts, Wildfire sca
 
 ## Prototype status (what's in, what's next)
 
-In: one procedural area (6 sites, 4 pollution types), 2 classes × 2 basics + 1 skill each, dash, combos,
+In: one procedural area (6 sites, 4 pollution types), 2 classes, each with 2 options per loadout slot (basic, skill, special), auto-aim, dash, combos,
 class matchups, event site with elite, Rebirth Grove win, 1–4 player online co-op (host-authoritative),
 joint attacks, minimap and edge arrows, results screen, Seeds and first clears saved locally, bots for automated tests.
 

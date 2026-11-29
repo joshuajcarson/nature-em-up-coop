@@ -13,8 +13,8 @@ const PROFILE_PATH := "user://profile.json"
 
 var palette := {}
 var profile := {"seeds": 0, "best_score": 0, "runs": 0, "first_clears": {}}
-var local_choice := {"class": "mycelia", "basic": "spore_burst"}
-var lobby := {}  # peer_id -> {"class", "basic"}
+var local_choice := Roster.default_choice("mycelia")
+var lobby := {}  # peer_id -> {"class", "basic", "skill", "special"}
 var args := {}   # user cmdline args after "--": --flag or --key=value
 
 
@@ -54,7 +54,7 @@ func _setup_input() -> void:
 	_bind("attack", [KEY_J, KEY_SPACE], [JOY_BUTTON_A])
 	_bind("skill", [KEY_K], [JOY_BUTTON_X])
 	_bind("dash", [KEY_L, KEY_SHIFT], [JOY_BUTTON_B])
-	_bind("joint", [KEY_I, KEY_E], [JOY_BUTTON_Y])
+	_bind("special", [KEY_I, KEY_E], [JOY_BUTTON_Y])
 
 
 func _bind(action: String, keys: Array, buttons: Array, axis := -1, axis_dir := 0.0) -> void:
@@ -149,8 +149,8 @@ func leave() -> void:
 	lobby = {}
 
 
-func set_choice(class_id: String, basic: String) -> void:
-	local_choice = {"class": class_id, "basic": basic}
+func set_choice(choice: Dictionary) -> void:
+	local_choice = choice.duplicate()
 	if multiplayer.is_server():
 		if lobby.has(1):
 			lobby[1] = local_choice.duplicate()
@@ -170,10 +170,11 @@ func _register(choice: Dictionary) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or (not lobby.has(id) and lobby.size() >= MAX_PLAYERS):
 		return
-	var c = choice.get("class")
-	if not (c is String and Roster.CLASSES.has(c) and choice.get("basic") in Roster.CLASSES[c].basics):
+	if not Roster.valid_choice(choice):
 		return
-	lobby[id] = {"class": c, "basic": choice.basic}
+	lobby[id] = {"class": choice["class"]}
+	for slot in Roster.SLOTS:
+		lobby[id][slot] = choice[slot]
 	_publish_lobby()
 
 

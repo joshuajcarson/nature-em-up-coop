@@ -15,7 +15,12 @@ func _ready() -> void:
 	Game.net_message.connect(show_menu)
 	var a := Game.args
 	if a.has("class"):
-		Game.local_choice = {"class": a["class"], "basic": Roster.CLASSES[a["class"]].basics[0]}
+		Game.local_choice = Roster.default_choice(a["class"])
+	for slot in Roster.SLOTS:  # test runs can pick any option: --basic= --skill= --special=
+		var pick := Game.local_choice.duplicate()
+		pick[slot] = a.get(slot, pick[slot])
+		if Roster.valid_choice(pick):
+			Game.local_choice = pick
 	if a.has("autotest"):
 		Game.solo()
 		Game.start_session()

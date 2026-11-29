@@ -22,7 +22,7 @@ godot --path .
 | Basic attack (hold) | J / Space | A (bottom) |
 | Skill | K | X (left) |
 | Dash | Shift / L | B (right) |
-| Joint attack (co-op) | E / I | Y (top) |
+| Special (charged; joint attack in co-op) | E / I | Y (top) |
 
 **Co-op:** one player picks *Host co-op* (UDP port 24680; open or forward it for internet play),
 the others type the host's IP and pick *Join*. To try it alone, run two copies:
@@ -34,7 +34,8 @@ the others type the host's IP and pick *Join*. To try it alone, run two copies:
 - The minimap and edge arrows show polluted sites. The blinking one is an event site (Seed Vault guarded by an elite).
 - Cleanse tiles and defeat pollution creatures. Hits chain a **combo** (up to x4 score).
   Sites your class is **strong** against cleanse faster and score double, so choosing where to go matters.
-- In co-op, combos fill a shared **Harmony** meter. When it's full, stand together and press Joint for a pair-specific attack.
+- Your hits charge a **Special**. In co-op, if a partner is charged too, pressing Special waits a moment for them; both pressing together fires your pair's **joint attack** instead.
+- Aimed basic attacks (lines, cones, bolts) auto-aim at the nearest creature in reach.
 - Cleanse 3 sites to wake the **Rebirth Grove** in the centre. Gather everyone there to win, or keep cleansing first for a higher score.
 - Score converts to **Seeds** (meta currency). The first clear of each pollution type per class gives a bonus.
 

@@ -5,11 +5,15 @@ extends Node2D
 var peer_id := 1
 var class_id := "mycelia"
 var basic_id := "spore_burst"
+var skill_id := "mycelium_bloom"
+var special_id := "great_decomposer"
 var is_local := false
 var bot := false          # test mode: drives itself
 var dead := false
 var facing := Vector2.DOWN
 var moving := false
+
+const Look := preload("res://scripts/look.gd")
 
 var session               # set by session.gd
 var _target_pos := Vector2.ZERO
@@ -18,22 +22,20 @@ var _dash_time := 0.0
 var _dash_cd := 0.0
 var _anim := 0.0
 var _send_timer := 0.0
-var _sprite := Sprite2D.new()
+var _look := Look.new()
 var _bot_goal := Vector2.INF
 
 
 func _ready() -> void:
-	_sprite.texture = load("res://art/generated/%s.png" % Roster.CLASSES[class_id].sprite)
-	_sprite.hframes = 2
-	_sprite.offset = Vector2(0, -8)
-	add_child(_sprite)
+	_look.class_id = class_id
+	_look.basic = basic_id
+	_look.skill = skill_id
+	_look.special = special_id
+	add_child(_look)
 	_target_pos = position
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2(0, 0), 0, Vector2(1, 0.45))
-	draw_circle(Vector2.ZERO, 6, Color(Game.col("ink"), 0.45))
-	draw_set_transform(Vector2.ZERO)
 	if is_local and session.players.size() > 1:
 		draw_colored_polygon([Vector2(-2, -20), Vector2(2, -20), Vector2(0, -17)], Game.col("pale_sun"))
 
@@ -53,8 +55,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		position = position.lerp(_target_pos, minf(1.0, delta * 15.0))
 	_anim += delta * (8.0 if moving else 0.0)
-	_sprite.frame = int(_anim) % 2
-	_sprite.flip_h = facing.x < -0.1
+	_look.sprite.frame = int(_anim) % 2
+	_look.sprite.flip_h = facing.x < -0.1
+	_look.charged = session.charge_of(peer_id) >= Roster.CHARGE_MAX
 
 
 func remote_update(pos: Vector2, dir: Vector2, is_moving: bool) -> void:
@@ -91,9 +94,10 @@ func _local_control(delta: float) -> void:
 	if _wants("attack"):
 		_use(basic_id)
 	if _wants("skill"):
-		_use(Roster.CLASSES[class_id].skill)
-	if _wants("joint"):
-		session.request_joint()
+		_use(skill_id)
+	if _wants("special") and session.charge_of(peer_id) >= Roster.CHARGE_MAX and _cooldowns.get("special", 0.0) <= 0.0:
+		_cooldowns["special"] = Roster.SPECIAL_SYNC_WINDOW + 0.4  # no resend while the host decides
+		session.request_special(position, session.aim(position, facing, 200.0))
 
 
 func _wants(action: String) -> bool:
@@ -105,8 +109,13 @@ func _wants(action: String) -> bool:
 func _use(ability: String) -> void:
 	if _cooldowns.get(ability, 0.0) > 0.0:
 		return
-	_cooldowns[ability] = Roster.ABILITIES[ability].cooldown
-	session.request_ability(ability, position, facing)
+	var ab: Dictionary = Roster.ABILITIES[ability]
+	_cooldowns[ability] = ab.cooldown
+	var dir := facing
+	if ability == basic_id and ab.shape in ["line", "cone", "projectile"]:
+		dir = session.aim(position, facing, ab.get("length", ab.get("range", ab.get("radius", 40.0))) + Roster.AUTO_AIM_SLACK)
+		facing = dir
+	session.request_ability(ability, position, dir)
 
 
 func cooldown_left(ability: String) -> float:
@@ -137,6 +146,8 @@ func _bot_wants(action: String) -> bool:
 			return session.enemy_near(position, 50) or (not session.grove_open() and position.distance_to(_bot_goal) < 28.0)
 		"skill":
 			return session.enemy_near(position, 40)
-		"joint":
-			return session.harmony >= 100.0
+		"special":
+			# in co-op, wait until a partner is charged too so tests exercise the joint attack
+			var busy: bool = session.enemy_near(position, 60) or session.world.is_polluted(session.world.cell_at(position))
+			return busy and (session.players.size() == 1 or session.partner_charged(peer_id))
 	return false

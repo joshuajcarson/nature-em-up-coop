@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Score, combo, health, harmony (joint meter), objective, minimap with site markers,
+## Score, combo, health, skill cooldown, special charge, objective, minimap with site markers,
 ## edge arrows toward the event site / grove (Ravenswatch-style guidance), toasts, results.
 
 var session
@@ -62,12 +62,15 @@ func _process(delta: float) -> void:
 	if me:
 		var hp: float = session.hps.get(me.peer_id, 0.0)
 		var lines := ["HP %d/%d%s" % [hp, Roster.CLASSES[me.class_id].hp, "   DOWN - regrowing..." if me.dead else ""]]
-		var skill: String = Roster.CLASSES[me.class_id].skill
+		var skill: String = me.skill_id
 		var cd: float = me.cooldown_left(skill)
 		lines.append("%s: %s" % [Roster.ABILITIES[skill].name, "ready (K / X)" if cd <= 0.0 else "%.1fs" % cd])
-		if session.players.size() > 1:
-			var bar := int(session.harmony / 10.0)
-			lines.append("Harmony [%s%s]%s" % ["#".repeat(bar), "-".repeat(10 - bar), "  JOINT READY: stand together, E / Y" if session.harmony >= 100.0 else ""])
+		var charge: float = session.charge_of(me.peer_id)
+		var bar := int(charge / Roster.CHARGE_MAX * 10.0)
+		var ready := ""
+		if charge >= Roster.CHARGE_MAX:
+			ready = "  READY (E / Y)" + ("  partner ready too: press together!" if session.partner_charged(me.peer_id) else "")
+		lines.append("%s [%s%s]%s" % [Roster.ABILITIES[me.special_id].name, "#".repeat(bar), "-".repeat(10 - bar), ready])
 		var cell: int = session.world.cell_at(me.position)
 		var type: String = session.world.pollution_type(cell) if cell >= 0 and session.world.is_polluted(cell) else ""
 		if type != "":
