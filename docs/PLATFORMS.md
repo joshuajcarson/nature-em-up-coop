@@ -15,7 +15,8 @@ The project uses the **GL Compatibility** renderer, which runs on older GPUs, Ma
 ## CI/CD (`.github/workflows/build.yml`)
 
 - **CI:** every push and pull request installs the official Godot (checksum-verified) on Linux and runs
-  the art pipeline test plus the full `tools/check.sh` (palette, parse, solo bot win, 2-peer co-op bot win).
+  the art pipeline test plus the full `tools/check.sh` (palette, parse, keyboard + gamepad and visibility
+  end-to-end tests, solo bot win, 2-peer co-op bot win).
 - **Dev builds:** every push to `main` that passes exports Windows and Linux (`tools/ci/export.sh`),
   plays a bot run in the exported Linux binary, and publishes (`tools/ci/publish_dev_release.sh`):
   - a numbered pre-release, `dev-N` (the newest 10 are kept);
@@ -60,9 +61,9 @@ tests the game on real hardware once it's on Steam, so the goal now is to meet t
 | Valve criterion | How this project handles it | How to check without a Deck |
 |---|---|---|
 | Runs at 1280×800 (or 1280×720) | 320×180 base, 4× scale, `expand` aspect fills 16:10 | `godot --path . --resolution 1280x800` |
-| Full controller support, including menus | All actions bound to gamepad; menus use focus (d-pad + A) | Unplug mouse and keyboard and play a full run on a gamepad |
+| Full controller support, including menus | All actions bound to gamepad; menus use focus (d-pad + A, B to back out) | `--e2e=input` drives the menu and every game action with simulated gamepad and keyboard input on every check; then play a full run on a real gamepad |
 | Controller glyphs | Text currently lists both keys and buttons | TODO: swap in button icons when a gamepad is the last device used |
-| Legible text (min ~9 px at 1280×800) | Smallest UI font renders at about 24 px | Screenshot at 1280×800 (see below) |
+| Legible text (min ~9 px at 1280×800) | Smallest UI font renders at about 24 px | `--e2e=visible` checks nothing is cut off or overlapping at 13 resolutions (16:9, 16:10, 4:3, 5:4, 21:9); screenshot at 1280×800 (see below) |
 | No keyboard required for text entry | The Join IP field needs typing | Steam invites (GodotSteam) remove the need. Until then, Steam's on-screen keyboard (Steam + X) |
 | No launcher, sensible default settings | Boots straight to the menu | |
 | Performance | Tiny 2D scene | Linux build on any low-end PC or VM |

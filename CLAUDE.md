@@ -12,12 +12,15 @@ Godot 4.5 GDScript project. Read [README.md](README.md) for layout and commands,
   Clients request; the host validates (trust boundary) and broadcasts. The world is rebuilt from the seed on every peer.
 - Art must pass `tools/art/check_palette.py`. Generated art follows [docs/FORGE_SETUP.md](docs/FORGE_SETUP.md);
   never edit `art/forge_style.json` or `art/palette.json` in a feature change.
-- Test runs (`--bot_seconds`) must never write the player's profile.
+- Test runs (`--bot_seconds`, `--e2e`) must never write the player's profile.
+- UI must work with keyboard **and** gamepad, and fit on screen at every size in `tests/e2e.gd` `RESOLUTIONS`.
+  New screens or UI states get a step in `tests/e2e.gd` (`_input_suite` for controls, `_visible_screens` for layout).
+  When translations are added, the visibility test runs once per loaded language automatically; keep it that way.
 
 ## Before every commit
 
 ```
-GODOT=<godot> tools/check.sh --quick     # palette, parse, solo bot win
+GODOT=<godot> tools/check.sh --quick     # palette, parse, keyboard+gamepad and visibility e2e, solo bot win
 ```
 
 Run the full `tools/check.sh` (adds a 2-peer co-op run) when touching netcode, and `tools/sweep.sh` when touching balance.

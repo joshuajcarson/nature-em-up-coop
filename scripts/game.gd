@@ -56,6 +56,9 @@ func _setup_input() -> void:
 	_bind("skill", [KEY_K], [JOY_BUTTON_X])
 	_bind("dash", [KEY_L, KEY_SHIFT], [JOY_BUTTON_B])
 	_bind("special", [KEY_I, KEY_E], [JOY_BUTTON_Y])
+	# Godot's built-in ui_accept / ui_cancel have no gamepad buttons: menus need A to press and B to back out
+	_bind("ui_accept", [], [JOY_BUTTON_A])
+	_bind("ui_cancel", [], [JOY_BUTTON_B])
 
 
 func _bind(action: String, keys: Array, buttons: Array, axis := -1, axis_dir := 0.0) -> void:
@@ -104,7 +107,7 @@ func award(score: int, class_id: String, cleansed_types: Array) -> Array:
 	profile.seeds += seeds
 	profile.runs += 1
 	profile.best_score = max(profile.best_score, score)
-	if not args.has("bot_seconds"):  # test runs must not touch the player's real progress
+	if not (args.has("bot_seconds") or args.has("e2e")):  # test runs must not touch the player's real progress
 		save_profile()
 	lines.push_front("Seeds earned: %d  (total %d)" % [seeds, profile.seeds])
 	return lines

@@ -50,7 +50,8 @@ the others type the host's IP and pick *Join*. To try it alone, run two copies:
 
 | Task | Command |
 |---|---|
-| Full check (palette, parse, solo bot win, 2-peer co-op) | `GODOT=<path-to-godot> tools/check.sh` |
+| Full check (palette, parse, UI e2e, solo bot win, 2-peer co-op) | `GODOT=<path-to-godot> tools/check.sh` |
+| UI end-to-end tests only | `godot --headless --path . --fixed-fps 60 -- --e2e=input` (or `--e2e=visible`, add `--verbose` to list what was checked) |
 | Quick check (skip co-op) | `tools/check.sh --quick` |
 | Regenerate placeholder art | `python tools/art/make_placeholder_art.py` |
 | Generate art with Forge | see [docs/FORGE_SETUP.md](docs/FORGE_SETUP.md) |
