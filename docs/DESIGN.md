@@ -13,7 +13,7 @@ harder places, more completely, with higher scores.
 ## Pillars
 
 1. **Always a win, never a grind wall.** A run (15–45 min target) restores one area. Meta progression lets you win *harder*: later stages, nastier pollution, special areas.
-2. **Easy to play, deep to master.** Move, attack, one skill, one charged special, dash. Aimed basics auto-aim. Score-chasing adds the depth: route choice, combos, class matchups, joint attacks.
+2. **Easy to play, deep to master.** Move, attack, one skill, one charged special, dash. Every aimed attack auto-aims. Score-chasing adds the depth: route choice, combos, class matchups, joint attacks.
 3. **Co-op first.** Every pair of classes has a joint attack. Classes cover each other's weaknesses.
 4. **Choose where to go.** The map shows sites and events (Ravenswatch-style). Sites that suit your class score more.
 

@@ -145,8 +145,27 @@ func _input_suite(device: String) -> void:
 	await _frames(3)
 	_check(s.specials > specials, "%s: special button fires the charged special" % device)
 
+	# auto-aim covers skills and specials too: a creature behind you turns the attack around
+	await _aim_check(device, s, p, keys.skill, "skill", "solar_zenith", Vector2(-48, 0))
+	await _aim_check(device, s, p, keys.special, "special", "sunspear", Vector2(0, -48))
+
 	s.exited.emit()  # back to the menu, as the results screen's Continue does
 	await _frames(3)
+
+
+## Equip an aimed `ability` in `slot`, put a creature at `offset` (away from where the player faces),
+## press the button, and check the attack (and the player) turned toward the creature.
+func _aim_check(device: String, s, p, key, slot: String, ability: String, offset: Vector2) -> void:
+	p.choice[slot] = ability
+	p.facing = -offset.normalized().orthogonal()  # facing sideways, not at the target
+	p._cooldowns.clear()
+	s.charges[p.peer_id] = Roster.CHARGE_MAX
+	var e = s.enemies.values()[0]
+	e.position = p.position + offset
+	e.target_pos = e.position
+	await _tap(key)
+	var want := offset.normalized()
+	_check(p.facing.dot(want) > 0.95, "%s: %s %s auto-aims at a creature (facing %s, want %s)" % [device, slot, ability, p.facing, want])
 
 
 # ------------------------------------------------------------------ visible: nothing off-screen or overlapping
