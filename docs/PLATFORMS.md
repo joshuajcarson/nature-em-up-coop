@@ -63,8 +63,8 @@ The pattern they share, and how it maps here:
 
 1. **Code under an open license.** Ours is MIT. Unlike GPL, MIT has no conflict with the proprietary Steamworks SDK,
    so GodotSteam can ship in the Steam build without a linking exception.
-2. **Assets under a separate license**, usually Creative Commons (CC BY-SA 4.0 or CC BY 4.0). Decide this
-   before accepting outside art contributions, and add `ASSETS-LICENSE` plus a line in CONTRIBUTING.
+2. **Assets under a separate license**, usually Creative Commons (CC BY-SA 4.0 or CC BY 4.0). Ours is CC BY-SA 4.0
+   (`ASSETS-LICENSE`), chosen so forks must share their art changes back.
 3. **Name and logo kept as trademarks**, so forks can't publish under the same name on Steam. Note it in the README when there's a logo.
 4. **Steam integration is optional.** Source builds run without Steam; the Steam depot is just another export.
 5. **Release mechanics:** Steam Direct fee (100 USD per app), store page, content survey, build uploads with SteamCMD.
