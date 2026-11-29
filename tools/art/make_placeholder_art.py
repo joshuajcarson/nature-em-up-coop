@@ -1,0 +1,241 @@
+"""Generate the prototype's placeholder pixel art, palette-locked and deterministic.
+
+    python tools/art/make_placeholder_art.py
+
+Writes art/generated/tiles.png (16x16 atlas, order = TILES below, mirrored in
+scripts/session/world.gd) and one 2-frame 32x16 sheet per sprite.
+Replace any file with a Forge-made one via tools/art/forge_generate.py; keep names and sizes.
+"""
+import random
+
+from PIL import Image
+
+from palette import ROOT, load_palette
+
+OUT = ROOT / "art" / "generated"
+P = load_palette()
+T = 16
+
+# char -> palette color for the ASCII sprites; '.' is transparent
+KEY = {
+    "k": "ink", "p": "fungus_purple", "m": "mauve", "w": "white", "f": "skin", "s": "soil_dark",
+    "o": "orange", "y": "sun", "Y": "pale_sun", "r": "red", "g": "toxic", "l": "lime", "d": "sludge",
+    "b": "blight", "P": "pink", "i": "ice", "c": "sky_blue", "a": "sand", "n": "soil", "G": "leaf",
+}
+
+SPRITES = {
+    "mycelia": """
+.....kkkkkk
+...kkmmmpppkk
+..kmmwmmppwppk
+.kmmmmmpppppppk
+.kpppppppppppppk
+.kkkkkkkkkkkkkk
+....kffffffk
+....kfkffkfk
+....kffffffk
+.....kkffkk
+....kmmppmmk
+...kfkmppmkfk
+....kkmmmmkk
+....kmmkkmmk
+....kssk.kssk
+....kkk...kkk
+""",
+    "solenne": """
+...y...y...y
+....yyyyyyy
+...yyYYYYYyy
+..yyYffffffYy
+...yfkffffkfy
+...yffffffffy
+....yfffrffy
+.....kffffk
+....krroorrk
+...kforrrrrofk
+...kforooorofk
+....krrrrrrrk
+....koooooook
+....kook.kook
+....kssk.kssk
+....kkk...kkk
+""",
+    "sludgeling": """
+
+
+
+
+......kkkk
+....kkggggkk
+...kgglgggggk
+..kggwkggwkggk
+..kggggggggggk
+.kgggkkkkggggk
+.kgggggggggggggk
+kggggggggggggggk
+kddddddddddddddk
+.kkkkkkkkkkkkkk
+""",
+    "blightmoth": """
+
+
+..kk........kk
+.kbbk......kbbk
+kbPbbk.kk.kbbPbk
+kbbbbbkrrkbbbbbk
+.kbbbbkrrkbbbbk
+..kbbbkrrkbbbk
+...kkkkrrkkkk
+..kbbbkrrkbbbk
+.kbbPbkrrkbPbbk
+.kbbbk.kk.kbbbk
+..kkk......kkk
+""",
+    "frostwraith": """
+.....kkkkk
+....kiiiiik
+...kiiiiiiik
+...kikkiikkik
+...kiiiiiiiik
+...kiwwwwwwik
+....kiiiiiik
+...kiiiiiiiik
+..kiiicciiiiik
+..kiiiiiiiiiik
+...kiiiiiiiik
+...kikikikik
+....k.k.k.k
+""",
+    "dusthusk": """
+......kkkk
+.....kaaaak
+.....kakkak
+.....kaaaak
+......kaak
+...kkkkaakkkk
+..knnnnaannnnk
+..k.kanaanak.k
+....kaaaaaak
+....kanaanak
+....kaaaaaak
+....ka.kk.ak
+....kk....kk
+""",
+    "sprout": """
+
+
+
+
+
+
+.......G
+......GGG.G
+.......GGG
+.......G
+.......G
+""",
+}
+
+
+def parse(art: str) -> Image.Image:
+    rows = art.strip("\n").split("\n")
+    rows = [""] * (T - len(rows)) + rows  # bottom-align: feet on the ground
+    assert len(rows) == T, f"sprite has {len(rows)} rows"
+    img = Image.new("RGBA", (T, T), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        assert len(row) <= T, f"row too wide: {row!r}"
+        for x, ch in enumerate(row):
+            if ch != ".":
+                img.putpixel((x, y), P[KEY[ch]] + (255,))
+    return img
+
+
+def walk_frame(img: Image.Image) -> Image.Image:
+    """Second animation frame: bob the body up one pixel, keep the feet."""
+    w, h = img.size
+    f = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    f.paste(img.crop((0, 1, w, h - 2)), (0, 0))
+    f.paste(img.crop((0, h - 2, w, h)), (0, h - 2))
+    return f
+
+
+def speckle(base: str, dots: list[tuple[str, float]], seed: int) -> Image.Image:
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (T, T), P[base] + (255,))
+    for x in range(T):
+        for y in range(T):
+            r = rng.random()
+            acc = 0.0
+            for name, chance in dots:
+                acc += chance
+                if r < acc:
+                    img.putpixel((x, y), P[name] + (255,))
+                    break
+    return img
+
+
+def blob(img: Image.Image, cx: float, cy: float, rad: float, color: str, rng=None, rough=0.0):
+    for x in range(T):
+        for y in range(T):
+            d = ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2) ** 0.5
+            if d <= rad + (rng.uniform(-rough, rough) if rng else 0):
+                img.putpixel((x, y), P[color] + (255,))
+
+
+def tiles() -> list[Image.Image]:
+    rng = random.Random(7)
+    dormant = speckle("soil", [("soil_dark", 0.12), ("sand", 0.05), ("moss", 0.03)], 1)
+    dormant2 = speckle("soil", [("soil_dark", 0.08), ("ash", 0.06), ("straw", 0.03)], 2)
+    grass = speckle("leaf", [("leaf_dark", 0.12), ("leaf_light", 0.10)], 3)
+    flowers = speckle("leaf", [("leaf_dark", 0.1), ("leaf_light", 0.1)], 4)
+    for fx, fy, c in [(3, 4, "pink"), (11, 3, "sun"), (7, 10, "white"), (13, 12, "mauve"), (2, 13, "sun")]:
+        for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
+            flowers.putpixel((fx + dx, fy + dy), P[c if (dx, dy) != (0, 0) else "straw"] + (255,))
+    water = speckle("water", [("sky_blue", 0.15), ("ice", 0.04)], 5)
+    tree = speckle("soil", [("soil_dark", 0.1)], 6)
+    blob(tree, 8, 7, 7, "leaf_dark")
+    blob(tree, 7, 6, 5.5, "leaf")
+    blob(tree, 6, 4.5, 2.5, "leaf_light")
+    for y in range(12, 16):
+        for x in (7, 8):
+            tree.putpixel((x, y), P["bark"] + (255,))
+    rock = speckle("soil", [("soil_dark", 0.1)], 8)
+    blob(rock, 8, 9, 6, "grey_dark")
+    blob(rock, 7.5, 8, 5, "grey")
+    blob(rock, 6, 6.5, 2, "grey_light")
+    toxic = speckle("soil_dark", [("grey_dark", 0.15), ("sludge", 0.12)], 9)
+    blob(toxic, 9, 9, 4.5, "sludge", rng, 0.8)
+    for _ in range(3):  # glowing bubbles with a highlight
+        bx, by = rng.uniform(3, 13), rng.uniform(3, 13)
+        blob(toxic, bx, by, 1.3, "toxic")
+        toxic.putpixel((int(bx) - 1 if bx >= 1 else 0, int(by) - 1 if by >= 1 else 0), P["white"] + (255,))
+    blight = speckle("deep_purple", [("blight", 0.25), ("fungus_purple", 0.05)], 10)
+    for x in range(T):  # vein
+        y = int(8 + 4 * ((x * 37 % 11) / 11 - 0.5))
+        blight.putpixel((x, y), P["pink"] + (255,))
+    frost = speckle("frost", [("ice", 0.18), ("white", 0.12), ("grey_light", 0.04)], 11)
+    barren = speckle("sand", [("ash", 0.2), ("straw", 0.06)], 12)
+    for x, y in [(2, 3), (3, 4), (4, 4), (5, 5), (9, 9), (10, 10), (10, 11), (11, 12), (12, 12)]:
+        barren.putpixel((x, y), P["soil_dark"] + (255,))
+    grove = speckle("leaf", [("leaf_light", 0.2), ("lime", 0.08), ("pale_sun", 0.04)], 13)
+    return [dormant, dormant2, grass, flowers, water, tree, rock, toxic, blight, frost, barren, grove]
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    tl = tiles()
+    atlas = Image.new("RGBA", (T * len(tl), T))
+    for i, t in enumerate(tl):
+        atlas.paste(t, (i * T, 0))
+    atlas.save(OUT / "tiles.png")
+    for name, art in SPRITES.items():
+        f0 = parse(art)
+        sheet = Image.new("RGBA", (T * 2, T), (0, 0, 0, 0))
+        sheet.paste(f0, (0, 0))
+        sheet.paste(walk_frame(f0), (T, 0))
+        sheet.save(OUT / f"{name}.png")
+    print("wrote", len(SPRITES), "sprites + tiles.png to", OUT)
+
+
+if __name__ == "__main__":
+    main()

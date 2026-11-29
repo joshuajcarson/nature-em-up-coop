@@ -1,0 +1,227 @@
+extends Node2D
+## One area of the ruined Earth. Generated deterministically from a seed so every peer
+## builds the identical map locally; only changes (cleared cells) travel over the network.
+
+enum { DORMANT, DORMANT2, GRASS, FLOWERS, WATER, TREE, ROCK, TOXIC, BLIGHT, FROST, BARREN, GROVE }
+const T := 16
+const W := 72
+const H := 48
+const GROVE_RADIUS := 3
+const BLOCKING := [WATER, TREE, ROCK]
+
+var cells := PackedByteArray()
+var toxicity := PackedFloat32Array()  # remaining pollution per cell; only the host's copy matters
+var site_of := PackedInt32Array()     # site index per cell, -1 if none
+var sites := []                       # {type, center: Vector2, cells, remaining, event, done}
+var spawns := []                      # {site, type, pos, elite}
+var grove_center: Vector2
+var layer := TileMapLayer.new()
+var astar := AStarGrid2D.new()  # used by test bots; handy later for AI companions
+
+
+func generate(seed: int, site_count := 6) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var noise := FastNoiseLite.new()
+	noise.seed = seed
+	noise.frequency = 0.08
+	var n := W * H
+	cells.resize(n)
+	toxicity.resize(n)
+	site_of.resize(n)
+	site_of.fill(-1)
+	var gc := Vector2i(W / 2, H / 2)
+	grove_center = (Vector2(gc) + Vector2(0.5, 0.5)) * T
+	for y in H:
+		for x in W:
+			var v := noise.get_noise_2d(x, y)
+			var t := DORMANT if (x * 7 + y * 13) % 5 else DORMANT2
+			if v > 0.42:
+				t = WATER
+			elif v < -0.35 and rng.randf() < 0.55:
+				t = TREE
+			elif rng.randf() < 0.025:
+				t = ROCK
+			if x == 0 or y == 0 or x == W - 1 or y == H - 1:
+				t = TREE
+			if Vector2i(x, y).distance_to(gc) <= GROVE_RADIUS + 1:
+				t = GROVE if Vector2i(x, y).distance_to(gc) <= GROVE_RADIUS else DORMANT
+			cells[y * W + x] = t
+
+	# sites: every pollution type at least once, spread apart, away from the grove
+	var types: Array = Roster.POLLUTION.keys()
+	var bag := []
+	while bag.size() < site_count:
+		bag.append_array(types)
+	for i in range(bag.size() - 1, 0, -1):  # seeded shuffle (Array.shuffle uses the global RNG)
+		var j := rng.randi_range(0, i)
+		var tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp
+	var centers: Array[Vector2i] = []
+	var tries := 0
+	while centers.size() < site_count and tries < 2000:
+		tries += 1
+		var c := Vector2i(rng.randi_range(8, W - 9), rng.randi_range(7, H - 8))
+		if c.distance_to(gc) < 12 or centers.any(func(o): return o.distance_to(c) < 15):
+			continue
+		centers.append(c)
+	var event_site := rng.randi_range(0, centers.size() - 1)
+	for i in centers.size():
+		var c := centers[i]
+		var type: String = bag[i]
+		var radius := rng.randf_range(4.5, 6.5)
+		var count := 0
+		for y in range(c.y - 8, c.y + 9):
+			for x in range(c.x - 8, c.x + 9):
+				if x < 1 or y < 1 or x >= W - 1 or y >= H - 1:
+					continue
+				var wobble := noise.get_noise_2d(x * 3.0, y * 3.0) * 2.0
+				if Vector2(x, y).distance_to(c) <= radius + wobble:
+					var idx := y * W + x
+					cells[idx] = Roster.POLLUTION[type].tile
+					toxicity[idx] = 1.0
+					site_of[idx] = i
+					count += 1
+		sites.append({"type": type, "center": (Vector2(c) + Vector2(0.5, 0.5)) * T,
+			"cells": count, "remaining": count, "event": i == event_site, "done": false})
+		var enemy_count := 3 + rng.randi_range(0, 2)
+		for e in enemy_count:
+			var off := Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * radius * 0.7 * T
+			spawns.append({"site": i, "type": type, "pos": sites[i].center + off, "elite": false})
+		if i == event_site:
+			spawns.append({"site": i, "type": type, "pos": sites[i].center, "elite": true})
+	_ensure_reachable(gc)
+	_build_layer()
+	astar.region = Rect2i(0, 0, W, H)
+	astar.cell_size = Vector2(T, T)
+	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	astar.update()
+	for i in cells.size():
+		astar.set_point_solid(Vector2i(i % W, i / W), cells[i] in BLOCKING)
+
+
+func _build_layer() -> void:
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(T, T)
+	var src := TileSetAtlasSource.new()
+	src.texture = load("res://art/generated/tiles.png")
+	src.texture_region_size = Vector2i(T, T)
+	for i in GROVE + 1:
+		src.create_tile(Vector2i(i, 0))
+	ts.add_source(src, 0)
+	layer.tile_set = ts
+	add_child(layer)
+	for i in cells.size():
+		layer.set_cell(Vector2i(i % W, i / W), 0, Vector2i(cells[i], 0))
+
+
+func cell_at(p: Vector2) -> int:
+	var c := Vector2i(floori(p.x / T), floori(p.y / T))
+	if c.x < 0 or c.y < 0 or c.x >= W or c.y >= H:
+		return -1
+	return c.y * W + c.x
+
+
+func is_walkable(p: Vector2) -> bool:
+	var i := cell_at(p)
+	return i >= 0 and not (cells[i] in BLOCKING)
+
+
+func is_polluted(i: int) -> bool:
+	return cells[i] >= TOXIC and cells[i] <= BARREN
+
+
+func pollution_type(i: int) -> String:
+	return sites[site_of[i]].type if site_of[i] >= 0 else ""
+
+
+## Host only. Subtracts cleansing from polluted cells inside `shape` (Callable(Vector2)->bool,
+## bounded by `bounds`). `power` is Callable(type: String)->float. Returns {cleared, hits, amount}.
+func cleanse(bounds: Rect2, shape: Callable, power: Callable) -> Dictionary:
+	var cleared := PackedInt32Array()
+	var hits := 0
+	var amount := 0.0
+	for y in range(maxi(0, floori(bounds.position.y / T)), mini(H, ceili(bounds.end.y / T))):
+		for x in range(maxi(0, floori(bounds.position.x / T)), mini(W, ceili(bounds.end.x / T))):
+			var i := y * W + x
+			if not is_polluted(i) or toxicity[i] <= 0.0:
+				continue
+			if not shape.call((Vector2(x, y) + Vector2(0.5, 0.5)) * T):
+				continue
+			var p: float = power.call(pollution_type(i))
+			amount += minf(p, toxicity[i])
+			toxicity[i] -= p
+			hits += 1
+			if toxicity[i] <= 0.0:
+				cleared.append(i)
+	return {"cleared": cleared, "hits": hits, "amount": amount}
+
+
+## All peers: flip cleared cells to new growth.
+func apply_cleared(idx: PackedInt32Array) -> void:
+	for i in idx:
+		if not is_polluted(i):
+			continue
+		toxicity[i] = 0.0
+		cells[i] = FLOWERS if (i * 2654435761) % 7 == 0 else GRASS
+		layer.set_cell(Vector2i(i % W, i / W), 0, Vector2i(cells[i], 0))
+		if site_of[i] >= 0:
+			sites[site_of[i]].remaining -= 1
+
+
+func remaining_cells(site: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i in cells.size():
+		if site_of[i] == site and is_polluted(i):
+			out.append(i)
+	return out
+
+
+func nearest_polluted(from: Vector2) -> Vector2:
+	var best := Vector2.INF
+	for i in cells.size():
+		if is_polluted(i):
+			var p := (Vector2(i % W, i / W) + Vector2(0.5, 0.5)) * T
+			if from.distance_squared_to(p) < from.distance_squared_to(best):
+				best = p
+	return best
+
+
+## Next waypoint (world position) on a walkable path from `from` toward `to`.
+func path_next(from: Vector2, to: Vector2) -> Vector2:
+	var a := Vector2i(clampi(floori(from.x / T), 0, W - 1), clampi(floori(from.y / T), 0, H - 1))
+	var b := Vector2i(clampi(floori(to.x / T), 0, W - 1), clampi(floori(to.y / T), 0, H - 1))
+	var path := astar.get_id_path(a, b, true)
+	if path.size() < 2:
+		return to
+	return (Vector2(path[1]) + Vector2(0.5, 0.5)) * T
+
+
+## Carve a trail from the grove to every site, then drop pollution nobody can walk to,
+## so every run is winnable.
+func _ensure_reachable(gc: Vector2i) -> void:
+	for site in sites:
+		var to: Vector2 = site.center / T
+		var steps := int(Vector2(gc).distance_to(to) * 2)
+		for k in steps + 1:
+			var c := Vector2i(Vector2(gc).lerp(to, float(k) / steps))
+			for d in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN]:
+				var i: int = (c.y + d.y) * W + c.x + d.x
+				if cells[i] in BLOCKING:
+					cells[i] = DORMANT
+	var seen := PackedByteArray()
+	seen.resize(cells.size())
+	var queue: Array[int] = [gc.y * W + gc.x]
+	seen[queue[0]] = 1
+	while not queue.is_empty():
+		var i: int = queue.pop_back()
+		for n in [i - 1, i + 1, i - W, i + W]:
+			if n >= 0 and n < cells.size() and not seen[n] and not (cells[n] in BLOCKING):
+				seen[n] = 1
+				queue.append(n)
+	for i in cells.size():
+		if is_polluted(i) and not seen[i]:
+			sites[site_of[i]].cells -= 1
+			sites[site_of[i]].remaining -= 1
+			cells[i] = DORMANT
+			toxicity[i] = 0.0
+			site_of[i] = -1

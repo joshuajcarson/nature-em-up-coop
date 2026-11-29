@@ -1,0 +1,79 @@
+# Platforms, Steam Deck, and the road to Steam
+
+## Targets
+
+| Platform | Status | Notes |
+|---|---|---|
+| Windows | Developed and tested here | |
+| Linux | Should work (Godot export) | Same binary family the Steam Deck runs |
+| macOS (Intel + Apple Silicon) | Should work (Godot universal export) | Unsigned apps need right-click → Open. Signing + notarizing needs an Apple Developer account (99 USD/yr) |
+| Steam Deck | Designed for it, unverified | See the checklist below |
+| Web | Possible later | Godot web export; ENet doesn't run in browsers, so web would need WebRTC/WebSocket netcode |
+
+The project uses the **GL Compatibility** renderer, which runs on older GPUs, Macs and the Deck, and keeps a web export open.
+
+### Exporting
+
+1. In Godot: *Editor → Manage Export Templates → Download*.
+2. *Project → Export → Add* Windows Desktop, Linux, macOS.
+3. In each preset's *Resources* tab set **Filters to export non-resource files** to `art/*.json`
+   (the palette is loaded at runtime; without it, colours fall back to magenta).
+4. Export. Mac builds made on Windows/Linux are unsigned; sign on a Mac or in CI later.
+
+## Co-op networking
+
+- **Model:** host-authoritative, 1–4 players. The host simulates enemies, damage, cleansing and score.
+  Each player moves their own character (no movement lag), and everything else is streamed from the host.
+  The map is generated from a shared seed, so only changes cross the network.
+- **Now:** direct connect over ENet (UDP 24680). The host may need to forward that port.
+- **Steam release:** add [GodotSteam](https://godotsteam.com) (MIT) and swap in its Steam networking peer.
+  That gives friend invites, lobbies and NAT traversal through Valve's relay, and no port forwarding.
+  Keep the ENet path for non-Steam builds (itch.io, GitHub releases, source builds).
+
+## Steam Deck without owning one
+
+The Deck runs Linux builds natively (or Windows builds through Proton). Valve's **Deck Verified** review
+tests the game on real hardware once it's on Steam, so the goal now is to meet their criteria early:
+
+| Valve criterion | How this project handles it | How to check without a Deck |
+|---|---|---|
+| Runs at 1280×800 (or 1280×720) | 320×180 base, 4× scale, `expand` aspect fills 16:10 | `godot --path . --resolution 1280x800` |
+| Full controller support, including menus | All actions bound to gamepad; menus use focus (d-pad + A) | Unplug mouse and keyboard and play a full run on a gamepad |
+| Controller glyphs | Text currently lists both keys and buttons | TODO: swap in button icons when a gamepad is the last device used |
+| Legible text (min ~9 px at 1280×800) | Smallest UI font renders at about 24 px | Screenshot at 1280×800 (see below) |
+| No keyboard required for text entry | The Join IP field needs typing | Steam invites (GodotSteam) remove the need. Until then, Steam's on-screen keyboard (Steam + X) |
+| No launcher, sensible default settings | Boots straight to the menu | |
+| Performance | Tiny 2D scene | Linux build on any low-end PC or VM |
+
+Deck-resolution screenshots without opening a window yourself (Godot's movie writer):
+
+```
+godot --path . --resolution 1280x800 --write-movie shot.png --fixed-fps 30 --quit-after 600 -- --autotest
+```
+
+For the closest emulation: run the Linux export under Steam's **Big Picture mode** with only a gamepad.
+Or install SteamOS / HoloISO in a VM, or on an old PC. A friend's Deck plus a Steam playtest key is the final check.
+
+## Open source and free on Steam: how others did it
+
+Projects that are open source and **free on Steam**: *Battle for Wesnoth*, *OpenTTD*, *Endless Sky*,
+*Teeworlds*, *Zero-K*. Open source but **paid** on Steam (also viable): *Mindustry*, *Shattered Pixel Dungeon*.
+
+The pattern they share, and how it maps here:
+
+1. **Code under an open license.** Ours is MIT. Unlike GPL, MIT has no conflict with the proprietary Steamworks SDK,
+   so GodotSteam can ship in the Steam build without a linking exception.
+2. **Assets under a separate license**, usually Creative Commons (CC BY-SA 4.0 or CC BY 4.0). Decide this
+   before accepting outside art contributions, and add `ASSETS-LICENSE` plus a line in CONTRIBUTING.
+3. **Name and logo kept as trademarks**, so forks can't publish under the same name on Steam. Note it in the README when there's a logo.
+4. **Steam integration is optional.** Source builds run without Steam; the Steam depot is just another export.
+5. **Release mechanics:** Steam Direct fee (100 USD per app), store page, content survey, build uploads with SteamCMD.
+   Mark the app *Free to Play*. Nothing about being open source changes the process.
+
+### AI-generated art: two things to plan for
+
+- **Steam disclosure:** Valve's content survey asks about AI-generated content and how it's used. Answer truthfully.
+  `art/forge_log.jsonl` records every generated asset's prompt, seed and model, so the answer can be precise.
+- **Copyright:** in the US, purely AI-generated images likely aren't copyrightable by themselves. Human edits
+  (hand-cleaning, composition) strengthen the claim. For an open-source free game this mostly matters for the
+  assets license above, so prefer hand-cleaned assets for anything iconic (characters, logo).

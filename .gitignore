@@ -1,0 +1,17 @@
+# Godot
+.godot/
+*.translation
+export/
+build/
+
+# Forge raw renders (large; the quantized result in art/generated/ is what we keep)
+art/forge_raw/
+
+# graphify working files (the graph itself, graph.json / GRAPH_REPORT.md / graph.html, is committed)
+graphify-out/cache/
+graphify-out/.graphify_*
+
+# misc
+__pycache__/
+*.log
+.DS_Store

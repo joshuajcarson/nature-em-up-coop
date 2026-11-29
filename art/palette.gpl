@@ -1,0 +1,38 @@
+GIMP Palette
+Name: rebirth-snes
+Columns: 8
+#
+ 24  16  32	ink
+ 48  32  64	deep_purple
+ 40  56  96	night_blue
+ 72 120 184	sky_blue
+ 88 160 216	water
+168 216 240	ice
+208 232 248	frost
+248 248 240	white
+ 88  80  96	grey_dark
+136 128 144	grey
+192 184 176	grey_light
+160 144 136	ash
+ 80  56  40	soil_dark
+128  88  56	soil
+192 152  88	sand
+232 208 144	straw
+232 184 144	skin
+104  48  32	bark
+ 32  88  40	leaf_dark
+ 56 144  64	leaf
+112 192  72	leaf_light
+184 224 112	lime
+ 96 120  48	moss
+104 120  24	sludge
+152 232   0	toxic
+ 64 224 176	rad_teal
+192  56  56	red
+224 120  48	orange
+248 192  64	sun
+248 232 160	pale_sun
+232 136 168	pink
+136  48  88	blight
+144  88 168	fungus_purple
+200 144 208	mauve

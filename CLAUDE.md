@@ -1,0 +1,45 @@
+# Agent and contributor workflow
+
+Godot 4.5 GDScript project. Read [README.md](README.md) for layout and commands, and
+[docs/DESIGN.md](docs/DESIGN.md) for what the game is. Local Godot on the maintainer's machine:
+`C:\bench\Godot\Godot_v4.5.1-stable_mono_win64_console.exe` (export it as `GODOT` for the tools).
+
+## Conventions
+
+- Tunables go in `scripts/roster.gd`, not scattered through logic.
+- Nodes are built in code; avoid new `.tscn` files unless the editor genuinely helps (fewer merge conflicts).
+- Netcode is host-authoritative. Anything that changes game state goes through a host RPC in `session.gd`.
+  Clients request; the host validates (trust boundary) and broadcasts. The world is rebuilt from the seed on every peer.
+- Art must pass `tools/art/check_palette.py`. Generated art follows [docs/FORGE_SETUP.md](docs/FORGE_SETUP.md);
+  never edit `art/forge_style.json` or `art/palette.json` in a feature change.
+- Test runs (`--bot_seconds`) must never write the player's profile.
+
+## Before every commit
+
+```
+GODOT=<godot> tools/check.sh --quick     # palette, parse, solo bot win
+```
+
+Run the full `tools/check.sh` (adds a 2-peer co-op run) when touching netcode, and `tools/sweep.sh` when touching balance.
+Use `python tools/screenshot.py out.png` to look at real frames when touching visuals or UI.
+
+## Knowledge graph (graphify)
+
+The graph lives in `graphify-out/` (`GRAPH_REPORT.md`, `graph.json`, `graph.html`; committed).
+Use it first for architecture questions (`graphify query "..."`).
+
+Update cadence, deliberately **not per commit**:
+- **End of each feature branch / PR:** run `/graphify . --update` (incremental; only changed files are re-extracted) and commit `graphify-out/` with the PR.
+- **After big design/doc changes, or weekly at most:** full `/graphify .` rebuild.
+- Skip it for typo, tuning-only, or art-only changes.
+- **Gotcha:** graphify's detector does not recognise GDScript (`.gd`) and has no AST for it. After its detect step,
+  append `scripts/**/*.gd` to the *document* list (semantic extraction) and drop the sprite PNGs from *image*, or the
+  game code is missing from the graph. The no-LLM `graphify update .` only refreshes the Python tools.
+
+## Retro and process sessions
+
+Every ~5 feature sessions (or weekly), run a **process session** instead of a feature session:
+1. Skim recent commits, `docs/process/RETRO.md`, and session transcripts for actions repeated by hand.
+2. Convert each repeated action into the cheapest fitting tool: script in `tools/` > project skill > hook > agent.
+3. Fix code-health items found along the way (dead code, duplicated logic, slow paths), each as its own `process:` or `refactor:` commit.
+4. Append a dated entry to `docs/process/RETRO.md`: what repeated, what was automated, what's still manual and why.

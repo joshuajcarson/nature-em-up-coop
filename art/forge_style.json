@@ -1,0 +1,14 @@
+{
+  "_comment": "Locked art style for Forge generations. Change only by agreement: every contributor's output depends on it. See docs/FORGE_SETUP.md.",
+  "checkpoint": "sd_xl_base_1.0.safetensors",
+  "lora": "",
+  "lora_weight": 1.0,
+  "prompt_prefix": "16-bit SNES era JRPG pixel art, top-down three-quarter view, single subject centered on a plain white background, bold dark outline, soft lush colors, limited palette, clean readable silhouette",
+  "negative": "photo, realistic, 3d render, blurry, gradient background, text, watermark, signature, multiple subjects, cropped, noisy, jpeg artifacts",
+  "sampler": "DPM++ 2M",
+  "scheduler": "Karras",
+  "steps": 28,
+  "cfg_scale": 6.5,
+  "width": 1024,
+  "height": 1024
+}

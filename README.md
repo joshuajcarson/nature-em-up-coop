@@ -1,0 +1,61 @@
+# Nature-em-up Coop
+
+A co-op, SNES-style action roguelite about restoring a ruined Earth. The old world ended
+every way it could: nuclear winter, chemical spills, engineered blights, dust-bowl farmland.
+You play spirits of nature (fungus, sunlight, and more to come) cleansing one area per run.
+
+**Status: playable prototype.** One procedural area, two classes, online co-op for 1–4 players,
+one joint attack, score and meta progression. See [docs/DESIGN.md](docs/DESIGN.md) for the full vision.
+
+## Play
+
+1. Install [Godot 4.5+](https://godotengine.org/download) (the standard build is fine; the .NET build works too).
+2. Open `project.godot` in Godot and press **F5**, or from a terminal:
+
+```
+godot --path .
+```
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move | WASD / arrows | Left stick / d-pad |
+| Basic attack (hold) | J / Space | A (bottom) |
+| Skill | K | X (left) |
+| Dash | Shift / L | B (right) |
+| Joint attack (co-op) | E / I | Y (top) |
+
+**Co-op:** one player picks *Host co-op* (UDP port 24680; open or forward it for internet play),
+the others type the host's IP and pick *Join*. To try it alone, run two copies:
+`tools/run_coop_local.ps1` on Windows (or launch `godot --path .` twice).
+
+## How a run works
+
+- Pick a class and a basic attack (your loadout).
+- The minimap and edge arrows show polluted sites. The blinking one is an event site (Seed Vault guarded by an elite).
+- Cleanse tiles and defeat pollution creatures. Hits chain a **combo** (up to x4 score).
+  Sites your class is **strong** against cleanse faster and score double, so choosing where to go matters.
+- In co-op, combos fill a shared **Harmony** meter. When it's full, stand together and press Joint for a pair-specific attack.
+- Cleanse 3 sites to wake the **Rebirth Grove** in the centre. Gather everyone there to win, or keep cleansing first for a higher score.
+- Score converts to **Seeds** (meta currency). The first clear of each pollution type per class gives a bonus.
+
+## Develop
+
+| Task | Command |
+|---|---|
+| Full check (palette, parse, solo bot win, 2-peer co-op) | `GODOT=<path-to-godot> tools/check.sh` |
+| Quick check (skip co-op) | `tools/check.sh --quick` |
+| Regenerate placeholder art | `python tools/art/make_placeholder_art.py` |
+| Generate art with Forge | see [docs/FORGE_SETUP.md](docs/FORGE_SETUP.md) |
+| Art pipeline self-test | `python tests/test_art_pipeline.py` |
+| Reproduce a map | add `-- --seed=1234` to any run |
+
+Layout: `scripts/roster.gd` holds every tunable (classes, abilities, pollution, joint attacks),
+`scripts/session/` holds the run (world gen, host-authoritative netcode, players, enemies, HUD),
+`art/palette.json` is the locked colour palette, and `tools/` holds scripts. Most nodes are built in code,
+so there are few `.tscn` files to conflict on in git.
+
+More docs: [platforms, Steam Deck and Steam release](docs/PLATFORMS.md) · [process and retros](docs/process/RETRO.md) · [agent workflow](CLAUDE.md)
+
+## License
+
+Code: MIT (see `LICENSE`). Art and audio license: to be decided before the first public release (see docs/PLATFORMS.md).
