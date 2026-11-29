@@ -19,6 +19,12 @@ step "import + parse"
 out=$("$GODOT" --headless --path . --import 2>&1; timeout 60 "$GODOT" --headless --path . --quit 2>&1)
 if echo "$out" | grep -E "SCRIPT ERROR|Parse Error|Failed to load" ; then fail=1; else echo ok; fi
 
+step "GDScript self-checks (tests/test_*.gd)"
+for t in tests/test_*.gd; do
+  out=$(timeout 60 "$GODOT" --headless --path . -s "res://$t" 2>&1) || fail=1
+  echo "$out" | grep -E "^test_|SCRIPT ERROR" || true
+done
+
 # end-to-end UI tests (tests/e2e.gd): must print "E2E PASS <suite>" and no script errors
 e2e() { out=$(timeout 300 "$GODOT" --headless --path . --fixed-fps 60 -- --e2e="$1" 2>&1); echo "$out" | grep -E "E2E|  - |SCRIPT ERROR"; echo "$out" | grep -q "E2E PASS $1" && ! echo "$out" | grep -q "SCRIPT ERROR"; }
 step "e2e: menus and gameplay with keyboard and gamepad"

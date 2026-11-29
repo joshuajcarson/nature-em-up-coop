@@ -42,7 +42,7 @@ the others type the host's IP and pick *Join*. To try it alone, run two copies:
 - Cleanse tiles and defeat pollution creatures. Hits chain a **combo** (up to x4 score).
   Sites your class is **strong** against cleanse faster and score double, so choosing where to go matters.
 - Your hits charge a **Special**. In co-op, if a partner is charged too, pressing Special waits a moment for them; both pressing together fires your pair's **joint attack** instead.
-- Aimed basic attacks (lines, cones, bolts) auto-aim at the nearest creature in reach.
+- Aimed basic attacks (lines, cones, bolts) auto-aim: at the nearest creature in reach first (they can hurt you), otherwise at the nearest polluted ground in reach.
 - Cleanse 3 sites to wake the **Rebirth Grove** in the centre. Gather everyone there to win, or keep cleansing first for a higher score.
 - Score converts to **Seeds** (meta currency). The first clear of each pollution type per class gives a bonus.
 
