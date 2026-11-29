@@ -1,130 +1,132 @@
 # Graph Report - session-phone-accessibility-5a5efb  (2026-11-29)
 
 ## Corpus Check
-- Corpus is ~6,116 words - fits in a single context window. You may not need a graph.
+- 21 files · ~7,410 words
+- Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 241 nodes · 464 edges · 12 communities (10 shown, 2 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.89)
-- Token cost: 0 input · 0 output
+- 266 nodes · 370 edges · 22 communities (10 shown, 12 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 39 edges (avg confidence: 0.88)
+- Token cost: 231,085 input · 0 output
 
 ## Community Hubs (Navigation)
-- Session Runtime & HUD
-- Forge Art Generation
-- Lobby & Input (Game autoload)
-- Gameplay Data & Enemies
-- Dev Workflow & Checks
-- Game Design Pillars
-- Platforms & Steam Release
+- Player & HUD Runtime
+- Netcode, Classes & Platforms
+- CI Workflow Config
+- Art Pipeline Test
+- Project Conventions & Docs
+- Run Rules & Process
+- Forge Art Pipeline
 - Placeholder Art Generator
-- Menu & Loadout UI
+- Seeded World Sync
 - Check Script
+- Godot CI Installer
+- Licensing
+- Export Script
+- Dev Release Publisher
 - Balance Sweep
+- AI Art Disclosure
+- Main Scene Switcher
+- HUD Script
+- Player Script
 
 ## God Nodes (most connected - your core abstractions)
-1. `Game autoload (game.gd)` - 31 edges
-2. `Design doc` - 16 edges
-3. `session.gd (host-authoritative run)` - 16 edges
-4. `CLAUDE.md agent workflow` - 14 edges
-5. `Nature-em-up Coop README` - 13 edges
-6. `Menu._ready()` - 13 edges
-7. `Roster gameplay data (roster.gd)` - 13 edges
-8. `Main._ready()` - 12 edges
-9. `Menu title/loadout/lobby screen (menu.gd)` - 12 edges
-10. `Forge art generation guide` - 11 edges
+1. `Session._host_tick()` - 10 edges
+2. `Forge art generation guide` - 9 edges
+3. `Retro 2026-11-29: prototype session` - 9 edges
+4. `Session._resolve() hit resolution` - 9 edges
+5. `Hud._process() status text` - 9 edges
+6. `release` - 8 edges
+7. `Headless test modes (--autotest/--host/--join)` - 8 edges
+8. `Roster.CLASSES` - 8 edges
+9. `Session._req_special() host RPC` - 8 edges
+10. `main()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Host-authoritative netcode convention` --semantically_similar_to--> `Host-authoritative co-op model`  [INFERRED] [semantically similar]
-  CLAUDE.md → docs/PLATFORMS.md
-- `Online co-op (host/join, UDP 24680)` --semantically_similar_to--> `ENet direct connect (UDP 24680)`  [INFERRED] [semantically similar]
-  README.md → docs/PLATFORMS.md
-- `Harmony meter` --semantically_similar_to--> `Harmony meter`  [INFERRED] [semantically similar]
-  README.md → docs/DESIGN.md
-- `Rebirth Grove` --semantically_similar_to--> `Rebirth Grove`  [INFERRED] [semantically similar]
-  README.md → docs/DESIGN.md
-- `Seeds meta currency` --semantically_similar_to--> `Seeds meta currency`  [INFERRED] [semantically similar]
-  README.md → docs/DESIGN.md
+- `Nodes built in code (few .tscn)` --rationale_for--> `menu.gd (title/loadout/lobby screen)`  [INFERRED]
+  CLAUDE.md → scripts/menu.gd
+- `Test runs never write profile` --rationale_for--> `Game.award (meta progression)`  [INFERRED]
+  CLAUDE.md → scripts/game.gd
+- `Palette check (check_palette.py)` --conceptually_related_to--> `Game.col (palette lookup)`  [INFERRED]
+  CLAUDE.md → scripts/game.gd
+- `graphify GDScript detect gotcha` --conceptually_related_to--> `Retro 2026-11-29: prototype session`  [INFERRED]
+  CLAUDE.md → docs/process/RETRO.md
+- `Retro / process session` --conceptually_related_to--> `Retro 2026-11-29: prototype session`  [INFERRED]
+  CLAUDE.md → docs/process/RETRO.md
 
 ## Import Cycles
 - None detected.
 
 ## Hyperedges (group relationships)
-- **Lobby to session start flow** — scripts_menu__ready, scripts_game_start_session, scripts_game__start, scripts_game_session_started, scripts_main__on_session_started, scripts_session_session_setup [EXTRACTED 1.00]
-- **Host-authoritative netcode pattern** — claude_host_authoritative_netcode, docs_platforms_host_authoritative_model, scripts_game__register, scripts_game__lobby_sync, scripts_session_enemy__process [INFERRED 0.85]
-- **Locked palette art pipeline** — docs_forge_setup_palette_json, claude_check_palette, tools_art_forge_generate, scripts_game__load_palette, scripts_game_col [INFERRED 0.85]
-- **Ability request -> host resolve -> cleanse broadcast flow** — scripts_session_player__use, scripts_session_session_request_ability, scripts_session_session__to_host, scripts_session_session__req_ability, scripts_session_session__resolve, scripts_session_world_cleanse, scripts_session_session__cleared, scripts_session_world_apply_cleared, scripts_session_hud_on_cleared [EXTRACTED 1.00]
-- **Headless bot test harness** — scripts_session_player__bot_dir, scripts_session_player__bot_wants, scripts_session_session_bot_goal, scripts_session_session_enemy_near, scripts_session_world_path_next, scripts_session_world_nearest_polluted, scripts_session_session__bot_report [INFERRED 0.85]
-- **Site completion and Rebirth Grove win flow** — scripts_session_session__host_tick, scripts_session_session__site_done, scripts_session_session_grove_open, scripts_session_session__end, scripts_session_hud_show_results, scripts_game_award [EXTRACTED 1.00]
+- **Locked palette art pipeline** — docs_forge_setup_palette_json, tools_art_forge_generate, scripts_game_col [INFERRED 0.85]
+- **Co-op lobby join and validation flow** — scripts_game_set_choice, scripts_game_register, scripts_roster_valid_choice, scripts_game_publish_lobby, scripts_menu_refresh_lobby [EXTRACTED 1.00]
+- **Loadout pick and display (class, slots, look)** — scripts_menu_pick_class, scripts_menu_refresh_choice, scripts_look_set_choice, scripts_roster_default_choice, scripts_roster_slots [EXTRACTED 1.00]
+- **Automated test tooling from retros** — claude_check_sh, docs_process_retro_sweep_sh, docs_process_retro_screenshot_py, scripts_main_test_modes, docs_platforms_ci_cd [INFERRED 0.85]
+- **Client ability request -> host validate -> cast -> resolve -> broadcast** — scripts_session_player_use, scripts_session_session_request_ability, scripts_session_session_to_host, scripts_session_session_req_ability, scripts_session_session_cast, scripts_session_session_resolve, scripts_session_world_cleanse, scripts_session_session_cleared [EXTRACTED 1.00]
+- **Charged special / co-op joint attack flow** — scripts_session_session_request_special, scripts_session_session_req_special, scripts_session_session_partner_charged, scripts_session_session_special_wait, scripts_session_session_fire_joint, scripts_session_session_fire_special, scripts_session_session_special_done [EXTRACTED 1.00]
+- **Headless bot test harness (--bot_seconds)** — scripts_session_player_bot_dir, scripts_session_player_bot_wants, scripts_session_session_bot_goal, scripts_session_session_enemy_near, scripts_session_world_path_next, scripts_session_world_nearest_polluted, scripts_session_session_bot_report [INFERRED 0.95]
 
-## Communities (12 total, 2 thin omitted)
+## Communities (22 total, 12 thin omitted)
 
-### Community 0 - "Session Runtime & HUD"
+### Community 0 - "Player & HUD Runtime"
+Cohesion: 0.05
+Nodes (49): Arrows (edge guidance arrows), Hud._process() status text, Hud.toast(), Player._bot_dir(), Player._bot_wants(), Player._local_control(), Player._physics_process(), Player._use() (+41 more)
+
+### Community 1 - "Netcode, Classes & Platforms"
+Cohesion: 0.08
+Nodes (35): Class matchup strong/weak, Mycelia (fungus class), Prototype roadmap (run length, juice, loadout depth...), Solenne (sunlight class), ENet direct connect (UDP 24680), GodotSteam networking (planned), Steam Deck Verified checklist, Keyboard and gamepad controls (+27 more)
+
+### Community 2 - "CI Workflow Config"
 Cohesion: 0.06
-Nodes (47): hud.gd (HUD CanvasLayer), hud._process (score/objective/status text), Arrows (edge guidance arrows), Minimap (inner class), hud.on_cleared(), hud.show_results(), hud.toast(), player._bot_dir() (test bot pathing) (+39 more)
+Nodes (36): if, runs-on, steps, timeout-minutes, cancel-in-progress, group, env, BUILD (+28 more)
 
-### Community 1 - "Forge Art Generation"
-Cohesion: 0.09
-Nodes (13): Forge art generation guide, art/forge_log.jsonl generation log, art/forge_style.json locked style, Draw by hand with palette.gpl + quantize.py, Optional pixel-art LoRA, SDXL base 1.0 locked model, Stable Diffusion WebUI Forge, main() (+5 more)
-
-### Community 2 - "Lobby & Input (Game autoload)"
-Cohesion: 0.14
-Nodes (30): Controls table (keyboard + gamepad), Game autoload (game.gd), Game._bind(), Game._drop(), Game._lobby_sync() RPC, Game._on_peer_disconnected(), Game._publish_lobby(), Game._ready() (+22 more)
-
-### Community 3 - "Gameplay Data & Enemies"
-Cohesion: 0.12
-Nodes (22): Game.col(), Roster gameplay data (roster.gd), Roster.ABILITIES, Roster.DEFAULT_JOINT (Shared Renewal), Roster.joint_for(), Roster.JOINTS, Enemy pollution creature (enemy.gd), Enemy._draw() (+14 more)
-
-### Community 4 - "Dev Workflow & Checks"
+### Community 3 - "Art Pipeline Test"
 Cohesion: 0.11
-Nodes (22): CLAUDE.md agent workflow, tools/art/check_palette.py palette gate, tools/check.sh pre-commit check, Retro / process session, tools/screenshot.py frame capture, tools/sweep.sh balance sweep, Harmony meter, Rebirth Grove (+14 more)
+Nodes (6): main(), txt2img(), load_palette(), off_palette_pixels(), snap_to_palette(), to_sprite()
 
-### Community 5 - "Game Design Pillars"
-Cohesion: 0.13
-Nodes (17): Design doc, Class matchup (strong/weak multipliers), First clears, Joint attacks, Mycelia class, Pollution types, Prototype roadmap (run length, juice, loadout...), Seeds meta currency (+9 more)
+### Community 4 - "Project Conventions & Docs"
+Cohesion: 0.11
+Nodes (18): CLAUDE.md agent workflow, Palette check (check_palette.py), Design doc, Specials and joint attacks, Platforms and Steam doc, To do: macOS signed builds, Retros log, README (+10 more)
 
-### Community 6 - "Platforms & Steam Release"
-Cohesion: 0.15
-Nodes (13): art/palette.json locked palette, Platforms, Steam Deck, Steam release, AI-generated art disclosure and copyright, Steam Deck Verified criteria, ENet direct connect (UDP 24680), Export filter art/*.json, GL Compatibility renderer, GodotSteam networking (+5 more)
+### Community 5 - "Run Rules & Process"
+Cohesion: 0.10
+Nodes (20): tools/check.sh pre-commit check, graphify GDScript detect gotcha, Retro / process session, Combo score multiplier (up to x4), Pollution types (Sludge, Blight, Winter, Dust), Rebirth Grove finish, Seeds meta progression and first clears, CI/CD build.yml and dev releases (+12 more)
+
+### Community 6 - "Forge Art Pipeline"
+Cohesion: 0.17
+Nodes (11): Forge art generation guide, Asset rules (16x16, 2-frame sheets, palette only), art/forge_log.jsonl generation log, art/forge_style.json locked style, Draw by hand with palette.gpl + quantize.py, art/palette.json locked palette, Optional pixel-art LoRA, SDXL base 1.0 locked model (+3 more)
 
 ### Community 7 - "Placeholder Art Generator"
 Cohesion: 0.38
 Nodes (6): blob(), main(), parse(), speckle(), tiles(), walk_frame()
 
-### Community 8 - "Menu & Loadout UI"
-Cohesion: 0.38
-Nodes (11): Menu title/loadout/lobby screen (menu.gd), Menu._button(), Menu._cycle_basic(), Menu._cycle_class(), Menu._cycler(), Menu._host(), Menu._join(), Menu._label() (+3 more)
+### Community 8 - "Seeded World Sync"
+Cohesion: 0.20
+Nodes (7): Hud.on_cleared(), session.gd (Session), Session._cleared() RPC, Session._site_done() RPC, World.apply_cleared() (all peers), World._ensure_reachable(), World.generate() seeded map gen
 
 ### Community 9 - "Check Script"
 Cohesion: 0.83
 Nodes (3): judge(), check.sh script, step()
 
-## Ambiguous Edges - Review These
-- `Game.award()` → `session.gd (host-authoritative run)`  [AMBIGUOUS]
-  scripts/game.gd · relation: calls
-
 ## Knowledge Gaps
-- **12 isolated node(s):** `Combo score multiplier`, `Event site (Seed Vault + elite)`, `Prototype roadmap (run length, juice, loadout...)`, `SDXL base 1.0 locked model`, `Draw by hand with palette.gpl + quantize.py` (+7 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 42 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **32 isolated node(s):** `Draw by hand with palette.gpl + quantize.py`, `Optional pixel-art LoRA`, `SDXL base 1.0 locked model`, `art/palette.json locked palette`, `Palette check (check_palette.py)` (+27 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 93 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **12 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Forge art generation guide` connect `Forge Art Generation` to `Dev Workflow & Checks`, `Platforms & Steam Release`?**
-  _High betweenness centrality (0.320) - this node is a cross-community bridge._
-- **Are the 5 inferred relationships involving `session.gd (host-authoritative run)` (e.g. with `Roster.joint_for()` and `Roster.multiplier()`) actually correct?**
-  _`session.gd (host-authoritative run)` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Combo score multiplier`, `Event site (Seed Vault + elite)`, `Prototype roadmap (run length, juice, loadout...)` to the rest of the system?**
-  _12 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Session Runtime & HUD` be split into smaller, more focused modules?**
-  _Cohesion score 0.058069381598793365 - nodes in this community are weakly interconnected._
-- **Why does `Nature-em-up Coop README` connect `Dev Workflow & Checks` to `Forge Art Generation`, `Lobby & Input (Game autoload)`, `Gameplay Data & Enemies`, `Game Design Pillars`, `Platforms & Steam Release`?**
-  _High betweenness centrality (0.217) - this node is a cross-community bridge._
-- **Should `Forge Art Generation` be split into smaller, more focused modules?**
-  _Cohesion score 0.08780487804878048 - nodes in this community are weakly interconnected._
-
-### Low-confidence Hints
-_AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
-
-- **What is the exact relationship between `Game.award()` and `session.gd (host-authoritative run)`?**
-  _Edge tagged AMBIGUOUS (relation: calls) - confidence is low._
+- **Why does `Fx.setup()` connect `Project Conventions & Docs` to `Seeded World Sync`, `Netcode, Classes & Platforms`?**
+  _High betweenness centrality (0.172) - this node is a cross-community bridge._
+- **Are the 2 inferred relationships involving `Retro 2026-11-29: prototype session` (e.g. with `graphify GDScript detect gotcha` and `Retro / process session`) actually correct?**
+  _`Retro 2026-11-29: prototype session` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `Draw by hand with palette.gpl + quantize.py`, `Optional pixel-art LoRA`, `SDXL base 1.0 locked model` to the rest of the system?**
+  _32 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Player & HUD Runtime` be split into smaller, more focused modules?**
+  _Cohesion score 0.05388471177944862 - nodes in this community are weakly interconnected._
+- **Why does `session.gd (Session)` connect `Seeded World Sync` to `Project Conventions & Docs`?**
+  _High betweenness centrality (0.157) - this node is a cross-community bridge._
+- **Should `Netcode, Classes & Platforms` be split into smaller, more focused modules?**
+  _Cohesion score 0.07507507507507508 - nodes in this community are weakly interconnected._
+- **Should `CI Workflow Config` be split into smaller, more focused modules?**
+  _Cohesion score 0.06156156156156156 - nodes in this community are weakly interconnected._

@@ -6,8 +6,14 @@
       "output_tokens": 0,
       "files": 28,
       "note": "host-agent extraction; subagent usage ~220k tokens total"
+    },
+    {
+      "date": "2026-11-29T22:12:23.669003+00:00",
+      "input_tokens": 231085,
+      "output_tokens": 0,
+      "files": 21
     }
   ],
-  "total_input_tokens": 0,
+  "total_input_tokens": 231085,
   "total_output_tokens": 0
 }
