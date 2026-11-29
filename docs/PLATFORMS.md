@@ -4,21 +4,43 @@
 
 | Platform | Status | Notes |
 |---|---|---|
-| Windows | Developed and tested here | |
-| Linux | Should work (Godot export) | Same binary family the Steam Deck runs |
-| macOS (Intel + Apple Silicon) | Should work (Godot universal export) | Unsigned apps need right-click → Open. Signing + notarizing needs an Apple Developer account (99 USD/yr) |
+| Windows | Developed and tested here; built by CI | Unsigned: SmartScreen warns until code signing is set up |
+| Linux | Built and smoke-tested by CI | Same binary family the Steam Deck runs |
+| macOS (Intel + Apple Silicon) | **To do:** not built by CI yet | See "To do: macOS builds" below |
 | Steam Deck | Designed for it, unverified | See the checklist below |
 | Web | Possible later | Godot web export; ENet doesn't run in browsers, so web would need WebRTC/WebSocket netcode |
 
 The project uses the **GL Compatibility** renderer, which runs on older GPUs, Macs and the Deck, and keeps a web export open.
 
-### Exporting
+## CI/CD (`.github/workflows/build.yml`)
+
+- **CI:** every push and pull request installs the official Godot (checksum-verified) on Linux and runs
+  the art pipeline test plus the full `tools/check.sh` (palette, parse, solo bot win, 2-peer co-op bot win).
+- **Dev builds:** every push to `main` that passes exports Windows and Linux (`tools/ci/export.sh`),
+  plays a bot run in the exported Linux binary, and publishes (`tools/ci/publish_dev_release.sh`):
+  - a numbered pre-release, `dev-N` (the newest 10 are kept);
+  - the rolling **`dev-latest`** pre-release. Its page and file links never change, so it's the one to share:
+    `https://github.com/joshuajcarson/nature-em-up-coop/releases/tag/dev-latest`,
+    or direct `.../releases/download/dev-latest/NatureEmUp-windows.zip` and `NatureEmUp-linux.zip`.
+- These are playtest builds, deliberately separate from a future "real" release process.
+- Godot's version is pinned by `GODOT_VERSION` in the workflow; keep it equal to the editor you develop with.
+
+### To do: macOS builds
+
+Godot can export a macOS `.app` from Linux CI, but only ad-hoc signed. On Apple Silicon, a downloaded
+ad-hoc app is reported as "damaged" until the player runs `xattr -cr` on it in Terminal, which is too fiddly
+to hand to friends, and nobody here can test it on a Mac yet. To do it properly:
+
+1. Join the Apple Developer Program (99 USD/yr) for a Developer ID certificate.
+2. Add a macOS preset and a `macos-latest` job that signs and notarizes (store the certificate and an
+   app-specific password as repository secrets).
+3. Have someone with a Mac confirm the build opens without warnings.
+
+### Exporting by hand
 
 1. In Godot: *Editor → Manage Export Templates → Download*.
-2. *Project → Export → Add* Windows Desktop, Linux, macOS.
-3. In each preset's *Resources* tab set **Filters to export non-resource files** to `art/*.json`
-   (the palette is loaded at runtime; without it, colours fall back to magenta).
-4. Export. Mac builds made on Windows/Linux are unsigned; sign on a Mac or in CI later.
+2. *Project → Export*: the Windows Desktop and Linux presets are committed in `export_presets.cfg`
+   (they include `art/*.json`, which the palette needs at runtime). Or run `GODOT=<godot> tools/ci/export.sh`.
 
 ## Co-op networking
 

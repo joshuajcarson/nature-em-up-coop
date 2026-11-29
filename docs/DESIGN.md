@@ -71,3 +71,4 @@ Next, in order of what tests the concept most:
 4. **Events:** 3–4 event kinds on the map (escort a seed carrier, defend a sapling, timed purge).
 5. **Third class** to test pair-joint combinatorics.
 6. **Steam layer:** GodotSteam lobbies and invites.
+7. **macOS playtest builds:** needs Apple signing and notarization; see docs/PLATFORMS.md "To do: macOS builds".

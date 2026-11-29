@@ -3,6 +3,7 @@
 *.translation
 export/
 build/
+dist/
 
 # Forge raw renders (large; the quantized result in art/generated/ is what we keep)
 art/forge_raw/

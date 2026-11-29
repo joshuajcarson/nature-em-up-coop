@@ -24,5 +24,5 @@ Cadence and method: see "Retro and process sessions" in [CLAUDE.md](../../CLAUDE
 - Godot path differs per machine. A `.env`-style local config or a project skill that finds Godot would remove the `GODOT=` prefix.
 - graphify skips `.gd` files, so each graph build needs a manual detect-list patch (see CLAUDE.md). Candidate: a `tools/graph_detect_patch.py` or an upstream issue for GDScript support.
 - Knowledge-graph refresh is a manual `/graphify --update`. Candidate: a git `pre-push` hook that runs the no-LLM `graphify update .` code refresh.
-- No CI yet. Candidate: GitHub Actions running `tools/check.sh` headless on Linux (also proves the Linux/Deck build parses), plus export jobs for Windows/macOS/Linux.
+- ~~No CI yet.~~ Done: `.github/workflows/build.yml` runs the checks on every push and publishes Windows/Linux dev builds from `main`. macOS still to do (see docs/PLATFORMS.md).
 - Session length tuning (target 15–45 min) has no metric beyond bot `time`. Candidate: sweep output as CSV with a time histogram.

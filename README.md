@@ -1,5 +1,7 @@
 # Nature-em-up Coop
 
+[![Build](https://github.com/joshuajcarson/nature-em-up-coop/actions/workflows/build.yml/badge.svg)](https://github.com/joshuajcarson/nature-em-up-coop/actions/workflows/build.yml)
+
 A co-op, SNES-style action roguelite about restoring a ruined Earth. The old world ended
 every way it could: nuclear winter, chemical spills, engineered blights, dust-bowl farmland.
 You play spirits of nature (fungus, sunlight, and more to come) cleansing one area per run.
@@ -8,6 +10,11 @@ You play spirits of nature (fungus, sunlight, and more to come) cleansing one ar
 one joint attack, score and meta progression. See [docs/DESIGN.md](docs/DESIGN.md) for the full vision.
 
 ## Play
+
+**Try the latest dev build:** [download for Windows or Linux / Steam Deck](https://github.com/joshuajcarson/nature-em-up-coop/releases/tag/dev-latest).
+Every passing push to `main` publishes one; the release page explains the unsigned-build warnings.
+
+**From source:**
 
 1. Install [Godot 4.5+](https://godotengine.org/download) (the standard build is fine; the .NET build works too).
 2. Open `project.godot` in Godot and press **F5**, or from a terminal:
