@@ -48,11 +48,23 @@ def repo_url() -> str:
     return re.sub(r"\.git$", "", re.sub(r"^git@github\.com:", "https://github.com/", url))
 
 
+## the maintainer's Godot (CLAUDE.md), tried after GODOT and `godot` on PATH
+GODOT_FALLBACKS = [r"C:\bench\Godot\Godot_v4.5.1-stable_mono_win64_console.exe"]
+
+
+def find_godot() -> str:
+    for g in [os.environ.get("GODOT"), shutil.which("godot"), *GODOT_FALLBACKS]:
+        if g and Path(g).exists():
+            return g
+    sys.exit("Godot not found: set GODOT to your Godot 4.5 executable, e.g.\n"
+             '  $env:GODOT = "C:\\path\\to\\Godot_v4.5.1-stable_win64_console.exe"   (PowerShell)')
+
+
 def export_data(path: str | None) -> dict:
     if path:
         return json.loads(Path(path).read_text(encoding="utf-8"))
     out = Path(tempfile.mkdtemp()) / "data.json"
-    godot = os.environ.get("GODOT", "godot")
+    godot = find_godot()
     subprocess.run([godot, "--headless", "--path", str(ROOT), "-s", "res://tools/site/export_data.gd", "--", str(out)],
                    check=True, capture_output=True, timeout=120)
     return json.loads(out.read_text(encoding="utf-8"))
