@@ -28,12 +28,13 @@ Use `python tools/screenshot.py out.png` to look at real frames when touching vi
 
 ## Vision pages and the site
 
-`docs/vision/` holds one page per designed element (characters now; levels, enemies, secrets later). It is the source
+`docs/vision/` holds one page per designed element (characters and areas now; enemies, secrets and more later). It is the source
 of the GitHub Pages site (`tools/site/build.py`, deployed by `.github/workflows/pages.yml`). Rules:
 - Numbers and power lists come from the game data, never typed into a vision page.
 - Commits that implement an element carry a trailer, e.g. `Vision: characters/mycelia, characters/solenne`, in the
   message's last paragraph (git ignores trailers anywhere else), right above `Co-Authored-By:`.
-- Every class in `scripts/roster.gd` needs a vision page; `tools/check.sh` fails otherwise.
+- Every class and every area type (`POLLUTION`) in `scripts/roster.gd` needs a vision page; `tools/check.sh` fails otherwise.
+- Every area has a signature threat that warns before it hurts and that cleansing weakens (`docs/vision/README.md`).
 - At the end of a PR, run `python tools/site/build.py --sync` (rewrites the pages' "Built in" commit lists) before
   the graphify update, so the graph's vision nodes reference those commits.
 
