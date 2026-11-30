@@ -35,11 +35,11 @@ func _init() -> void:
 
 func _creatures_ok() -> bool:
 	var folders: Dictionary = Roster.CREATURES
-	for kind in Roster.POLLUTION.values().map(func(p): return p.enemy) + ["mortar_pit"]:
+	for kind in Roster.POLLUTION.values().map(func(p): return p.enemy) + ["mortar_pit", "spotter_drone"]:
 		if not folders.has(kind):
 			return false
 	for kind in folders:
-		var tags: Array = Roster.STILL_ANIMS.get(kind, Roster.WALKER_ANIMS)  # as enemy.anims()
+		var tags: Array = Roster.ANIMS.get(kind, Roster.WALKER_ANIMS)  # as enemy.anims()
 		var sf: SpriteFrames = Sheet.load_creature(folders[kind], tags)
 		if sf == null:
 			return false

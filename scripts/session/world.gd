@@ -96,6 +96,7 @@ func generate(seed_value: int) -> void:
 			spawns.append({"site": i, "type": type, "pos": sites[i].center + off, "elite": false})
 		if type == "barren":  # one tile off the centre, which is always polluted, so it doesn't sink at once
 			spawns.append({"site": i, "type": type, "pos": sites[i].center + Vector2(T, 0), "elite": false, "kind": "mortar_pit"})
+			spawns.append({"site": i, "type": type, "pos": sites[i].center + Vector2(-T, -T), "elite": false, "kind": "spotter_drone"})
 		if i == event_site:
 			spawns.append({"site": i, "type": type, "pos": sites[i].center, "elite": true})
 	_ensure_reachable(gc)

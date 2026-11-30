@@ -46,6 +46,7 @@ var _cleared_types := {}
 var _bot_deadline := 0.0
 var _pending := {}   # peer -> {at, dir}: special waiting for a charged partner
 var _shells := []    # {pos, left}: mortar shells in the air
+var _marked := {}    # peer -> seconds left on a Spotter Drone mark
 
 
 func setup(seed_value: int, loadouts: Dictionary) -> void:
@@ -376,11 +377,16 @@ func _enemy_ai(delta: float) -> void:
 			for p in players.values():
 				if not p.dead and p.position.distance_to(sh.pos) <= Roster.MOVES.mortar_pit.radius:
 					_damage_player(p.peer_id, Roster.MOVES.mortar_pit.damage)
+	for id in _marked:
+		_marked[id] -= delta
 	for e in enemies.values():
 		e.hit_cd -= delta
 		e.move_cd -= delta
 		if e.still():
 			_mortar(e)
+			continue
+		if e.kind == "spotter_drone":
+			_drone(e, delta)
 			continue
 		var m: Dictionary = Roster.MOVES.get(e.kind, {})
 		if e.swoop_t > 0.0:  # Blight Moth mid-dash: a straight line, hitting whoever is in it
@@ -477,17 +483,41 @@ func _mortar(e) -> void:
 		return
 	if e.hit_cd > 0.0:
 		return
-	var target = null
-	var reach: float = m.range
+	var target = _nearest(e.position, m.range)
+	if target:
+		var k: float = Roster.MOVES.spotter_drone.charge if _marked.get(target.peer_id, 0.0) > 0.0 else 1.0
+		e.hit_cd = m.cooldown * k
+		_shells.append({"pos": target.position, "left": m.windup * k})
+		_shell.rpc(e.id, target.position, m.windup * k)
+
+
+## Spotter Drone: hovers out of reach of the nearest player and marks them, so Mortar Pits fire at them faster.
+func _drone(e, delta: float) -> void:
+	var m: Dictionary = Roster.MOVES[e.kind]
+	e.mark_cd -= delta
+	var target = _nearest(e.position, m.range)
+	var dir := Vector2.ZERO
+	if target:
+		var gap: float = e.position.distance_to(target.position) - m.hover
+		if absf(gap) > 6.0:  # dead band, so it holds still at hover range instead of jittering
+			dir = e.position.direction_to(target.position) * signf(gap)
+		if e.mark_cd <= 0.0:
+			e.mark_cd = m.cooldown
+			_marked[target.peer_id] = m.mark_time
+			_mark.rpc(e.id, target.peer_id, m.mark_time)
+	elif e.position.distance_to(e.home) > Roster.ENEMY_LEASH:
+		dir = e.position.direction_to(e.home)
+	e.position += dir * e.speed() * delta
+
+
+func _nearest(pos: Vector2, reach: float):
+	var best = null
 	for p in players.values():
-		var d: float = p.position.distance_to(e.position)
+		var d: float = p.position.distance_to(pos)
 		if not p.dead and d < reach:
 			reach = d
-			target = p
-	if target:
-		e.hit_cd = m.cooldown
-		_shells.append({"pos": target.position, "left": m.windup})
-		_shell.rpc(e.id, target.position, m.windup)
+			best = p
+	return best
 
 
 func _damage_player(id: int, dmg: float) -> void:
@@ -523,6 +553,12 @@ func _shell(id: int, pos: Vector2, time: float) -> void:
 	f.setup({"shape": "telegraph", "color": "red", "radius": Roster.MOVES.mortar_pit.radius, "duration": time}, pos, Vector2.DOWN)
 	add_child(f)
 	f.z_index = -5  # on the ground: over the world, under everyone
+
+
+@rpc("authority", "call_local", "reliable")
+func _mark(id: int, peer: int, time: float) -> void:
+	if enemies.has(id) and players.has(peer):
+		enemies[id].mark(players[peer], time)
 
 
 ## A creature's hit with an effect: the owning peer moves its character (shove), everyone sees it (chill).

@@ -28,6 +28,9 @@ var move_cd := 0.0
 var swoop_t := 0.0
 var swoop_dir := Vector2.ZERO
 var trail_t := 0.0
+var mark_cd := 0.0
+var _mark_on: Node2D        # player the Spotter Drone's beam is on (every peer)
+var _mark_t := 0.0
 
 const Sheet := preload("res://scripts/sheet.gd")
 const STEP_FRAMES := {"front": [0], "walk_right": [2], "walk_up": [0]}  # where the iron leg comes down
@@ -87,11 +90,11 @@ func _ready() -> void:
 
 
 static func anims(of_kind: String) -> Array:
-	return Roster.STILL_ANIMS.get(of_kind, Roster.WALKER_ANIMS)
+	return Roster.ANIMS.get(of_kind, Roster.WALKER_ANIMS)
 
 
 func still() -> bool:
-	return Roster.STILL_ANIMS.has(kind)
+	return kind in Roster.STILL
 
 
 ## Every peer: wind up toward `dir` (session.gd _enemy_attack); a stationary creature plays its firing cycle once.
@@ -100,7 +103,7 @@ func attack(dir: Vector2, time: float) -> void:
 	if not _body:
 		return
 	var anim := "front"
-	if not still():
+	if not Roster.ANIMS.has(kind):
 		anim = "attack_down"
 		if absf(dir.x) >= absf(dir.y):
 			anim = "attack_right"
@@ -113,11 +116,11 @@ func attack(dir: Vector2, time: float) -> void:
 
 
 func speed() -> float:
-	return Roster.POLLUTION[type].speed * (Roster.ELITE.speed if elite else 1.0)
+	return Roster.MOVES.get(kind, {}).get("speed", Roster.POLLUTION[type].speed) * (Roster.ELITE.speed if elite else 1.0)
 
 
 func flies() -> bool:
-	return Roster.POLLUTION[type].flies
+	return Roster.MOVES.get(kind, {}).get("flies", Roster.POLLUTION[type].flies)
 
 
 func _process(delta: float) -> void:
@@ -139,13 +142,15 @@ func _process(delta: float) -> void:
 
 ## Walks toward the direction of travel (front, back, or right; left mirrors right); stands on frame 0 when still.
 func _animate_body(moved: Vector2) -> void:
-	if moved.length() <= 0.05:
+	if moved.length() <= 0.05 and not (flies() and Roster.ANIMS.has(kind)):  # a hovering drone's rotors keep spinning
 		if _body.is_playing():
 			_body.stop()
 			_body.frame = 0
 		return
 	var anim := "front"
-	if absf(moved.x) >= absf(moved.y):
+	if Roster.ANIMS.has(kind):  # front-only kinds (Spotter Drone) loop front while moving
+		pass
+	elif absf(moved.x) >= absf(moved.y):
 		anim = "walk_right"
 		_face_left = moved.x < 0
 	elif moved.y < 0:
@@ -160,7 +165,16 @@ func _on_body_frame() -> void:
 		_step_sfx.play()
 
 
+## Every peer: the Spotter Drone's thin red beam on `who` for `time` seconds.
+func mark(who: Node2D, time: float) -> void:
+	_mark_on = who
+	_mark_t = time
+
+
 func _draw() -> void:
+	_mark_t -= get_process_delta_time()
+	if _mark_t > 0.0 and is_instance_valid(_mark_on):
+		draw_line(Vector2(0, -_height / 2), _mark_on.position - position + Vector2(0, -8), Color(Game.col("red"), 0.7), 1.0)
 	var r := 10.0 if elite else 6.0
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.45))
 	draw_circle(Vector2.ZERO, r, Color(Game.col("ink"), 0.4))

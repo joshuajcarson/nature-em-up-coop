@@ -2,7 +2,7 @@
   "name": "Spotter Drone",
   "area": "barren",
   "status": "prototype",
-  "notes": "Old surveillance drone: two rotors, a red lens that flares when it marks you. Hovers out of reach. Art only, not in game yet. Hand-drawn, front view, 4 frames (tools/art/draw_creature.py).",
+  "notes": "Old surveillance drone: two rotors, a red lens that flares when it marks you. Hovers out of reach. One per Dust Wasteland site. Hand-drawn, front view, 4 frames (tools/art/draw_creature.py).",
   "animations": {
     "front": {}
   }
