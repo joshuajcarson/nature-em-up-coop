@@ -4,6 +4,7 @@ extends Node
 ##   -- --host --bot_seconds=20                             host, auto-start when a 2nd player joins
 ##   -- --join=127.0.0.1 --bot_seconds=20                   join as a bot client
 ##   -- --e2e=input | --e2e=visible                         end-to-end UI tests (tests/e2e.gd)
+##   -- --tour[=OUT_DIR] [--seed=N] [--showcase]           screenshot the grove and every area (tests/tour.gd)
 
 const Menu := preload("res://scripts/menu.gd")
 const Session := preload("res://scripts/session/session.gd")
@@ -34,6 +35,10 @@ func _ready() -> void:
 		print(Game.join(a["join"]))
 	elif a.has("e2e"):
 		var t: Node = load("res://tests/e2e.gd").new()  # loaded by path: tests/ isn't exported
+		t.main = self
+		add_child(t)
+	elif a.has("tour"):
+		var t: Node = load("res://tests/tour.gd").new()
 		t.main = self
 		add_child(t)
 	else:

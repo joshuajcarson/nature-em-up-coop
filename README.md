@@ -54,6 +54,7 @@ the others type the host's IP and pick *Join*. To try it alone, run two copies:
 |---|---|
 | Full check (palette, parse, UI e2e, solo bot win, 2-peer co-op) | `GODOT=<path-to-godot> tools/check.sh` |
 | UI end-to-end tests only | `godot --headless --path . --fixed-fps 60 -- --e2e=input` (or `--e2e=visible`, add `--verbose` to list what was checked) |
+| Screenshot the grove and every area (needs a window) | `godot --path . --resolution 1280x800 -- --tour=shots --seed=2 --showcase` (defaults to `user://tour`) |
 | Quick check (skip co-op) | `tools/check.sh --quick` |
 | Regenerate placeholder art | `python tools/art/make_placeholder_art.py` |
 | Regenerate character sheets (four facings, walk, cast) | `python tools/art/pixel_character.py` |
