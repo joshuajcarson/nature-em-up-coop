@@ -14,8 +14,9 @@ const POLLUTION := {
 }
 
 ## Run rules
-const SITE_COUNT := 6
-const SITES_TO_OPEN_GROVE := 3
+const SITE_COUNT_MIN := 6         # sites per map, rolled from the seed; at least one of each pollution type
+const SITE_COUNT_MAX := 12
+const GROVE_SITE_FRACTION := 0.5  # share of a map's sites (rounded up) that wakes the Rebirth Grove
 const SITE_DONE_FRACTION := 0.15  # a site is cleansed once this share of its pollution is left and its creatures are gone
 const GROVE_GATHER_RADIUS := 44.0
 const GROVE_GATHER_TIME := 2.0

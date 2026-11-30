@@ -64,7 +64,7 @@ Planned: Acid rain, Drowned coasts, Wildfire scars, Plastic tides (themes in `do
 
 ## Prototype status (what's in, what's next)
 
-In: one procedural area (6 sites, 4 pollution types), 2 classes, each with 2 options per loadout slot (basic, skill, special), auto-aim, dash, combos,
+In: one procedural area (6-12 sites, at least one of each of 4 pollution types), 2 classes, each with 2 options per loadout slot (basic, skill, special), auto-aim, dash, combos,
 class matchups, event site with elite, Rebirth Grove win, 1–4 player online co-op (host-authoritative),
 joint attacks, minimap and edge arrows, results screen, Seeds and first clears saved locally, bots for automated tests.
 

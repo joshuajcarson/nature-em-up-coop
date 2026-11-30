@@ -59,7 +59,7 @@ func _ready() -> void:
 	world.z_index = -10
 	add_child(world)
 	world.generate(run_seed)
-	sites_needed = mini(Roster.SITES_TO_OPEN_GROVE, world.sites.size())
+	sites_needed = ceili(world.sites.size() * Roster.GROVE_SITE_FRACTION)
 
 	var ids := party.keys()
 	ids.sort()

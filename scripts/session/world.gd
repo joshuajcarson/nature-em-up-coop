@@ -4,8 +4,8 @@ extends Node2D
 
 enum { DORMANT, DORMANT2, GRASS, FLOWERS, WATER, TREE, ROCK, TOXIC, BLIGHT, FROST, BARREN, GROVE }
 const T := 16
-const W := 72
-const H := 48
+const W := 108
+const H := 72
 const GROVE_RADIUS := 3
 const BLOCKING := [WATER, TREE, ROCK]
 
@@ -50,20 +50,21 @@ func generate(seed_value: int) -> void:
 
 	# sites: every pollution type at least once, spread apart, away from the grove
 	var types: Array = Roster.POLLUTION.keys()
-	var bag := []
-	while bag.size() < Roster.SITE_COUNT:
-		bag.append_array(types)
-	for i in range(bag.size() - 1, 0, -1):  # seeded shuffle (Array.shuffle uses the global RNG)
-		var j := rng.randi_range(0, i)
-		var tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp
+	var site_count := rng.randi_range(maxi(Roster.SITE_COUNT_MIN, types.size()), Roster.SITE_COUNT_MAX)
 	var centers: Array[Vector2i] = []
 	var tries := 0
-	while centers.size() < Roster.SITE_COUNT and tries < 2000:
+	while centers.size() < site_count and tries < 4000:
 		tries += 1
 		var c := Vector2i(rng.randi_range(8, W - 9), rng.randi_range(7, H - 8))
 		if c.distance_to(gc) < 12 or centers.any(func(o): return o.distance_to(c) < 15):
 			continue
 		centers.append(c)
+	var bag := types.duplicate()  # sized to the sites actually placed, so every type is in
+	while bag.size() < centers.size():  # extra sites are random types
+		bag.append(types[rng.randi_range(0, types.size() - 1)])
+	for i in range(bag.size() - 1, 0, -1):  # seeded shuffle (Array.shuffle uses the global RNG)
+		var j := rng.randi_range(0, i)
+		var tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp
 	var event_site := rng.randi_range(0, centers.size() - 1)
 	for i in centers.size():
 		var c := centers[i]
