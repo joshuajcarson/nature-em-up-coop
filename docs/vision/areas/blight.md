@@ -115,4 +115,5 @@ bloater cloud radius and swell warning; hedge growth rate, soft time and regrowt
 - [`64834f2`](https://github.com/joshuajcarson/nature-em-up-coop/commit/64834f2f3529ec3c6f20fe0619fc60866fbeca9d) Creatures wind up, strike and each have a move of their own; Mortar Pit joins the Wasteland
 - [`51c2a37`](https://github.com/joshuajcarson/nature-em-up-coop/commit/51c2a379c74635c862130e764503a172a5ff7e10) feat: nine planned enemies drawn and spawning, three or more per area
 - [`f725326`](https://github.com/joshuajcarson/nature-em-up-coop/commit/f725326ea425a47ca1e825b4417a74e62eaf638b) feat: Great Spore Bloater, Engineered Blight's boss special
+- [`a9c77d3`](https://github.com/joshuajcarson/nature-em-up-coop/commit/a9c77d3c89a9dbabb33094da5e2b1fbeeb5fe6de) feat: Burn the Nests and Shelter Run area goals
 <!-- built-in:end -->
