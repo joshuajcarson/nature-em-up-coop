@@ -72,6 +72,8 @@ The plan has a weekly limit, and every turn re-sends the whole conversation, so 
 - **Auto-merge is standing permission for this repo.** Right after opening a PR, run `gh pr merge --auto --merge`.
   A ruleset on `main` requires the `check` CI job, so GitHub merges only once CI passes. Never merge before CI
   passes, and don't wait on CI in the session: the app's CI monitor wakes you on failure.
+- **Auto-fix is standing permission too.** In the same step, turn on the app's Auto-fix for the PR
+  (`mcp__ccd_pr__set_monitor` with `auto_fix: true`), so CI failures, conflicts and review comments wake the session.
 - Look code up, don't dump it: `graphify query`, `grep -n`, `sed -n a,bp`. Never `cat` a whole `.gd` file or `tools/site/build.py`.
 - Trim long output (`| tail -30`); read an image only when a script can't decide (palette and frame checks first),
   preferably one contact sheet instead of several frames.
