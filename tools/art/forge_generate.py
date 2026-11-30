@@ -47,8 +47,15 @@ def _b64(img: Image.Image) -> str:
 
 def controlnet_model(url: str, stem: str) -> str:
     """Forge lists ControlNet models as 'name [hash]'; find ours by file name."""
-    with urllib.request.urlopen(f"{url}/controlnet/model_list", timeout=30) as r:
-        names = json.loads(r.read()).get("model_list", [])
+    for attempt in range(20):  # the ControlNet routes register a little after Forge's core API answers
+        try:
+            with urllib.request.urlopen(f"{url}/controlnet/model_list", timeout=30) as r:
+                names = json.loads(r.read()).get("model_list", [])
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 404 or attempt == 19:
+                raise
+            time.sleep(3)
     match = [n for n in names if n.split(" [")[0] == stem]
     if not match:
         raise SystemExit(f"ControlNet model '{stem}' isn't installed in Forge (have: {names}); see docs/FORGE_SETUP.md")

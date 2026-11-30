@@ -122,6 +122,7 @@ to snap stray colours. Hand-drawn art is just as welcome.
 | Problem | Fix |
 |---|---|
 | `HTTP 404` on `/sdapi/v1/txt2img` | Forge was started without `--api` |
+| `--pose`/`--ref` crash in Forge (`TypeError: '<' not supported between instances of 'dict' and 'int'` in `sd_forge_controlnet/scripts/controlnet.py`) | Bug in the Forge build from Aug 2024: API ControlNet images arrive as `{"image", "mask"}` dicts. In `get_input_data`, unwrap them: `unit_image = unit.image["image"] if isinstance(unit.image, dict) else unit.image`, the same for `unit.mask_image`, and guard the foreground check with `unit_image_fg is not None and`. Back up the file first; re-apply after a Forge update if the bug is still there. |
 | CUDA out of memory | Add `--always-offload-from-vram`, or lower `width`/`height` in a *local* copy of the style |
 | Background not removed | The render's corners weren't white. Regenerate, or erase manually |
 | Mushy 16 px result | Simplify the subject, try `--size 32x32` for big enemies, or hand-clean |
