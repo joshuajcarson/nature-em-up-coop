@@ -107,7 +107,7 @@ func award(score: int, class_id: String, cleansed_types: Array) -> Array:
 	profile.seeds += seeds
 	profile.runs += 1
 	profile.best_score = max(profile.best_score, score)
-	if not (args.has("bot_seconds") or args.has("e2e")):  # test runs must not touch the player's real progress
+	if not (args.has("bot_seconds") or args.has("e2e") or args.has("tour")):  # test runs must not touch the player's real progress
 		save_profile()
 	lines.push_front("Seeds earned: %d  (total %d)" % [seeds, profile.seeds])
 	return lines

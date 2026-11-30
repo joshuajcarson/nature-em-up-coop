@@ -24,7 +24,7 @@ don't start it or run `tools/art/forge_generate.py`, even for art requests (`doc
   `tools/art/draw_creature.py` (enemy creatures: `front`, plus `walk_right`/`walk_up` for walkers) or
   `tools/art/make_placeholder_art.py` (2-frame sprites, concept sprites, tiles), drawn with the palette letters in `KEY`.
   It must pass `tools/art/check_palette.py`; never edit `art/palette.json` in a feature change.
-- Test runs (`--bot_seconds`, `--e2e`) must never write the player's profile.
+- Test runs (`--bot_seconds`, `--e2e`, `--tour`) must never write the player's profile.
 - UI must work with keyboard **and** gamepad, and fit on screen at every size in `tests/e2e.gd` `RESOLUTIONS`.
   New screens or UI states get a step in `tests/e2e.gd` (`_input_suite` for controls, `_visible_screens` for layout).
   When translations are added, the visibility test runs once per loaded language automatically; keep it that way.
@@ -36,7 +36,7 @@ GODOT=<godot> tools/check.sh --quick     # palette, parse, keyboard+gamepad and 
 ```
 
 Run the full `tools/check.sh` (adds a 2-peer co-op run) when touching netcode, and `tools/sweep.sh` when touching balance.
-Use `python tools/screenshot.py out.png` to look at real frames when touching visuals or UI.
+Use `python tools/screenshot.py out.png` to look at real frames when touching visuals or UI, or `-- --tour=DIR` (tests/tour.gd) for one shot per area.
 
 ## Vision pages and the site
 
