@@ -31,7 +31,7 @@ from pathlib import Path
 
 from PIL import Image, ImageFilter
 
-from cleanup import make_seamless
+from cleanup import halve, make_seamless, outline as add_outline
 from make_placeholder_art import walk_frame
 from palette import ROOT
 from quantize import native_frames, to_frames, to_sprite
@@ -145,6 +145,7 @@ def main():
     ap.add_argument("--ref-weight", type=float, default=0.7, help="how strongly to match --ref")
     ap.add_argument("--tile", action="store_true", help="make the texture seamless (ground tiles)")
     ap.add_argument("--outline", action="store_true", help="give sprites a 1px ink outline")
+    ap.add_argument("--halve", action="store_true", help="after --native, halve by majority vote (72 px native -> 36 px)")
     ap.add_argument("--native", type=int, default=0,
                     help="shrink by exactly this factor with nearest-neighbour (8 for Pixel Art XL) instead of fitting --size")
     ap.add_argument("--out-dir", default="art/generated")
@@ -179,7 +180,9 @@ def main():
         stem = a.name if a.variants == 1 else f"{a.name}_v{v + 1}"
         if a.native and not a.tile:  # the LoRA's own pixel grid: sharpest result; --size then only sets the sheet shape
             cols, rows = (int(n) for n in a.sheet.lower().split("x")) if a.sheet else (1, 1)
-            frames = native_frames(slice_grid(img, cols, rows), a.native, outline=a.outline)
+            frames = native_frames(slice_grid(img, cols, rows), a.native, outline=a.outline and not a.halve)
+            if a.halve:  # outline after halving, or the shrink thins it out
+                frames = [add_outline(halve(f)) if a.outline else halve(f) for f in frames]
             w, h = frames[0].size
         elif a.tile:
             frames = [to_sprite(make_seamless(img), (w, h), key_white=False)]

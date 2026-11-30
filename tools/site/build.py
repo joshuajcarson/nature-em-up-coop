@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VISION = ROOT / "docs" / "vision"
 ART = ROOT / "art" / "generated"
 CONCEPT_ART = ROOT / "art" / "concept"  # vision-only enemies drawn by tools/art/make_placeholder_art.py
+CREATURES = ROOT / "art" / "creatures"  # creature prototypes: creature.json + one sheet (png + Aseprite json) per animation
 SPRITE_REF = re.compile(r"!\[([^\]]*)\]\(sprite:([a-z0-9_]+)\)")
 TILE_ORDER = ["dormant", "dormant2", "grass", "flowers", "water", "tree", "rock", "toxic", "blight", "frost", "barren", "grove"]
 AIMED = {"line", "cone", "projectile"}
@@ -176,6 +177,7 @@ def nav(prefix: str, url: str) -> str:
     return (f'<nav><a class="home" href="{prefix}index.html">Nature-em-up</a>'
             f'<a href="{prefix}index.html#characters">Characters</a>'
             f'<a href="{prefix}index.html#areas">Areas</a>'
+            f'<a href="{prefix}lab/index.html">Creature Lab</a>'
             f'<a href="{url}/releases/tag/dev-latest">Play the dev build</a><a href="{url}">GitHub</a></nav>')
 
 
@@ -275,6 +277,54 @@ def area_page(page: dict, data: dict, url: str) -> str:
     return page_html(f"{p['name']} · Nature-em-up", body, "../", url)
 
 
+def read_creatures() -> list[dict]:
+    """Every art/creatures/<id>/ with a creature.json; each animation needs <tag>.png and <tag>.json beside it."""
+    out = []
+    for cj in sorted(CREATURES.glob("*/creature.json")):
+        c = json.loads(cj.read_text(encoding="utf-8"))
+        c["id"] = cj.parent.name
+        c["anims"] = {}
+        for tag, a in c.get("animations", {}).items():
+            sheet = json.loads((cj.parent / f"{tag}.json").read_text(encoding="utf-8"))
+            frames = sheet["frames"] if isinstance(sheet["frames"], list) else list(sheet["frames"].values())
+            c["anims"][tag] = {"src": f"{c['id']}/{tag}.png", "frames": frames,
+                               "sounds": {**a["sounds"], "files": [f"../assets/{f}" for f in a["sounds"]["files"]]} if a.get("sounds") else None}
+        out.append(c)
+    return out
+
+
+def lab_page(creatures: list[dict], url: str) -> str:
+    cards = []
+    for c in creatures:
+        data = {"anims": c["anims"], "tile": f"../assets/tiles/{c.get('area', 'dormant')}.png"}
+        strips = "".join(f'<figure><img class="strip" src="{esc(a["src"])}" alt="{esc(tag)} frames" '
+                         f'style="width:{sum(f["frame"]["w"] for f in a["frames"]) * 4}px"><figcaption>{esc(tag)}</figcaption></figure>'
+                         for tag, a in c["anims"].items())
+        cards.append(f"""<article class="creature panel">
+  <h2>{esc(c['name'])} <span class="badge {esc(c.get('status', 'prototype'))}">{esc(c.get('status', 'prototype'))}</span></h2>
+  <p class="note">Area: <a href="../areas/{esc(c.get('area', ''))}.html">{esc(c.get('area', ''))}</a> · {esc(c.get('notes', ''))}</p>
+  <canvas></canvas>
+  <div class="controls">
+    <label>Animation <select data-ui="anim"></select></label>
+    <label>Zoom <select data-ui="zoom"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select></label>
+    <label>Speed <select data-ui="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></label>
+    <label><input type="checkbox" data-ui="flip"> Face left</label>
+    <label><input type="checkbox" data-ui="sound"> Sound</label>
+    <button data-ui="prev">&lt;</button><button data-ui="play">Pause</button><button data-ui="next">&gt;</button>
+  </div>
+  <p class="note" data-ui="info"></p>
+  <div class="strips">{strips}</div>
+  <script type="application/json">{json.dumps(data)}</script>
+</article>""")
+    body = f"""<header class="hero"><div><p class="kicker">Prototypes</p><h1>Creature Lab</h1>
+<p class="tagline">Creatures as they're being made: real sprites, real animation timing, real sounds.</p>
+<p>Each creature lives in <code>art/creatures/&lt;id&gt;/</code>. Generate a sheet with <code>tools/art/forge_generate.py --out-dir art/creatures/&lt;id&gt;</code>,
+then rebuild the site to see it here. Turn on Sound and click Play once (browsers need a click before audio).</p></div></header>
+{''.join(cards) or '<p>No creature prototypes yet.</p>'}
+<script src="../assets/lab.js"></script>"""
+    return page_html("Creature Lab · Nature-em-up", body, "../", url)
+
+
 def index_page(pages: list[dict], data: dict, url: str) -> str:
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     pitch = re.search(r"## Pitch\n(.*?)\n## ", design, re.S).group(1).strip()
@@ -321,6 +371,17 @@ def build(out: Path, data: dict, pages: list[dict], url: str) -> None:
         folder, _, render = KINDS[p["meta"]["kind"]]
         (out / folder / f"{p['meta']['id']}.html").write_text(render(p, data, url), encoding="utf-8")
     (out / "index.html").write_text(index_page(pages, data, url), encoding="utf-8")
+    creatures = read_creatures()
+    (out / "lab").mkdir()
+    shutil.copy(Path(__file__).parent / "lab.js", out / "assets" / "lab.js")
+    for c in creatures:
+        shutil.copytree(CREATURES / c["id"], out / "lab" / c["id"], ignore=shutil.ignore_patterns("*.import", "creature.json"))
+        for a in c["anims"].values():
+            for f in (a["sounds"] or {}).get("files", []):
+                src = ROOT / f.removeprefix("../assets/")
+                (out / "assets" / src.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(src, out / "assets" / src.relative_to(ROOT))
+    (out / "lab" / "index.html").write_text(lab_page(creatures, url), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
 

@@ -100,6 +100,20 @@ python tools/art/check_palette.py
 godot --path .
 ```
 
+## Creature prototypes and the Creature Lab
+
+A creature in progress lives in `art/creatures/<id>/`: a `creature.json` (name, area, status, notes, and which
+frames of which animation play which sounds) plus one sheet per animation (`<tag>.png` + `<tag>.json`, Aseprite format).
+
+```
+python tools/art/pose.py walk pose.png --sheet 4x1 --cell 24x32
+python tools/art/forge_generate.py walk "<creature>, side view facing right" --sheet 4x1 --size 24x32 --native 8 --halve --outline --pose pose.png --ref ref.png --ref-weight 0.35 --tag walk --out-dir art/creatures/<id>
+python tools/lab.py        # rebuilds the site and opens the Creature Lab at http://localhost:8765/lab/
+```
+
+The lab plays every animation with its real frame timings, zoom, speed, facing, frame stepping, the area's ground
+as backdrop, and the step sounds. After merging to `main` it is also on GitHub Pages (`/lab/`), phones included.
+
 ## 5. Asset rules
 
 | Asset | Size | Notes |
