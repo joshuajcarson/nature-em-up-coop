@@ -31,10 +31,10 @@ from pathlib import Path
 
 from PIL import Image, ImageFilter
 
-from cleanup import halve, make_seamless, outline as add_outline
+from cleanup import creature_palette, halve, make_seamless, outline as add_outline, snap_to
 from make_placeholder_art import walk_frame
 from palette import ROOT
-from quantize import native_frames, to_frames, to_sprite
+from quantize import native_frames, remove_white_bg, to_frames, to_sprite
 
 STYLE = json.loads((ROOT / "art" / "forge_style.json").read_text())
 
@@ -145,6 +145,8 @@ def main():
     ap.add_argument("--ref-weight", type=float, default=0.7, help="how strongly to match --ref")
     ap.add_argument("--tile", action="store_true", help="make the texture seamless (ground tiles)")
     ap.add_argument("--outline", action="store_true", help="give sprites a 1px ink outline")
+    ap.add_argument("--palette-from", help="lock every frame to the colours this reference image uses most (see --colors)")
+    ap.add_argument("--colors", type=int, default=12, help="how many colours --palette-from keeps")
     ap.add_argument("--halve", action="store_true", help="after --native, halve by majority vote (72 px native -> 36 px)")
     ap.add_argument("--native", type=int, default=0,
                     help="shrink by exactly this factor with nearest-neighbour (8 for Pixel Art XL) instead of fitting --size")
@@ -166,6 +168,7 @@ def main():
     init = Image.open(a.init) if a.init else None
     pose = Image.open(a.pose) if a.pose else None
     ref = Image.open(a.ref) if a.ref else None
+    lock = creature_palette(remove_white_bg(Image.open(a.palette_from)).resize((96, 128)), a.colors) if a.palette_from else None
     dims = None
     if a.sheet:  # render the strip at its own shape so each frame gets a full-size cell
         cols, rows = (int(n) for n in a.sheet.lower().split("x"))
@@ -181,8 +184,12 @@ def main():
         if a.native and not a.tile:  # the LoRA's own pixel grid: sharpest result; --size then only sets the sheet shape
             cols, rows = (int(n) for n in a.sheet.lower().split("x")) if a.sheet else (1, 1)
             frames = native_frames(slice_grid(img, cols, rows), a.native, outline=a.outline and not a.halve)
-            if a.halve:  # outline after halving, or the shrink thins it out
-                frames = [add_outline(halve(f)) if a.outline else halve(f) for f in frames]
+            if a.halve:
+                frames = [halve(f) for f in frames]
+            if lock:  # one creature palette for every frame and animation
+                frames = [snap_to(f, lock) for f in frames]
+            if a.halve and a.outline:  # outline after halving, or the shrink thins it out
+                frames = [add_outline(f) for f in frames]
             w, h = frames[0].size
         elif a.tile:
             frames = [to_sprite(make_seamless(img), (w, h), key_white=False)]
