@@ -25,7 +25,20 @@ func _init() -> void:
 		"frame regions": (sf.get_frame_texture("walk", 2) as AtlasTexture).region == Rect2(48, 0, 24, 32),
 		"durations kept": is_equal_approx(sf.get_animation_speed("walk"), 10.0) and is_equal_approx(sf.get_frame_duration("walk", 3), 2.0),
 		"hash frames, no tags -> default": plain.has_animation("default") and plain.get_frame_count("default") == 2,
+		"dust husk creature loads": _husk_ok(),
 	}
 	var failed := checks.keys().filter(func(k): return not checks[k])
 	print("test_sheet: ", "ok" if failed.is_empty() else "FAILED: " + ", ".join(failed))
 	quit(0 if failed.is_empty() else 1)
+
+
+func _husk_ok() -> bool:
+	var tags := ["walk_right", "walk_down", "walk_up", "idle"]
+	var husk: SpriteFrames = Sheet.load_creature("res://art/creatures/dust_husk", tags)
+	if husk == null:
+		return false
+	for t in tags:
+		if not husk.has_animation(t) or husk.get_frame_count(t) != 4:
+			return false
+	var h := husk.get_frame_texture("idle", 0).get_height()
+	return h > 20 and h < 48 and Sheet.load_creature("res://art/creatures/dust_husk", ["nope"]) == null

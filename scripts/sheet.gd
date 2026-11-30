@@ -43,3 +43,25 @@ static func build(texture: Texture2D, data: Dictionary) -> SpriteFrames:
 			atlas.region = Rect2(r.x, r.y, r.w, r.h)
 			out.add_frame(tag.name, atlas, float(frames[i].get("duration", 100)) / shortest)
 	return out
+
+
+## Merges every <tag>.png + <tag>.json in a creature folder (art/creatures/<id>/) into one SpriteFrames,
+## one animation per tag. Returns null if any sheet is missing, so callers can fall back to a placeholder.
+static func load_creature(dir: String, tags: Array) -> SpriteFrames:
+	var out := SpriteFrames.new()
+	if out.has_animation("default"):
+		out.remove_animation("default")
+	for tag in tags:
+		if not FileAccess.file_exists("%s/%s.json" % [dir, tag]):
+			push_warning("sheet.gd: no %s/%s.json" % [dir, tag])
+			return null
+		var one := load_frames("%s/%s.png" % [dir, tag])
+		if one == null:
+			return null
+		for anim in one.get_animation_names():
+			out.add_animation(anim)
+			out.set_animation_speed(anim, one.get_animation_speed(anim))
+			out.set_animation_loop(anim, true)
+			for i in one.get_frame_count(anim):
+				out.add_frame(anim, one.get_frame_texture(anim, i), one.get_frame_duration(anim, i))
+	return out
