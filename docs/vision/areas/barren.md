@@ -56,6 +56,8 @@ lurching, dragging limp. **Sound:** that leg **grinds and clanks as it limps** (
 which also warns you a Husk is coming before it is on screen. **Pattern:** shambles toward you and **pushes you
 into firing lanes**; it is weak, but it makes you move where the machines want you. **Counter:** circle sideways
 to the lanes, never along them.
+**Built:** it rises and flushes rust-red as it winds up, and its hit **shoves** you back, toward the Mortar Pit's red circles.
+The **Mortar Pit** is in: a red circle fills where you stood, then the shell lands; cleansing the tile under it sinks it.
 
 ### Spotter Drone
 

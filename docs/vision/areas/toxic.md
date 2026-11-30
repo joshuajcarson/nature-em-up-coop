@@ -49,6 +49,7 @@ armoured and leak wide. **Counter:** break drums on the way past; commit to vats
 it crawls toward you and **drags a trail of sludge** over every tile it crosses, re-polluting ground
 you've cleaned. Slow, but it never stops. **Counter:** kill it on clean ground, or pull it in a tight
 loop so its trail stays small.
+**Built:** its trail re-pollutes cleansed tiles of its own site as it crawls; it rises and glows lime before it splashes you.
 
 ### Drum Slinger
 

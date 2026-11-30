@@ -39,6 +39,8 @@ that sweep the site in one direction, then change.
 **Role:** the swarm. **Look:** crimson moths with spotted wings. **Pattern:** they **ride the gusts**,
 fast with the wind and slow against it, so the wind decides when a swarm reaches you. **Counter:** fight
 with the wind at your back, where they crawl toward you.
+**Built (before the wind):** they come in packs and **swoop**: a moth stops, pulses pink, then dashes in a straight
+line and overshoots. Sidestep the line when it pulses.
 
 ### Spore Bloater
 

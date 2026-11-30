@@ -39,6 +39,8 @@ The whole site is hot. Outside a **safe zone** you take a steady trickle of radi
 **Role:** the chaser. **Look:** a pale, hooded wisp of frozen breath with dark eyes. **Pattern:** drifts
 straight through radiation unharmed and **pushes into your safe zone**, so you choose between fighting
 in shelter and fleeing into the open. **Counter:** fight it inside the zone, or lure it out and lose it.
+**Built (before safe zones):** it drifts through walls, frosts white as it winds up, and its touch **chills** you
+(slowed, tinted ice), so outrunning it isn't an option: you turn and fight.
 
 ### Rad Ticks
 

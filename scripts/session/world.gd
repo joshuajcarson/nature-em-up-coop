@@ -84,9 +84,17 @@ func generate(seed_value: int) -> void:
 		sites.append({"type": type, "center": (Vector2(c) + Vector2(0.5, 0.5)) * T,
 			"cells": count, "remaining": count, "event": i == event_site, "done": false})
 		var enemy_count := 3 + rng.randi_range(0, 2)
+		var pack: int = Roster.MOVES.get(Roster.POLLUTION[type].enemy, {}).get("pack", 1)
+		var lead := Vector2.ZERO
 		for e in enemy_count:
 			var off := Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * radius * 0.7 * T
+			if e % pack == 0:
+				lead = off
+			else:  # packs (Blight Moths) start bunched around their leader
+				off = lead + Vector2.from_angle(TAU * e / pack) * 8.0
 			spawns.append({"site": i, "type": type, "pos": sites[i].center + off, "elite": false})
+		if type == "barren":  # one tile off the centre, which is always polluted, so it doesn't sink at once
+			spawns.append({"site": i, "type": type, "pos": sites[i].center + Vector2(T, 0), "elite": false, "kind": "mortar_pit"})
 		if i == event_site:
 			spawns.append({"site": i, "type": type, "pos": sites[i].center, "elite": true})
 	_ensure_reachable(gc)
@@ -164,6 +172,16 @@ func apply_cleared(idx: PackedInt32Array) -> void:
 		layer.set_cell(Vector2i(i % W, i / W), 0, Vector2i(cells[i], 0))
 		if site_of[i] >= 0:
 			sites[site_of[i]].remaining -= 1
+
+
+## All peers: a creature re-polluted a cleansed tile of its site (the Sludgeling's trail).
+func apply_repolluted(i: int) -> void:
+	if is_polluted(i) or site_of[i] < 0:
+		return
+	toxicity[i] = 1.0
+	cells[i] = Roster.POLLUTION[sites[site_of[i]].type].tile
+	layer.set_cell(Vector2i(i % W, i / W), 0, Vector2i(cells[i], 0))
+	sites[site_of[i]].remaining += 1
 
 
 func remaining_cells(site: int) -> PackedInt32Array:

@@ -4,7 +4,7 @@
     python tools/art/draw_creature.py dust_husk    # just one
 
 Each creature is ASCII pixel art (keys from make_placeholder_art.KEY, plus the extras below; '.' is transparent).
-Writes art/creatures/<id>/<tag>.png + <tag>.json per animation (front, plus walk_right/walk_up for walkers) (Aseprite format, read by scripts/sheet.gd and the Creature Lab).
+Writes art/creatures/<id>/<tag>.png + <tag>.json per animation (front, plus walk_right/walk_up and attack_right/down/up for walkers) (Aseprite format, read by scripts/sheet.gd and the Creature Lab).
 creature.json (name, notes, sounds) is kept by hand beside them.
 """
 import json
@@ -32,6 +32,39 @@ def grid(rows: list[str], w: int, h: int, top: int = 0) -> Image.Image:
 
 def lines(art: str) -> list[str]:
     return art.strip("\n").split("\n")
+
+
+def nudge(img: Image.Image, dx: int, dy: int) -> Image.Image:
+    """The frame slid by (dx, dy) on the same canvas (what slides off is cut)."""
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    out.paste(img, (dx, dy))
+    return out
+
+
+def recolor(img: Image.Image, swap: dict[str, str]) -> Image.Image:
+    """Palette letters swapped (e.g. {"b": "P"}): the creature's flash colour."""
+    to = {P[KEY[a]]: P[KEY[b]] + (255,) for a, b in swap.items()}
+    out = img.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            if px[x, y][3] and px[x, y][:3] in to:
+                px[x, y] = to[px[x, y][:3]]
+    return out
+
+
+def attack(walk: list[Image.Image], flash: dict[str, str], dx: int = 0, dy: int = 0) -> list[Image.Image]:
+    """Wind-up, then the hit on frame 3: stand, rise, rise flashing, strike lunging (dx, dy) still flashing.
+    The flash is the warning (docs/vision/README.md: every threat warns before it hurts)."""
+    base = next((f for f in walk if f.getbbox()[1] >= 1), walk[0])  # a frame with headroom to rise into
+    up = nudge(base, 0, -1)
+    return [base, up, recolor(up, flash), recolor(nudge(base, dx, dy), flash)]
+
+
+def with_attacks(views: dict[str, list[Image.Image]], flash: dict[str, str]) -> dict[str, list[Image.Image]]:
+    """A walker's views plus attack_right (lunges right; left is a flip), attack_down and attack_up."""
+    return {**views, "attack_right": attack(views["walk_right"], flash, dx=2),
+            "attack_down": attack(views["front"], flash), "attack_up": attack(views["walk_up"], flash, dy=-1)}
 
 
 # --- Dust Husk: burlap scarecrow, straw hat, the right leg a rusted iron joint fitted backwards (it limps) ---
@@ -180,9 +213,10 @@ def walk(top: list[str], legs: list[list[str]], bob: tuple[int, ...]) -> list[Im
 
 def husk() -> dict[str, list[Image.Image]]:
     # front: the straw leg pushes off (frame 1 rises); the iron leg only drags
-    return {"front": walk(HUSK_TOP, HUSK_LEGS, (1,)),
-            "walk_right": walk(HUSK_SIDE, HUSK_SIDE_LEGS, (1, 3)),
-            "walk_up": walk(HUSK_BACK, [[r[::-1] for r in leg] for leg in HUSK_LEGS], (1,))}
+    return with_attacks({"front": walk(HUSK_TOP, HUSK_LEGS, (1,)),
+                         "walk_right": walk(HUSK_SIDE, HUSK_SIDE_LEGS, (1, 3)),
+                         "walk_up": walk(HUSK_BACK, [[r[::-1] for r in leg] for leg in HUSK_LEGS], (1,))},
+                        {"n": "r", "a": "O"})  # the shove: its stitching and sacking flush rust-red
 
 
 # --- Spotter Drone: two rotors, red lens that flares when it marks you ---
@@ -301,7 +335,8 @@ def crawl(body: list[str]) -> list[Image.Image]:
 
 
 def sludgeling() -> dict[str, list[Image.Image]]:
-    return {"front": crawl(SLUDGE_FRONT), "walk_right": crawl(SLUDGE_SIDE), "walk_up": crawl(SLUDGE_BACK)}
+    return with_attacks({"front": crawl(SLUDGE_FRONT), "walk_right": crawl(SLUDGE_SIDE), "walk_up": crawl(SLUDGE_BACK)},
+                        {"g": "l"})  # the splash: the sludge glows lime
 
 
 # --- Blight Moth: crimson moth with pink-spotted wings; flutters (wings open, then raised) ---
@@ -368,9 +403,10 @@ def moth_side(up: bool, y: int) -> Image.Image:
 
 def blightmoth() -> dict[str, list[Image.Image]]:
     no_antennae = ["." * 16] * 2
-    return {"front": flutter(MOTH_OPEN, MOTH_RAISED),
-            "walk_right": [moth_side(True, 1), moth_side(False, 0), moth_side(True, 0), moth_side(False, 1)],
-            "walk_up": flutter(no_antennae + MOTH_OPEN[2:], MOTH_RAISED)}
+    return with_attacks({"front": flutter(MOTH_OPEN, MOTH_RAISED),
+                         "walk_right": [moth_side(True, 1), moth_side(False, 0), moth_side(True, 0), moth_side(False, 1)],
+                         "walk_up": flutter(no_antennae + MOTH_OPEN[2:], MOTH_RAISED)},
+                        {"b": "P", "r": "P"})  # the swoop: it pulses pink (the blight's warning colour)
 
 
 # --- Frost Wraith: a pale hooded wisp of frozen breath with dark eyes; its tail sways as it drifts ---
@@ -444,13 +480,15 @@ def sway(body: list[str], tail: list[str]) -> list[Image.Image]:
 
 def frostwraith() -> dict[str, list[Image.Image]]:
     side = [grid(WRAITH_SIDE + WRAITH_SIDE_TAILS[i % 2], 16, 17, y) for i, y in enumerate((0, 1, 1, 0))]
-    return {"front": sway(WRAITH_HOOD + WRAITH_FACE + WRAITH_ROBE, WRAITH_TAIL),
-            "walk_right": side,
-            "walk_up": sway(WRAITH_HOOD + WRAITH_NAPE + WRAITH_ROBE, WRAITH_TAIL)}
+    return with_attacks({"front": sway(WRAITH_HOOD + WRAITH_FACE + WRAITH_ROBE, WRAITH_TAIL),
+                         "walk_right": side,
+                         "walk_up": sway(WRAITH_HOOD + WRAITH_NAPE + WRAITH_ROBE, WRAITH_TAIL)},
+                        {"i": "w", "c": "i"})  # the chill: it frosts white
 
 
 CREATURES = {"dust_husk": (husk, 6), "sludgeling": (sludgeling, 5), "blightmoth": (blightmoth, 10),
              "frostwraith": (frostwraith, 6), "spotter_drone": (drone, 8), "mortar_pit": (mortar, 4)}  # id: (frames, fps)
+ATTACK_FPS = 10  # attack_* play in 0.4 s: Roster.ATTACK_WINDUP
 
 
 def write(cid: str) -> None:
@@ -464,7 +502,7 @@ def write(cid: str) -> None:
         for i, f in enumerate(frames):
             sheet.paste(f, (i * w, 0))
         sheet.save(out / f"{tag}.png")
-        meta = sheet_json(f"{tag}.png", frames, fps, tag)
+        meta = sheet_json(f"{tag}.png", frames, ATTACK_FPS if tag.startswith("attack") else fps, tag)
         meta["meta"]["app"] = "tools/art/draw_creature.py"
         (out / f"{tag}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
         print("wrote", out / f"{tag}.png", f"{w}x{h} x{len(frames)}")

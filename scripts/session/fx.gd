@@ -19,7 +19,7 @@ func setup(ability: Dictionary, pos: Vector2, facing: Vector2) -> void:
 	match shape:
 		"projectile":
 			duration = ability.range / ability.speed
-		"zone":
+		"zone", "telegraph":
 			duration = ability.duration
 		"joint":
 			duration = 0.8
@@ -59,6 +59,9 @@ func _draw() -> void:
 			var pulse := 0.85 + 0.15 * sin(_t * 8.0)
 			draw_circle(Vector2.ZERO, data.radius * pulse, Color(color, 0.18))
 			draw_arc(Vector2.ZERO, data.radius * pulse, 0, TAU, 32, Color(color, 0.6), 1)
+		"telegraph":  # a heavy hit lands here when it fills: outline to solid (docs/vision/areas/barren.md)
+			draw_circle(Vector2.ZERO, data.radius * k, Color(color, 0.25 + 0.35 * k))
+			draw_arc(Vector2.ZERO, data.radius, 0, TAU, 32, color, 1)
 		"joint":
 			for r in 3:
 				draw_arc(Vector2.ZERO, data.radius * clampf(k * 1.4 - r * 0.15, 0, 1), 0, TAU, 48, c, 3)
