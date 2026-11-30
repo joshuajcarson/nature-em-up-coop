@@ -34,13 +34,12 @@ func _init() -> void:
 
 
 func _creatures_ok() -> bool:
-	var enemy := preload("res://scripts/session/enemy.gd")
-	var folders: Dictionary = enemy.CREATURES
+	var folders: Dictionary = Roster.CREATURES
 	for kind in Roster.POLLUTION.values().map(func(p): return p.enemy) + ["mortar_pit"]:
 		if not folders.has(kind):
 			return false
 	for kind in folders:
-		var tags: Array = enemy.STILL_ANIMS.get(kind, enemy.WALKER_ANIMS)  # enemy.anims(), which needs the Game autoload
+		var tags: Array = Roster.STILL_ANIMS.get(kind, Roster.WALKER_ANIMS)  # as enemy.anims()
 		var sf: SpriteFrames = Sheet.load_creature(folders[kind], tags)
 		if sf == null:
 			return false

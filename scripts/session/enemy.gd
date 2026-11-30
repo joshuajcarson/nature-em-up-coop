@@ -17,7 +17,7 @@ var _sprite := Sprite2D.new()
 var _anim := 0.0
 var _step_sfx: AudioStreamPlayer2D  # footstep sound, for kinds that have one (STEP_SOUNDS)
 var _last_pos := Vector2.ZERO
-var _body: AnimatedSprite2D  # directional animated sprite, for kinds with a creature folder (CREATURES)
+var _body: AnimatedSprite2D  # directional animated sprite, for kinds with a creature folder (Roster.CREATURES)
 var _height := 16.0          # drawn height, for the health bar
 var _face_left := false
 var _attack_t := 0.0         # attack animation still playing (every peer)
@@ -30,13 +30,6 @@ var swoop_dir := Vector2.ZERO
 var trail_t := 0.0
 
 const Sheet := preload("res://scripts/sheet.gd")
-## Kinds drawn from a creature prototype folder (art/creatures/<id>/, see the Creature Lab) instead of a placeholder.
-const CREATURES := {"dusthusk": "res://art/creatures/dust_husk", "sludgeling": "res://art/creatures/sludgeling",
-		"blightmoth": "res://art/creatures/blightmoth", "frostwraith": "res://art/creatures/frostwraith",
-		"mortar_pit": "res://art/creatures/mortar_pit"}
-## 4 frames each; left mirrors right (docs/FORGE_SETUP.md §5). Walkers also wind up and strike (attack_*).
-const WALKER_ANIMS := ["front", "walk_right", "walk_up", "attack_right", "attack_down", "attack_up"]
-const STILL_ANIMS := {"mortar_pit": ["front"]}  # stationary: front is its firing cycle
 const STEP_FRAMES := {"front": [0], "walk_right": [2], "walk_up": [0]}  # where the iron leg comes down
 
 ## Kinds whose walk makes a sound on some steps (Roster.STEP_SOUND_CHANCE): the Dust Husk's scrap-iron leg grinds (docs/vision/areas/barren.md).
@@ -57,7 +50,7 @@ func setup(enemy_id: int, spawn: Dictionary) -> void:
 
 
 func _ready() -> void:
-	var frames: SpriteFrames = Sheet.load_creature(CREATURES[kind], anims(kind)) if CREATURES.has(kind) else null
+	var frames: SpriteFrames = Sheet.load_creature(Roster.CREATURES[kind], anims(kind)) if Roster.CREATURES.has(kind) else null
 	if frames:
 		_body = AnimatedSprite2D.new()
 		_body.sprite_frames = frames
@@ -94,11 +87,11 @@ func _ready() -> void:
 
 
 static func anims(of_kind: String) -> Array:
-	return STILL_ANIMS.get(of_kind, WALKER_ANIMS)
+	return Roster.STILL_ANIMS.get(of_kind, Roster.WALKER_ANIMS)
 
 
 func still() -> bool:
-	return STILL_ANIMS.has(kind)
+	return Roster.STILL_ANIMS.has(kind)
 
 
 ## Every peer: wind up toward `dir` (session.gd _enemy_attack); a stationary creature plays its firing cycle once.
