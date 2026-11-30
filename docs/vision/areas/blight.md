@@ -91,4 +91,5 @@ bloater cloud radius and swell warning; hedge growth rate, soft time and regrowt
 <!-- built-in:start -->
 - [`51a9ff4`](https://github.com/joshuajcarson/nature-em-up-coop/commit/51a9ff43c80cb2350144f239d2af171d62c72303) Godot 4 co-op prototype: procedural area, two nature classes, online co-op, Forge art pipeline
 - [`42b2a09`](https://github.com/joshuajcarson/nature-em-up-coop/commit/42b2a09fce24fcc588c25d387a1528d58bb60c78) Area vision: a signature threat for each area type, with pages on the site
+- [`68f9b8c`](https://github.com/joshuajcarson/nature-em-up-coop/commit/68f9b8c886956c4222e94f692080dcd5454d6728) Area vision: three enemies per area, look and feel, future elites and bosses, concept sprites
 <!-- built-in:end -->
