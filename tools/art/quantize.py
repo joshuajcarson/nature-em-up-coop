@@ -14,17 +14,58 @@ from cleanup import drop_strays, outline as add_outline, snap_perceptual
 
 
 def remove_white_bg(img: Image.Image) -> Image.Image:
-    """Flood-fill near-white from the corners to transparent, so white *inside* the subject survives."""
+    """Make the plain background transparent. The background colour is read from the corners (renders
+    are often off-white or beige, not pure white) and flood-filled inward; then large enclosed patches of
+    that same colour (the gap between legs, under an arm) go too. Small ones, like white eyes, stay."""
     img = img.convert("RGBA")
     rgb = img.convert("RGB")
+    corners = [(0, 0), (img.width - 1, 0), (0, img.height - 1), (img.width - 1, img.height - 1)]
+    light = [rgb.getpixel(c) for c in corners if sum(rgb.getpixel(c)) / 3 > 170]
+    if not light:
+        return img
+    key = tuple(sum(c[i] for c in light) // len(light) for i in range(3))
     hole = (255, 0, 255)
-    for corner in [(0, 0), (img.width - 1, 0), (0, img.height - 1), (img.width - 1, img.height - 1)]:
-        if min(rgb.getpixel(corner)) > 200:
-            ImageDraw.floodfill(rgb, corner, hole, thresh=40)
+    for c in corners:
+        if sum(abs(a - b) for a, b in zip(rgb.getpixel(c), key)) < 60:
+            ImageDraw.floodfill(rgb, c, hole, thresh=40)
+    min_patch = img.width * img.height // 400  # enclosed background bigger than 0.25% of the image
+    px = rgb.load()
+    seen = set()
+    for y in range(0, img.height, 2):
+        for x in range(0, img.width, 2):
+            if (x, y) in seen or px[x, y] == hole or sum(abs(a - b) for a, b in zip(px[x, y], key)) > 30:
+                continue
+            region, stack = [], [(x, y)]
+            seen.add((x, y))
+            while stack:
+                cx, cy = stack.pop()
+                region.append((cx, cy))
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                    if 0 <= nx < img.width and 0 <= ny < img.height and (nx, ny) not in seen \
+                            and px[nx, ny] != hole and sum(abs(a - b) for a, b in zip(px[nx, ny], key)) <= 45:
+                        seen.add((nx, ny))
+                        stack.append((nx, ny))
+            if len(region) >= min_patch:
+                for p in region:
+                    px[p] = hole
     bg = Image.new("L", img.size)
     bg.putdata([0 if p == hole else 255 for p in rgb.get_flattened_data()])
     img.putalpha(Image.composite(img.getchannel("A"), bg, bg))
     return img
+
+
+def native_frames(cells: list[Image.Image], grid: int, outline: bool = False) -> list[Image.Image]:
+    """Frames at the render's own pixel grid: pixel-art LoRAs draw on a grid `grid` times coarser than the
+    image (8 for Pixel Art XL), so a nearest-neighbour shrink by exactly that recovers their pixels with no
+    blur. Every frame keeps one shared crop so the animation doesn't jitter."""
+    cells = [remove_white_bg(c) for c in cells]
+    small = [c.resize((c.width // grid, c.height // grid), Image.Resampling.NEAREST) for c in cells]
+    boxes = [s.getbbox() for s in small if s.getbbox()]
+    if not boxes:
+        return small
+    union = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    out = [drop_strays(snap_perceptual(s.crop(union))) for s in small]
+    return [add_outline(f) for f in out] if outline else out
 
 
 def _fit(img: Image.Image, box: tuple[int, int, int, int] | None, size: tuple[int, int], outline: bool) -> Image.Image:

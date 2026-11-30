@@ -34,7 +34,7 @@ from PIL import Image, ImageFilter
 from cleanup import make_seamless
 from make_placeholder_art import walk_frame
 from palette import ROOT
-from quantize import to_frames, to_sprite
+from quantize import native_frames, to_frames, to_sprite
 
 STYLE = json.loads((ROOT / "art" / "forge_style.json").read_text())
 
@@ -62,15 +62,25 @@ def controlnet_model(url: str, stem: str) -> str:
     return match[0]
 
 
+def sheet_dims(cols: int, rows: int, w: int, h: int) -> tuple[int, int]:
+    """Render size for a COLSxROWS sheet of w x h frames: the strip's shape at about one megapixel (SDXL's
+    native area), multiples of 64. tools/art/pose.py uses the same numbers so skeletons line up."""
+    ratio = (cols * w) / (rows * h)
+    width = min(2048, max(512, round((1024 * 1024 * ratio) ** 0.5 / 64) * 64))
+    return width, min(2048, max(512, round(width / ratio / 64) * 64))
+
+
 def generate(url: str, subject: str, seed: int, init: Image.Image | None = None, strength: float = 0.55,
-             pose: Image.Image | None = None, ref: Image.Image | None = None, ref_weight: float = 0.7) -> tuple[Image.Image, int]:
+             pose: Image.Image | None = None, ref: Image.Image | None = None, ref_weight: float = 0.7,
+             dims: tuple[int, int] | None = None) -> tuple[Image.Image, int]:
     prompt = f"{STYLE['prompt_prefix']}, {subject}"
     if STYLE.get("lora"):
         prompt += f" <lora:{STYLE['lora']}:{STYLE['lora_weight']}>"
+    width, height = dims or (STYLE["width"], STYLE["height"])
     body = {
         "prompt": prompt, "negative_prompt": STYLE["negative"], "seed": seed,
         "sampler_name": STYLE["sampler"], "scheduler": STYLE["scheduler"], "steps": STYLE["steps"],
-        "cfg_scale": STYLE["cfg_scale"], "width": STYLE["width"], "height": STYLE["height"],
+        "cfg_scale": STYLE["cfg_scale"], "width": width, "height": height,
         "override_settings": {"sd_model_checkpoint": STYLE["checkpoint"], **({"sd_vae": STYLE["vae"]} if STYLE.get("vae") else {})},
     }
     units = []
@@ -135,6 +145,8 @@ def main():
     ap.add_argument("--ref-weight", type=float, default=0.7, help="how strongly to match --ref")
     ap.add_argument("--tile", action="store_true", help="make the texture seamless (ground tiles)")
     ap.add_argument("--outline", action="store_true", help="give sprites a 1px ink outline")
+    ap.add_argument("--native", type=int, default=0,
+                    help="shrink by exactly this factor with nearest-neighbour (8 for Pixel Art XL) instead of fitting --size")
     ap.add_argument("--out-dir", default="art/generated")
     ap.add_argument("--negative", default="", help="extra things to keep out of this asset, e.g. 'person, soldier, floor'")
     ap.add_argument("--style", help="try another style file instead of the locked art/forge_style.json")
@@ -153,12 +165,23 @@ def main():
     init = Image.open(a.init) if a.init else None
     pose = Image.open(a.pose) if a.pose else None
     ref = Image.open(a.ref) if a.ref else None
+    dims = None
+    if a.sheet:  # render the strip at its own shape so each frame gets a full-size cell
+        cols, rows = (int(n) for n in a.sheet.lower().split("x"))
+        dims = sheet_dims(cols, rows, w, h)
+        if pose is not None and abs(pose.width / pose.height - dims[0] / dims[1]) > 0.02:
+            print(f"warning: pose image is {pose.width}x{pose.height}, sheet renders at {dims[0]}x{dims[1]};"
+                  f" draw it with tools/art/pose.py --sheet {a.sheet} --cell {a.size}")
     for v in range(a.variants):
         seed = a.seed + v if a.seed >= 0 else -1
-        img, used = generate(a.url, a.subject, seed, init, a.strength, pose, ref, a.ref_weight)
+        img, used = generate(a.url, a.subject, seed, init, a.strength, pose, ref, a.ref_weight, dims)
         img.save(raw_dir / f"{a.name}_{time.strftime('%Y%m%d-%H%M%S')}_{used}.png")
         stem = a.name if a.variants == 1 else f"{a.name}_v{v + 1}"
-        if a.tile:
+        if a.native and not a.tile:  # the LoRA's own pixel grid: sharpest result; --size then only sets the sheet shape
+            cols, rows = (int(n) for n in a.sheet.lower().split("x")) if a.sheet else (1, 1)
+            frames = native_frames(slice_grid(img, cols, rows), a.native, outline=a.outline)
+            w, h = frames[0].size
+        elif a.tile:
             frames = [to_sprite(make_seamless(img), (w, h), key_white=False)]
         elif a.sheet:
             cols, rows = (int(n) for n in a.sheet.lower().split("x"))
