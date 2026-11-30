@@ -7,8 +7,8 @@ V="${GODOT_VERSION:?set GODOT_VERSION, e.g. 4.5.1}"
 base="https://github.com/godotengine/godot/releases/download/${V}-stable"
 tmp=$(mktemp -d)
 cd "$tmp"
-curl -fsSLO "$base/SHA512-SUMS.txt"
-fetch() { curl -fsSLO "$base/$1" && grep " $1\$" SHA512-SUMS.txt | sha512sum -c --quiet -; }
+curl -fsSLO --retry 3 --retry-all-errors "$base/SHA512-SUMS.txt"
+fetch() { curl -fsSLO --retry 3 --retry-all-errors "$base/$1" && grep " $1\$" SHA512-SUMS.txt | sha512sum -c --quiet -; }
 
 fetch "Godot_v${V}-stable_linux.x86_64.zip"
 unzip -q "Godot_v${V}-stable_linux.x86_64.zip"
