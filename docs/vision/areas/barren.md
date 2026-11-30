@@ -4,51 +4,92 @@ kind: area
 status: partial
 tagline: The war was fought over the last good fields. Its machines are still on guard.
 threat: Stationary war machines with telegraphed, heavy strikes
+palette: sand, straw, soil, bark, grey, grey_dark, red
 ---
 # Dust Wasteland
+
+## Look and feel
+
+Endless dead farmland under a white-hot sky. Cracked **sand and straw** stretch in long furrows,
+broken by fence lines, irrigation pipes and burned-out vehicles. The air **shimmers with heat**, and
+dust storms roll across in brown walls. The war machines are dull grey and rust, dug into sandbags,
+easy to spot once you know the shape of them. Cleansed ground turns dark and ploughed, then sprouts
+neat green rows, as if the farm remembers.
+
+- **Telegraph language:** a **red fill on the ground** that grows from outline to solid as a machine
+  charges, with a rising mechanical whine. Red always means "a heavy hit lands here". It glows through
+  dust storms, so the signal is never hidden.
+- **Sound:** wind, grit, the creak of a weather vane, and machines cycling and clanking somewhere out of sight.
 
 ## The threat: the machines that stayed
 
 The last wars were fought over farmland, and the armies left their equipment where it stood. Dug-in
 emplacements still guard the dead fields. They **cannot move**, but they still fire, and when they hit,
-they hit hard.
+they hit hard. Every attack is telegraphed, so a player who reads the ground takes almost no damage.
+Restoring the soil around a machine's base makes it **sink into the new earth** and go quiet.
 
-- **Every attack is telegraphed.** Before a machine fires, its target area lights up on the ground and
-  fills in as the shot charges. Step out before it fills and you take nothing. Stay in and it takes a big
-  bite out of your health.
-- **Reading the ground is the skill.** The dust storms and creatures are the noise; the warning markers
-  are the signal. A player who reads them well takes almost no damage here.
-- **They can be beaten.** A machine has armour and health. Restoring the soil around its base makes it
-  sink into the new earth and go quiet, so cleansing is also how you disarm the field.
+## Enemies
 
-## The machines (planned)
+### War machines
+
+![Mortar pit](sprite:mortar_pit) ![Sweep gun](sprite:sweep_gun) ![Flame tractor](sprite:flame_tractor) ![Mine](sprite:mine)
+
+**Role:** the hazard. Each kind has one attack and one telegraph shape:
 
 | Machine | Telegraph on the ground | What it does |
 |---|---|---|
 | Mortar pit | A circle at where you're standing now | Lobs a shell that lands a moment later |
-| Sweep gun | A long line that rotates slowly | A beam along the line when it fills |
+| Sweep gun | A long line that rotates slowly | Fires a beam along the line when it fills |
 | Flame tractor | A cone in front of it | A short, wide burst of fire |
 | Mine row | Faint dots revealed when you get close | Each mine bursts a moment after you step near |
+
+**Counter:** treat every red patch as a wall that hasn't arrived yet, and restore the soil around a
+machine to sink it.
+
+### Dust Husk
+
+![Dust Husk](sprite:dusthusk)
+
+**Role:** the herder. **Look:** a dried-out scarecrow figure of sand and straw. **Pattern:** shambles
+toward you and **pushes you into firing lanes**; it is weak, but it makes you move where the machines
+want you. **Counter:** circle sideways to the lanes, never along them.
+
+### Spotter Drone
+
+![Spotter Drone](sprite:spotter_drone)
+
+**Role:** the force multiplier. **Look:** an old surveillance drone, two rotors and a red lens.
+**Pattern:** it hovers out of reach and **marks you with a thin red beam**. While you're marked, nearby
+machines charge faster, so their telegraphs get shorter. **Counter:** kill spotters first. Breaking line
+of sight behind a wreck also drops the mark.
 
 ## Obstacles
 
 - **Dust storms** roll across the site and hide the ground; telegraphs still glow through them.
 - **Fence lines and furrows** channel movement, so the machines' firing lanes matter.
-- **Wrecked vehicles** give cover from sweep guns.
-
-## Creatures
-
-- **Dust Husks** (built) shamble toward you, and their job is to herd you into firing lanes.
+- **Wrecked vehicles** give cover from sweep guns and spotter beams.
 
 ## How to survive
 
-Treat every lit-up patch as a wall that hasn't arrived yet. Dash through, not into. In co-op, one player
-can draw a mortar's attention while the other cleanses around its base to sink it.
+Clear the spotters, then pick machines off one at a time by restoring the ground around them. Dash
+through red, never into it. In co-op, one player draws fire while the other sinks the machine.
+
+## Future: elites and bosses
+
+Concepts for later, not part of the current three-enemy lineup.
+
+- **Elite, Command Bunker:** a stationary bunker that **synchronises the machines around it** into
+  volleys, with a visible countdown over each telegraph. Silence it first and the field falls out of step.
+- **Elite, Harvester Tank:** the only machine that moves, crawling along a furrow on a lane that lights
+  up ahead of it and crushing anything in the way. Sink its lane's soil to bog it down.
+- **Boss, The Last Combine:** a giant war-combine. It sweeps its blades down crop rows (lane
+  telegraphs), seeds mines behind it, and calls in mortar barrages. Restore the field one sector at a
+  time to stall its engine and expose the cab.
 
 ## Tuning knobs (for when it's built)
 
-Telegraph duration per machine, damage per hit, machine health and armour, how much cleansed ground sinks
-a machine, and how many machines a site gets.
+Telegraph time and damage per machine; machine health, armour and how much restored soil sinks one;
+Spotter mark range and how much faster machines charge while you're marked; machines per site.
 
 ## Built in
 

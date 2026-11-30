@@ -27,6 +27,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 VISION = ROOT / "docs" / "vision"
 ART = ROOT / "art" / "generated"
+CONCEPT_ART = ROOT / "art" / "concept"  # vision-only enemies drawn by tools/art/make_placeholder_art.py
+SPRITE_REF = re.compile(r"!\[([^\]]*)\]\(sprite:([a-z0-9_]+)\)")
 TILE_ORDER = ["dormant", "dormant2", "grass", "flowers", "water", "tree", "rock", "toxic", "blight", "frost", "barren", "grove"]
 AIMED = {"line", "cone", "projectile"}
 SLOT_LOOK = {"basic": "tints the body", "skill": "adds an orbiting mote", "special": "colours the ground ring"}
@@ -192,7 +194,16 @@ def prose_html(page: dict) -> str:
     prose = BLOCK.sub("", page["body"])
     prose = re.sub(r"\n## Built in\s*$", "", prose.strip())
     prose = re.sub(r"^# .*\n", "", prose)
+    # ![Name](sprite:file) shows an animated sprite from art/generated or art/concept
+    prose = SPRITE_REF.sub(lambda m: f'<span class="sprite enemy-art" style="--s:5;background-image:url(../assets/sprites/'
+                                     f'{m.group(2)}.png)" role="img" aria-label="{esc(m.group(1))}"></span>', prose)
     return f'<section class="prose">{markdown.markdown(prose, extensions=["extra"])}</section>'
+
+
+def swatches(page: dict) -> str:
+    names = [n.strip() for n in page["meta"].get("palette", "").split(",") if n.strip()]
+    return '<div class="swatches">' + "".join(
+        f'<span style="background:var(--{n.replace("_", "-")})" title="{esc(n)}"></span>' for n in names) + "</div>"
 
 
 def built_html(page: dict, url: str) -> str:
@@ -254,7 +265,8 @@ def area_page(page: dict, data: dict, url: str) -> str:
   <div><p class="kicker">Area {status_badge(page)}</p>
   <h1>{esc(p['name'])}</h1><p class="tagline">{esc(page['meta'].get('tagline', ''))}</p>
   <p>{esc(p['lore'])}</p>
-  <p class="threat"><b>Signature threat:</b> {esc(page['meta'].get('threat', 'to be designed'))}</p></div>
+  <p class="threat"><b>Signature threat:</b> {esc(page['meta'].get('threat', 'to be designed'))}</p>
+  {swatches(page)}</div>
 </header>
 <section><h2>Who's good here</h2><p class="note">Each character's multiplier for cleansing, damage and score on this ground.</p>
 <div class="matchups">{''.join(who)}</div></section>
@@ -299,7 +311,7 @@ def build(out: Path, data: dict, pages: list[dict], url: str) -> None:
     (out / "assets" / "tiles").mkdir(parents=True)
     palette = json.loads((ROOT / "art" / "palette.json").read_text(encoding="utf-8"))["colors"]
     (out / "assets" / "style.css").write_text(css(palette), encoding="utf-8")
-    for png in ART.glob("*.png"):
+    for png in [*ART.glob("*.png"), *CONCEPT_ART.glob("*.png")]:
         if png.name != "tiles.png":
             shutil.copy(png, out / "assets" / "sprites" / png.name)
     tiles = Image.open(ART / "tiles.png")
@@ -315,6 +327,10 @@ def build(out: Path, data: dict, pages: list[dict], url: str) -> None:
 def check(out: Path, data: dict, pages: list[dict]) -> list[str]:
     """Every class and area type in the game has a page, every page names one, and every local link resolves."""
     problems = []
+    palette = json.loads((ROOT / "art" / "palette.json").read_text(encoding="utf-8"))["colors"]
+    for p in pages:
+        bad = [n.strip() for n in p["meta"].get("palette", "").split(",") if n.strip() and n.strip() not in palette]
+        problems += [f"{p['key']}: palette colour '{n}' isn't in art/palette.json" for n in bad]
     for kind, (folder, key, _) in KINDS.items():
         ids = {p["meta"]["id"] for p in pages if p["meta"]["kind"] == kind}
         problems += [f"{key} '{i}' has no docs/vision/{folder}/{i}.md" for i in data[key] if i not in ids]

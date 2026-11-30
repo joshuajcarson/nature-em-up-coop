@@ -4,45 +4,86 @@ kind: area
 status: partial
 tagline: The bombs are long gone. The radiation never left.
 threat: Radiation everywhere except shifting safe zones
+palette: night_blue, ash, frost, ice, white, rad_teal, pale_sun
 ---
 # Nuclear Winter
 
+## Look and feel
+
+Frozen uplands under a low, ash-grey sky. **Ash falls like snow** and never stops, drifting across the
+screen in slow diagonals. The ground is pale frost and dirty ice, broken by collapsed bunkers and
+power pylons bent like grass. Radiation shows as a faint **teal shimmer** in the air. Safe zones are
+the only warm things on the map: pools of **pale sunlight** with a soft glow at the edge.
+
+- **Telegraph language:** a **teal shimmer that thickens** where radiation is about to spike, with a
+  rising Geiger crackle. A new safe zone announces itself with a sunbeam breaking through the ash.
+- **Sound:** wind, a distant creak of metal, and a Geiger counter whose clicks speed up the longer you
+  stay outside a safe zone. It doubles as an audio warning.
+
 ## The threat: radiation
 
-The whole site is hot. Outside a **safe zone** you take a steady trickle of radiation damage, all the
-time. Safe zones are pockets the fallout never settled into: the lee of a collapsed bunker, a patch of
-clean snow under an overpass, the inside of a lead-lined shelter.
+The whole site is hot. Outside a **safe zone** you take a steady trickle of radiation damage.
 
 - **Safe zones move.** Each one lasts a while, then flickers and goes dark.
-- **There is always somewhere to go.** A new safe zone appears, clearly marked, *before* the current one
-  expires. The overlap is the rule that keeps this fair: you are never left with nowhere to stand, only
-  with a decision about when to run and which way.
-- **Cleansed ground is safe ground.** Every tile you restore stops irradiating. Early on you hop between
-  zones; by the end you have carved your own safe territory out of the site. Progress is visible and felt.
+- **There is always somewhere to go.** A new safe zone appears, clearly marked, *before* the current
+  one expires. You are never left with nowhere to stand, only with a decision about when to run.
+- **Cleansed ground is safe ground.** Every tile you restore stops irradiating, so by the end you have
+  carved your own safe territory out of the site.
+
+## Enemies
+
+### Frost Wraith
+
+![Frost Wraith](sprite:frostwraith)
+
+**Role:** the chaser. **Look:** a pale, hooded wisp of frozen breath with dark eyes. **Pattern:** drifts
+straight through radiation unharmed and **pushes into your safe zone**, so you choose between fighting
+in shelter and fleeing into the open. **Counter:** fight it inside the zone, or lure it out and lose it.
+
+### Rad Ticks
+
+![Rad Ticks](sprite:rad_tick)
+
+**Role:** the swarm. **Look:** fingernail-sized teal bugs that glow brighter just before they jump.
+**Pattern:** they come in clutches of five or six, **leap onto you and latch on**, and each one adds
+radiation even inside a safe zone. **Counter:** dash to shake them off, then sweep them with an area attack.
+
+### Fallout Hulk
+
+![Fallout Hulk](sprite:fallout_hulk)
+
+**Role:** the zone breaker. **Look:** a hulking figure in ash-caked armour with a glowing teal core in
+its chest. **Pattern:** slow and heavily armoured, it carries a **visible radiation aura** that shrinks
+any safe zone it walks into. It telegraphs a ground stomp with a widening teal ring. **Counter:** meet it
+before it reaches your zone, or move to the next zone early and make it walk.
 
 ## Obstacles
 
 - **Ash drifts** slow you down, which matters when you're sprinting between zones.
 - **Collapsed bunkers** block movement but often shelter the next safe zone.
-- **Geiger hot spots:** small patches that tick much harder than the background; the minimap shows them.
-
-## Creatures
-
-- **Frost Wraiths** (built) drift through radiation untouched. Their job in this design is pressure:
-  they push into your safe zone and force a choice between fighting in shelter and fleeing into the open.
-- **Planned elite, "Fallout Hulk":** slow and armoured, it carries a radiation aura that shrinks any safe
-  zone it walks into.
+- **Geiger hot spots:** small patches that tick much harder than the background.
 
 ## How to survive
 
-Watch the marker for the next zone and leave a little early. Cleanse toward the next zone rather than
-away from it, so the path becomes safe behind you. In co-op, one player holds the zone while the other
-clears the way to the next.
+Watch for the next sunbeam and leave a little early. Cleanse toward the next zone so the path becomes
+safe behind you. Shake off Rad Ticks the moment they land, and keep the Hulk out of your shelter.
+
+## Future: elites and bosses
+
+Concepts for later, not part of the current three-enemy lineup.
+
+- **Elite, Geiger Choir:** three Frost Wraiths circling a floating core, pulsing radiation in rhythm.
+  The pulses are predictable; kill one wraith and the rhythm breaks into something harder to read.
+- **Elite, Ash Revenant:** blinks from safe zone to safe zone, planting fallout that poisons each one it
+  visits. Chase it or lose your shelters one by one.
+- **Boss, The Reactor Heart:** a melted-down core in a crater. Safe zones rotate around it like the
+  hands of a clock, and it vents radiation in spiral telegraphs. Cleanse the coolant channels around the
+  crater to cool it and open its shell.
 
 ## Tuning knobs (for when it's built)
 
-Radiation damage per second, safe-zone lifetime, overlap warning time, zone radius, how many zones exist
-at once, and whether cleansed tiles count as safe immediately or after a short delay.
+Radiation damage per second, safe-zone lifetime, overlap warning time, zone radius and count; Rad Tick
+clutch size, leap range and radiation per tick; Hulk aura radius, zone-shrink rate and stomp warning.
 
 ## Built in
 

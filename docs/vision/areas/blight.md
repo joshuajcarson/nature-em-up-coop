@@ -4,42 +4,87 @@ kind: area
 status: partial
 tagline: It was made to kill crops. It never learned to stop.
 threat: Wind-borne spores that infect you and make you spread the blight
+palette: deep_purple, leaf_dark, blight, pink, mauve, fungus_purple
 ---
 # Engineered Blight
 
+## Look and feel
+
+Fields of wilted, bruise-coloured crops under a dim violet dusk. Everything the blight touches turns
+**magenta and limp**: stalks bent double, leaves spotted pink. **Spore gusts** streak across the map as
+drifting pink motes, and the grass bends in the wind's direction a moment before each gust. Thorn
+hedges in dark green and purple wall off old field boundaries. Cleansed ground springs back bright
+green, with a scatter of flowers.
+
+- **Telegraph language:** **drifting pink particles** that show the next gust's direction and width a few
+  seconds early. Things about to burst or harden (bloaters, fresh hedges) **pulse pink** first.
+- **Sound:** rustling, a soft rhythmic "breathing" of the spore pods, and wind chimes that ring before a gust.
+
 ## The threat: infection on the wind
 
-The blight is a bioweapon built to wipe out harvests, and it still drifts across the fields as spores.
-The wind carries them in **visible gusts** that sweep across the site in one direction, then change.
+The blight is a bioweapon built to wipe out harvests. The wind carries its spores in **visible gusts**
+that sweep the site in one direction, then change.
 
-- **Getting caught builds infection.** Every moment inside a gust fills an infection meter.
-- **Fully infected, you become a carrier.** Your attacks cleanse less, and you leave blighted ground
-  behind you as you walk, undoing your own work, until you're cured.
-- **Fresh growth cures you.** Standing on ground you or a partner restored drains the meter. So does a
-  partner's skill landing on you, which makes rescue a real co-op move.
-- **The wind is readable.** Drifting particles and bending grass show the next gust's direction a few
-  seconds before it arrives, so a sharp player steps behind cover or out of its path.
+- **Getting caught builds infection.** Fully infected, you become a **carrier**: your attacks cleanse
+  less, and you leave blighted ground behind you as you walk until you're cured.
+- **Fresh growth cures you.** Standing on restored ground drains the meter, and so does a partner's
+  skill landing on you.
+
+## Enemies
+
+### Blight Moth
+
+![Blight Moth](sprite:blightmoth)
+
+**Role:** the swarm. **Look:** crimson moths with spotted wings. **Pattern:** they **ride the gusts**,
+fast with the wind and slow against it, so the wind decides when a swarm reaches you. **Counter:** fight
+with the wind at your back, where they crawl toward you.
+
+### Spore Bloater
+
+![Spore Bloater](sprite:spore_bloater)
+
+**Role:** the walking bomb. **Look:** a fat, spotted pink pod on stubby legs. **Pattern:** it waddles
+toward you and, when killed, **bursts into an infection cloud**. It swells and pulses pink just before
+it pops. **Counter:** kill it from range, or while you're standing on fresh growth so the cloud can't
+take hold.
+
+### Hedge Crawler
+
+![Hedge Crawler](sprite:hedge_crawler)
+
+**Role:** the wall builder. **Look:** a creeping thorn bush with pink barbs. **Pattern:** as it crawls
+it **grows thorn hedges behind it**, sealing paths and cutting you off from your fresh growth. New hedge
+glows pink for a moment before it hardens. **Counter:** kill it before it closes a route, and cut back
+through soft hedge while it is still glowing.
 
 ## Obstacles
 
-- **Thorn hedges** wall off paths and regrow slowly after you cut through them.
-- **Spore pods** that burst into a small cloud when touched or hit.
+- **Spore pods** burst into a small cloud when touched or hit.
 - **Windbreaks:** ruined silos and tree stumps that block gusts. Standing in their shadow is safe.
-
-## Creatures
-
-- **Blight Moths** (built) flutter in swarms. **Planned:** they ride the gusts, moving fast with the
-  wind and slowly against it, so the wind decides when they reach you.
 
 ## How to survive
 
-Cleanse a patch of fresh ground early as your cure point. Keep an eye on the wind and fight with your
-back to a windbreak. In co-op, keep your partner from becoming a carrier, or cure them when they do.
+Restore a patch of fresh ground early as your cure point. Watch the drifting motes, fight with your back
+to a windbreak, pop bloaters from range, and never let a Hedge Crawler wall you away from your cure point.
+
+## Future: elites and bosses
+
+Concepts for later, not part of the current three-enemy lineup.
+
+- **Elite, Great Spore Bloater:** a bloater three times the size. Killing it **splits it into normal
+  Spore Bloaters**, which each burst into infection clouds when killed, so careless play sets off a
+  chain reaction. Herd it onto fresh growth before you pop it.
+- **Elite, Blight Matriarch:** a moth queen that **turns the wind** with each wingbeat and releases a new
+  swarm on every gust.
+- **Boss, The Mother Strain:** a giant engineered flower rooted in the old seed bank. It grows hedge mazes
+  across the arena, sends infection waves out on the wind, and only opens its petals to expose its core
+  when it is surrounded by fresh growth.
 
 ## Tuning knobs (for when it's built)
 
-Gust frequency, width and speed, warning time before a gust, infection fill and drain rates, carrier
-penalties, and hedge regrowth time.
+Gust frequency, width, speed and warning time; infection fill and drain rates and carrier penalties;
+bloater cloud radius and swell warning; hedge growth rate, soft time and regrowth; Great Bloater split count.
 
 ## Built in
 

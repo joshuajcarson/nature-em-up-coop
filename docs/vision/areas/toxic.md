@@ -4,43 +4,87 @@ kind: area
 status: partial
 tagline: The tanks are still leaking.
 threat: Leaking sources that re-pollute cleansed ground
+palette: soil_dark, grey_dark, sludge, toxic, lime, orange
 ---
 # Chemical Sludge
+
+## Look and feel
+
+Low, wet ground under a sickly yellow-green haze. Black-brown mud is streaked with **sludge** that
+glistens and bubbles; fumes curl up from it in slow wisps. Rusted drums and vats lean at angles, their
+**orange hazard stripes** the only bright colour that isn't poison. Cleansed ground here comes back as
+dark, rich soil first, then moss, as if the land is relieved.
+
+- **Telegraph language:** a **bubbling green ring** that fills from the edge inward, with a wet gurgle.
+  Anything sludge-based warns this way, so players learn one shape for "a splash is coming".
+- **Sound:** slow, viscous drips, a low drone, the occasional metallic groan of a vat.
 
 ## The threat: it comes back
 
 The lowlands are soaked in agro-chemicals and old nerve-agent stockpiles, and the containers that held
-them are still leaking. Rusted drums and cracked vats sit in the middle of the sludge, and every few
-seconds each one **pushes the spill back out** over nearby ground, including ground you just cleaned.
+them are still leaking. Every few seconds each leaking source **pushes the spill back out** over nearby
+ground, including ground you just cleaned.
 
-- **Cap the sources first.** A leaking drum or vat can be destroyed. Until it is, the sludge around it
-  regrows, so cleansing near a live source is bailing out a boat with a hole in it.
+- **Cap the sources first.** Until a source is destroyed, the sludge around it regrows, so cleansing
+  near a live source is bailing out a boat with a hole in it.
 - **Standing in sludge hurts.** Each second in it adds a stack of poison that slowly drains health and
   slows you a little; stepping onto clean ground lets the stacks fade.
-- **The decision is the fun:** rush the source through the sludge and take the poison, or cleanse a safe
-  path to it first and let it keep leaking a while longer.
+
+## Enemies
+
+### Leaking vats and drums
+
+![Leaking vat](sprite:leaking_vat)
+
+**Role:** the source. **Look:** grey drums and squat vats with orange hazard bands, a green dribble
+running down one side. **Pattern:** every few seconds a vat pulses: a bubbling ring shows the area
+about to be re-polluted, then the sludge surges out. Drums are small and leak in a tight ring; vats are
+armoured and leak wide. **Counter:** break drums on the way past; commit to vats as a team.
+
+### Sludgeling
+
+![Sludgeling](sprite:sludgeling)
+
+**Role:** the slow crawler. **Look:** a squat, glossy blob of sludge with two white eyes. **Pattern:**
+it crawls toward you and **drags a trail of sludge** over every tile it crosses, re-polluting ground
+you've cleaned. Slow, but it never stops. **Counter:** kill it on clean ground, or pull it in a tight
+loop so its trail stays small.
+
+### Drum Slinger
+
+![Drum Slinger](sprite:drum_slinger)
+
+**Role:** the slow artillery. **Look:** a bigger sludge creature carrying a dented drum overhead.
+**Pattern:** it **lobs globs of sludge** at where you are standing: a bubbling ring marks the landing
+spot about a second before it splashes and leaves a puddle. It also **drags a sludge trail** as it
+walks. **Counter:** keep moving to make it miss, and close in; it is slow and weak up close.
 
 ## Obstacles
 
-- **Leaking drums** (small, quick to break) and **vats** (big, armoured, leak in a wide ring).
-- **Chemical barrels** that burst when hit, splashing sludge but also hurting creatures nearby. Useful if
-  you set them off on purpose.
-- **Fume vents** that puff a short-lived cloud on a steady rhythm.
-
-## Creatures
-
-- **Sludgelings** (built) crawl out of the spill. **Planned:** they split into two smaller ones the first
-  time they die, so fighting them in the sludge snowballs.
+- **Chemical barrels** burst when hit, splashing sludge but also hurting creatures nearby.
+- **Fume vents** puff a short-lived cloud on a steady rhythm.
 
 ## How to survive
 
-Find the drums before you clean anything. Cleanse a path, break the source, then sweep the area once.
-In co-op, one player breaks sources while the other keeps the path open.
+Find the drums and vats before you clean anything. Cleanse a path, break the source, then sweep the
+area once. Kill Sludgelings on clean ground, and never stand still near a Drum Slinger.
+
+## Future: elites and bosses
+
+Concepts for later, not part of the current three-enemy lineup.
+
+- **Elite, Vat Tender:** hauls a cracked vat on its back and **re-opens drums you destroyed**, so it is
+  always the first target.
+- **Elite, Spill Colossus:** a giant Sludgeling whose trail is three tiles wide. Every so often it
+  slams the ground and sends out a ring wave of sludge with a gap in it; dash through the gap.
+- **Boss, The Reservoir:** a tank farm at the bottom of the lowlands. Its valves open in a telegraphed
+  sequence, flooding lanes of the arena one after another, while drums bob in the tide. Cap its outflow
+  pipes one by one to drain it.
 
 ## Tuning knobs (for when it's built)
 
-Leak rate and radius per source, source health, poison per second and stack cap, the slow, barrel splash
-radius, and how many sources a site gets.
+Leak interval, radius and source health; poison per second, stack cap and slow; Sludgeling trail width;
+Drum Slinger throw interval, warning time, splash radius and puddle lifetime; sources per site.
 
 ## Built in
 
