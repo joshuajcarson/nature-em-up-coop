@@ -26,6 +26,7 @@ func _init() -> void:
 		"durations kept": is_equal_approx(sf.get_animation_speed("walk"), 10.0) and is_equal_approx(sf.get_frame_duration("walk", 3), 2.0),
 		"hash frames, no tags -> default": plain.has_animation("default") and plain.get_frame_count("default") == 2,
 		"dust husk creature loads": _husk_ok(),
+		"every class has facing + cast sheets": _classes_ok(),
 	}
 	var failed := checks.keys().filter(func(k): return not checks[k])
 	print("test_sheet: ", "ok" if failed.is_empty() else "FAILED: " + ", ".join(failed))
@@ -42,3 +43,12 @@ func _husk_ok() -> bool:
 			return false
 	var h := husk.get_frame_texture("idle", 0).get_height()
 	return h > 20 and h < 48 and Sheet.load_creature("res://art/creatures/dust_husk", ["nope"]) == null
+
+
+func _classes_ok() -> bool:
+	var anims := ["walk_right", "walk_down", "walk_up", "cast_right", "cast_down", "cast_up"]  # look.gd ANIMS (it needs the Game autoload)
+	for c in Roster.CLASSES:
+		var sf: SpriteFrames = Sheet.load_creature("res://art/creatures/%s" % Roster.CLASSES[c].sprite, anims)
+		if sf == null or anims.any(func(a): return sf.get_frame_count(a) != 4):
+			return false
+	return true

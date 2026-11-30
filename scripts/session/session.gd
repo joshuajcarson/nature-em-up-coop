@@ -223,7 +223,7 @@ func _fire_special(p, dir: Vector2) -> void:
 ## Host: show an ability and apply it (now, or over time for zones).
 func _cast(p, ab: Dictionary, pos: Vector2, dir: Vector2) -> void:
 	dir = dir.normalized() if dir.length() > 0.01 else Vector2.DOWN
-	_fx.rpc(ab, pos, dir)
+	_fx.rpc(ab, pos, dir, p.peer_id)
 	if ab.shape == "zone":
 		_zones.append({"owner": p.peer_id, "ab": ab, "pos": pos, "left": ab.duration, "tick": 0.0})
 	else:
@@ -241,7 +241,7 @@ func _fire_joint(a, b) -> void:
 	score += Roster.SCORE.joint
 	_special_done.rpc(j.name, true)
 	for q in [a, b]:
-		_fx.rpc(fx, q.position, Vector2.DOWN)
+		_fx.rpc(fx, q.position, Vector2.DOWN, q.peer_id)
 		_resolve([a.class_id, b.class_id], j, q.position, Vector2.DOWN, [a.peer_id, b.peer_id])
 
 
@@ -404,7 +404,9 @@ func _damage_player(id: int, dmg: float) -> void:
 # ---------------------------------------------------------------- host -> everyone
 
 @rpc("authority", "call_local", "reliable")
-func _fx(ab: Dictionary, pos: Vector2, dir: Vector2) -> void:
+func _fx(ab: Dictionary, pos: Vector2, dir: Vector2, caster: int) -> void:
+	if players.has(caster):
+		players[caster].cast(dir)  # the caster's power-use animation
 	var f := Fx.new()
 	f.setup(ab, pos, dir)
 	add_child(f)

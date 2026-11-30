@@ -106,7 +106,7 @@ A creature in progress lives in `art/creatures/<id>/`: a `creature.json` (name, 
 frames of which animation play which sounds) plus one sheet per animation (`<tag>.png` + `<tag>.json`, Aseprite format).
 
 ```
-python tools/art/pose.py walk pose.png --sheet 4x1 --cell 24x32
+python tools/art/pose.py walk pose.png --sheet 4x1 --cell 24x32   # or idle, or cast (wind up, reach, release, recover); --facing side|front|back
 python tools/art/forge_generate.py walk "<creature>, side view facing right" --sheet 4x1 --size 24x32 --native 8 --halve --outline --pose pose.png --ref ref.png --ref-weight 0.35 --tag walk --out-dir art/creatures/<id>
 python tools/lab.py        # rebuilds the site and opens the Creature Lab at http://localhost:8765/lab/
 ```

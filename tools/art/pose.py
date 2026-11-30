@@ -81,6 +81,33 @@ def walk_front(phase: float, back: bool = False) -> dict[int, tuple[float, float
     return p
 
 
+# casting a power: wind up, reach, release toward the facing, recover (one key per frame of a 4-frame sheet)
+CAST_KEYS = [-0.4, 0.4, 1.0, 0.6]
+
+
+def cast_pose(phase: float, facing: str = "side") -> dict[int, tuple[float, float]]:
+    """Both arms push out toward where the character faces; legs planted, a lean into the release."""
+    e = CAST_KEYS[int(phase * len(CAST_KEYS)) % len(CAST_KEYS)]
+    if facing == "side":
+        p = idle_pose(0)
+        lean = 0.03 * e
+        p = {k: (x + (lean if k in (0, 1, 2, 5, 15, 17) else 0), y) for k, (x, y) in p.items()}
+        for sh, el, wr in ((5, 6, 7), (2, 3, 4)):
+            sx, sy = p[sh]
+            p[el] = (sx + 0.12 * e, sy + 0.12 - 0.06 * max(e, 0))
+            p[wr] = (sx + 0.26 * e, sy + 0.24 - 0.14 * max(e, 0))
+        return p
+    back = facing == "back"
+    p = walk_front(0.25, back)  # feet together, then raise the arms: out to the sides and up as the power releases
+    for sh, el, wr, sign in ((2, 3, 4, -1), (5, 6, 7, 1)):
+        if back:
+            sign = -sign
+        sx, sy = p[sh]
+        p[el] = (sx + sign * (0.06 + 0.06 * e), sy + 0.13 - 0.12 * max(e, 0))
+        p[wr] = (sx + sign * (0.08 + 0.12 * e), sy + 0.26 - 0.32 * max(e, 0))
+    return p
+
+
 def draw(poses: list[dict[int, tuple[float, float]]], width: int, height: int, rows: int = 1, figure: float = 0) -> Image.Image:
     """figure: wanted figure height in render pixels (0 = fill the cell); smaller figures sit on the cell's floor."""
     img = Image.new("RGB", (width, height), (0, 0, 0))
@@ -103,7 +130,7 @@ def draw(poses: list[dict[int, tuple[float, float]]], width: int, height: int, r
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["walk", "idle"])
+    ap.add_argument("kind", choices=["walk", "idle", "cast"])
     ap.add_argument("out")
     ap.add_argument("--sheet", default="4x1", help="COLSxROWS, the same as forge_generate.py --sheet")
     ap.add_argument("--cell", default="24x32", help="frame size, the same as forge_generate.py --size")
@@ -115,7 +142,9 @@ if __name__ == "__main__":
     cols, rows = (int(n) for n in a.sheet.lower().split("x"))
     w, h = (int(n) for n in a.cell.lower().split("x"))
     width, height = sheet_dims(cols, rows, w, h)
-    if a.facing == "side":
+    if a.kind == "cast":
+        make = lambda ph: cast_pose(ph, a.facing)
+    elif a.facing == "side":
         make = walk_pose if a.kind == "walk" else idle_pose
     else:  # idle from the front or back is the passing pose, breathing
         back = a.facing == "back"
