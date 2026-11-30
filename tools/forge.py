@@ -1,8 +1,13 @@
 """Check, start and stop the local Stable Diffusion WebUI Forge used by tools/art/forge_generate.py.
 
     python tools/forge.py status          # running / starting / stopped, model, GPU memory
-    python tools/forge.py start           # start if needed and wait until the API answers
-    python tools/forge.py stop            # shut Forge down and free the GPU
+    python tools/forge.py start           # start if needed, wait until the API answers, arm the idle auto-stop
+    python tools/forge.py start --idle 0  # same, but never auto-stop
+    python tools/forge.py stop            # shut Forge (and its watchdog) down and free the GPU
+
+Idle auto-stop: start launches a small detached watchdog that asks Forge every 15 s whether it is generating.
+After --idle minutes (default 30, or FORGE_IDLE_MINUTES) with no generation from anyone, it stops Forge,
+so a lull in a session or switching to other things on the PC frees the GPU without anyone remembering to.
 
 Forge's folder comes from FORGE_HOME, else the maintainer's path in CLAUDE.md. It must contain run.bat
 (the one-click Windows package) with --api in webui/webui-user.bat. Exit code 0 = the command's goal holds.
@@ -50,6 +55,98 @@ def forge_pids(h: Path) -> list[int]:
     return [int(p) for p in out.split() if p.strip().isdigit()]
 
 
+WATCHDOG_POLL = 15  # seconds
+
+
+def alive(pid: int) -> bool:
+    if os.name != "nt":
+        try:
+            os.kill(pid, 0)
+            return True
+        except OSError:
+            return False
+    import ctypes  # os.kill(pid, 0) on Windows terminates the process, so ask the kernel instead
+    k = ctypes.windll.kernel32
+    handle = k.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return False
+    code = ctypes.c_ulong()
+    k.GetExitCodeProcess(handle, ctypes.byref(code))
+    k.CloseHandle(handle)
+    return code.value == 259  # STILL_ACTIVE
+
+
+def wd_file(h: Path) -> Path:
+    return h / ".forge_watchdog.json"
+
+
+def wd_state(h: Path) -> dict:
+    try:
+        st = json.loads(wd_file(h).read_text(encoding="utf-8"))
+        return st if alive(int(st.get("pid", 0))) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def mark_active(h: Path) -> None:
+    """Restart the idle clock (start does this; the watchdog does it whenever Forge is generating)."""
+    st = wd_state(h)
+    if st:
+        st["last_active"] = time.time()
+        wd_file(h).write_text(json.dumps(st), encoding="utf-8")
+
+
+def ensure_watchdog(h: Path, idle_min: float) -> None:
+    if idle_min <= 0:
+        print("auto-stop: off")
+        return
+    if wd_state(h):
+        mark_active(h)
+        print(f"auto-stop: armed, after {wd_state(h).get('idle_min')} idle minutes")
+        return
+    flags = 0
+    if os.name == "nt":  # fully detached so it outlives this terminal and the agent session
+        flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "watchdog", "--idle", str(idle_min)],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     creationflags=flags, close_fds=True)
+    print(f"auto-stop: armed, after {idle_min:g} idle minutes")
+
+
+def watchdog(h: Path, idle_min: float) -> int:
+    st = {"pid": os.getpid(), "idle_min": idle_min, "last_active": time.time()}
+    wd_file(h).write_text(json.dumps(st), encoding="utf-8")
+    def log(msg: str) -> None:
+        with open(h / "forge_watchdog.log", "a", encoding="utf-8") as f:
+            print(time.strftime("%Y-%m-%d %H:%M:%S"), msg, file=f)
+    log(f"watching, auto-stop after {idle_min:g} idle minutes")
+    try:
+        while True:
+            time.sleep(WATCHDOG_POLL)
+            if not forge_pids(h):
+                log("forge is gone; watchdog exiting")
+                return 0
+            prog = api("/sdapi/v1/progress?skip_current_image=true") or {}
+            busy = (prog.get("state") or {}).get("job_count", 0) or prog.get("progress", 0)
+            try:
+                st = json.loads(wd_file(h).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                st = {"pid": os.getpid(), "idle_min": idle_min, "last_active": time.time()}
+            if busy:
+                st["last_active"] = time.time()
+                wd_file(h).write_text(json.dumps(st), encoding="utf-8")
+            if time.time() - float(st["last_active"]) > idle_min * 60:
+                log(f"idle for {idle_min:g} minutes; stopping forge")
+                stop(h)
+                return 0
+    finally:
+        try:
+            if json.loads(wd_file(h).read_text(encoding="utf-8")).get("pid") == os.getpid():
+                wd_file(h).unlink()
+        except (OSError, ValueError):
+            pass
+
+
 def gpu() -> str:
     try:
         out = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.used,memory.total", "--format=csv,noheader"],
@@ -78,13 +175,20 @@ def status(h: Path) -> int:
         print("busy: generating" if busy else "busy: idle")
     elif s == "starting":
         print(f"processes: {forge_pids(h)}  (log: {h / 'forge_run.log'})")
+    st = wd_state(h)
+    if st:
+        idle = (time.time() - float(st["last_active"])) / 60
+        print(f"auto-stop: idle {idle:.0f} min, stops after {st['idle_min']:g} (in about {max(0.0, st['idle_min'] - idle):.0f} min)")
+    elif s != "stopped":
+        print("auto-stop: off (run `start` to arm it)")
     print(f"gpu: {gpu()}")
     return 0 if s == "running" else 1
 
 
-def start(h: Path, timeout: float) -> int:
+def start(h: Path, timeout: float, idle_min: float) -> int:
     if state(h) == "running":
         print("forge: already running")
+        ensure_watchdog(h, idle_min)
         return 0
     proc = None
     if not forge_pids(h):
@@ -98,6 +202,7 @@ def start(h: Path, timeout: float) -> int:
     while time.time() < deadline:
         if api("/sdapi/v1/options") is not None:
             print(f"forge: running after {int(timeout - (deadline - time.time()))}s")
+            ensure_watchdog(h, idle_min)
             return 0
         if (proc is None or proc.poll() is not None) and not forge_pids(h):  # launcher gone and no Forge Python
             tail = (h / "forge_run.log").read_text(encoding="utf-8", errors="replace").splitlines()[-15:]
@@ -109,6 +214,11 @@ def start(h: Path, timeout: float) -> int:
 
 
 def stop(h: Path) -> int:
+    st = wd_state(h)
+    if st and int(st["pid"]) != os.getpid():  # stop the watchdog too, unless it is the one calling
+        subprocess.run(["taskkill", "/F", "/PID", str(st["pid"])] if os.name == "nt" else ["kill", str(st["pid"])],
+                       capture_output=True)
+        wd_file(h).unlink(missing_ok=True)
     pids = forge_pids(h)
     if not pids:
         print("forge: already stopped")
@@ -129,11 +239,14 @@ def stop(h: Path) -> int:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["status", "start", "stop"])
+    ap.add_argument("command", choices=["status", "start", "stop", "watchdog"])
     ap.add_argument("--timeout", type=float, default=600, help="seconds start waits for the API (first launch is slow)")
+    ap.add_argument("--idle", type=float, default=float(os.environ.get("FORGE_IDLE_MINUTES", 30)),
+                    help="auto-stop after this many minutes without a generation (0 = never)")
     a = ap.parse_args()
     h = home()
-    sys.exit({"status": lambda: status(h), "start": lambda: start(h, a.timeout), "stop": lambda: stop(h)}[a.command]())
+    sys.exit({"status": lambda: status(h), "start": lambda: start(h, a.timeout, a.idle), "stop": lambda: stop(h),
+              "watchdog": lambda: watchdog(h, a.idle)}[a.command]())
 
 
 if __name__ == "__main__":

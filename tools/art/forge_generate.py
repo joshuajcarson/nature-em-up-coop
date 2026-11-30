@@ -12,6 +12,8 @@ Modes:
   --strength sets how much Forge may change it: 0.3 subtle, 0.7 loose).
 - --sheet COLSxROWS slices the render into animation frames that share one crop and scale.
 - --tile makes the render seamless before downscaling (ground textures).
+- --pose skeleton.png (from tools/art/pose.py) guides poses with the pose ControlNet; --ref image.png keeps the
+  subject matching a reference with IP-Adapter. Both models are named in art/forge_style.json.
 Every sheet also gets a <name>.json in Aseprite's export format (frames, durations, tags), the same
 format scripts/sheet.gd loads, so generated and hand-drawn animations import the same way.
 
@@ -43,7 +45,18 @@ def _b64(img: Image.Image) -> str:
     return base64.b64encode(buf.getvalue()).decode()
 
 
-def generate(url: str, subject: str, seed: int, init: Image.Image | None = None, strength: float = 0.55) -> tuple[Image.Image, int]:
+def controlnet_model(url: str, stem: str) -> str:
+    """Forge lists ControlNet models as 'name [hash]'; find ours by file name."""
+    with urllib.request.urlopen(f"{url}/controlnet/model_list", timeout=30) as r:
+        names = json.loads(r.read()).get("model_list", [])
+    match = [n for n in names if n.split(" [")[0] == stem]
+    if not match:
+        raise SystemExit(f"ControlNet model '{stem}' isn't installed in Forge (have: {names}); see docs/FORGE_SETUP.md")
+    return match[0]
+
+
+def generate(url: str, subject: str, seed: int, init: Image.Image | None = None, strength: float = 0.55,
+             pose: Image.Image | None = None, ref: Image.Image | None = None, ref_weight: float = 0.7) -> tuple[Image.Image, int]:
     prompt = f"{STYLE['prompt_prefix']}, {subject}"
     if STYLE.get("lora"):
         prompt += f" <lora:{STYLE['lora']}:{STYLE['lora_weight']}>"
@@ -51,8 +64,19 @@ def generate(url: str, subject: str, seed: int, init: Image.Image | None = None,
         "prompt": prompt, "negative_prompt": STYLE["negative"], "seed": seed,
         "sampler_name": STYLE["sampler"], "scheduler": STYLE["scheduler"], "steps": STYLE["steps"],
         "cfg_scale": STYLE["cfg_scale"], "width": STYLE["width"], "height": STYLE["height"],
-        "override_settings": {"sd_model_checkpoint": STYLE["checkpoint"]},
+        "override_settings": {"sd_model_checkpoint": STYLE["checkpoint"], **({"sd_vae": STYLE["vae"]} if STYLE.get("vae") else {})},
     }
+    units = []
+    if pose is not None:  # our own skeleton image (tools/art/pose.py), so module "None": no detector runs
+        units.append({"enabled": True, "image": _b64(pose.convert("RGB")), "module": "None",
+                      "model": controlnet_model(url, STYLE["pose_controlnet"]), "weight": 1.0,
+                      "resize_mode": "Crop and Resize", "control_mode": "Balanced", "pixel_perfect": True})
+    if ref is not None:  # keeps the subject's identity across separately generated frames
+        units.append({"enabled": True, "image": _b64(ref.convert("RGB")), "module": "CLIP-ViT-H (IPAdapter)",
+                      "model": controlnet_model(url, STYLE["ref_ipadapter"]), "weight": ref_weight,
+                      "resize_mode": "Crop and Resize", "control_mode": "Balanced"})
+    if units:
+        body["alwayson_scripts"] = {"ControlNet": {"args": units}}
     endpoint = "txt2img"
     if init is not None:
         # put the rough on the plain white background the style asks for (transparency would turn black and
@@ -99,6 +123,9 @@ def main():
     ap.add_argument("--tag", default="idle", help="animation name written to the sheet's JSON")
     ap.add_argument("--init", help="rough image for img2img (sets silhouette and pose)")
     ap.add_argument("--strength", type=float, default=0.55, help="img2img denoising strength")
+    ap.add_argument("--pose", help="pose skeleton image from tools/art/pose.py (pose ControlNet)")
+    ap.add_argument("--ref", help="reference image whose subject every frame should match (IP-Adapter)")
+    ap.add_argument("--ref-weight", type=float, default=0.7, help="how strongly to match --ref")
     ap.add_argument("--tile", action="store_true", help="make the texture seamless (ground tiles)")
     ap.add_argument("--outline", action="store_true", help="give sprites a 1px ink outline")
     ap.add_argument("--out-dir", default="art/generated")
@@ -110,9 +137,11 @@ def main():
     raw_dir = ROOT / "art" / "forge_raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
     init = Image.open(a.init) if a.init else None
+    pose = Image.open(a.pose) if a.pose else None
+    ref = Image.open(a.ref) if a.ref else None
     for v in range(a.variants):
         seed = a.seed + v if a.seed >= 0 else -1
-        img, used = generate(a.url, a.subject, seed, init, a.strength)
+        img, used = generate(a.url, a.subject, seed, init, a.strength, pose, ref, a.ref_weight)
         img.save(raw_dir / f"{a.name}_{time.strftime('%Y%m%d-%H%M%S')}_{used}.png")
         stem = a.name if a.variants == 1 else f"{a.name}_v{v + 1}"
         if a.tile:
@@ -132,7 +161,7 @@ def main():
         with open(ROOT / "art" / "forge_log.jsonl", "a") as log:
             log.write(json.dumps({"asset": f"{a.out_dir}/{stem}.png", "subject": a.subject, "seed": used, "size": a.size,
                                   "mode": "img2img" if init else "txt2img", "init": a.init, "strength": a.strength if init else None,
-                                  "sheet": a.sheet, "tile": a.tile,
+                                  "sheet": a.sheet, "tile": a.tile, "pose": a.pose, "ref": a.ref,
                                   "style": {k: STYLE[k] for k in ("checkpoint", "lora", "prompt_prefix")}}) + "\n")
         print(f"{a.out_dir}/{stem}.png  ({len(frames)} frame(s), seed {used})")
 
