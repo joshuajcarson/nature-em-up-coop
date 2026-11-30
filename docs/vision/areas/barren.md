@@ -71,6 +71,15 @@ of sight behind a wreck also drops the mark.
 **Built:** one hovers over every Dust Wasteland site, holding its distance from the nearest player and
 beaming a mark on them; a marked player's Mortar Pit circles fill and refire faster. Line of sight doesn't break it yet.
 
+## Goals
+
+**Default: Silence the Guns.** Sink every machine. Each one has **marked ground** at its base that
+you restore to sink it, so the fight is about reaching the marks, not hitting the machine. Husks and
+drones can be left alive. **Not built yet** (the site still uses the plain cleanse-and-clear goal).
+
+**Special: Keycard Run.** Flamethrowers that nothing can hurt guard the site. Keycards lie in the
+open; carry one to its switch to shut a flamethrower down. **Not built yet.**
+
 ## Obstacles
 
 - **Dust storms** roll across the site and hide the ground; telegraphs still glow through them.

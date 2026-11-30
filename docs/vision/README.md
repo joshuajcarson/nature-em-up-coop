@@ -47,6 +47,14 @@ ground weakens it), so restoring the land is also how you make it safe.
 | Chemical Sludge | Leaking drums and vats that push sludge back over cleansed ground | Destroy the sources, then cleansing sticks |
 | Engineered Blight | Spore gusts on the wind that infect you and turn you into a carrier | Fresh growth cures infection |
 
+## Every site has a goal
+
+A site is not "kill everything". Each area has a **default goal** built from its threat and its
+creatures, and a rarer **special mission** (a boss, an event or an odd rule) that every map has at
+least once. The HUD names the goal while you stand in the site. Any creature can turn up as its
+bigger **elite** version. Goals and their numbers live in `scripts/roster.gd` (`GOALS`, `GOAL_INFO`).
+Run the game with `--showcase` for two sites of every area, one with each kind of goal.
+
 Planned area types, same pattern:
 
 - **Acid Rain:** storms roll in on a timer; get under cover (ruins, canopy you regrow) before they break.

@@ -61,6 +61,17 @@ any safe zone it walks into. It telegraphs a ground stomp with a widening teal r
 before it reaches your zone, or move to the next zone early and make it walk.
 **Built (before safe zones):** it plods toward you and stomps: its armour flushes teal while a teal ring widens around it, then the stomp lands and shoves you away. No aura yet.
 
+## Goals
+
+**Default: Shelter Run.** Beacons light up one after another; cleanse each beacon's patch before it
+goes dark. A first taste of the moving safe zones. **Not built yet** (the site still uses the plain
+cleanse-and-clear goal).
+
+**Special: King of the Hill.** A beacon at the site's heart. Standing in it fills its timer, leaving
+drains it, and while it's held Frost Wraiths pour in from the dark. Hold it to the end.
+**Built:** a pale ring marks the beacon and a teal arc fills as it's held; waves come from outside
+the ring while anyone stands in it.
+
 ## Obstacles
 
 - **Ash drifts** slow you down, which matters when you're sprinting between zones.
@@ -98,4 +109,5 @@ clutch size, leap range and radiation per tick; Hulk aura radius, zone-shrink ra
 - [`1de2a54`](https://github.com/joshuajcarson/nature-em-up-coop/commit/1de2a54fe6c177c0208e453432d51b0895991b90) art: Sludgeling, Blight Moth and Frost Wraith walk in four directions in game
 - [`64834f2`](https://github.com/joshuajcarson/nature-em-up-coop/commit/64834f2f3529ec3c6f20fe0619fc60866fbeca9d) Creatures wind up, strike and each have a move of their own; Mortar Pit joins the Wasteland
 - [`51c2a37`](https://github.com/joshuajcarson/nature-em-up-coop/commit/51c2a379c74635c862130e764503a172a5ff7e10) feat: nine planned enemies drawn and spawning, three or more per area
+- [`aeb177a`](https://github.com/joshuajcarson/nature-em-up-coop/commit/aeb177a8891df3267b7c8f9957747cec58767c5f) feat: every site has its area's goal, a special mission per map, 5% elites
 <!-- built-in:end -->

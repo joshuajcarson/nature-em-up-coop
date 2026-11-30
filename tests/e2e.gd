@@ -216,6 +216,13 @@ func _visible_screens(tag: String) -> void:
 	await _frames(3)
 	_audit(tag + " hud", 5)
 
+	var hill: Dictionary = s.world.sites.filter(func(x): return x.goal == "hold")[0]  # every map has a special
+	p.teleport(hill.center)  # the longest site goal: a special mission with its progress
+	hill.hold = Roster.HOLD.time * 0.99
+	await _frames(3)
+	_audit(tag + " hud special goal", 5)
+
+	p.teleport(s.world.grove_center)  # off the sites, so the grove-open objective shows
 	s.sites_done = s.world.sites.size()  # grove-open objective is the longest one
 	await _frames(2)
 	_audit(tag + " hud grove-open", 4)

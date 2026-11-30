@@ -27,7 +27,26 @@ const WALL_EDGE_BIAS := 0.55
 const WALL_CLEAR_RADIUS := 10.0   # tiles round the grove (the start) kept open
 const PORTAL_RADIUS := 10.0       # px: stepping this close to a cleansed site's portal sends you to the grove
 const GROVE_SITE_FRACTION := 0.5  # share of a map's sites (rounded up) that wakes the Rebirth Grove
-const SITE_DONE_FRACTION := 0.15  # a site is cleansed once this share of its pollution is left and its creatures are gone
+const SITE_DONE_FRACTION := 0.15  # "clear" and "cap_leaks" goals: at most this share of the site's pollution left
+const SPECIAL_CHANCE := 0.05      # per site: rolls its area's special mission instead of the default goal (one is guaranteed per map)
+const ELITE_CHANCE := 0.05        # per creature: spawns as its bigger, tougher elite version (ELITE)
+const SHOWCASE_SITES_PER_TYPE := 2  # --showcase: this many sites of every type, one default goal and one special each
+
+## Each area's default goal and special mission (session.gd _goal_met). "" = no special built yet.
+const GOALS := {
+	"toxic": {"default": "cap_leaks", "special": ""},
+	"blight": {"default": "clear", "special": ""},
+	"frost": {"default": "clear", "special": "hold"},
+	"barren": {"default": "clear", "special": ""},
+}
+## What the HUD tells you while you stand in a site with that goal.
+const GOAL_INFO := {
+	"clear": {"name": "Cleanse", "desc": "cleanse it and drive out every creature"},
+	"cap_leaks": {"name": "Cap the Leaks", "desc": "break every vat and drum, then cleanse"},
+	"hold": {"name": "King of the Hill", "desc": "stand in the beacon while waves pour in"},
+}
+## King of the Hill: standing in the beacon fills the timer, leaving it drains it; creatures pour in while it's held.
+const HOLD := {"radius": 56.0, "time": 30.0, "drain": 0.5, "wave": 5.0, "wave_size": 3, "max_alive": 12}
 const GROVE_GATHER_RADIUS := 44.0
 const GROVE_GATHER_TIME := 2.0
 const RESPAWN_TIME := 3.0
@@ -37,7 +56,7 @@ const COMBO_STEP := 0.1           # score multiplier = 1 + min(combo, COMBO_CAP)
 const STEP_SOUND_CHANCE := 1.0    # share of a creature's footfalls that make its step sound (a pack of Husks gets loud)
 
 ## Score, and the Seeds it turns into after a run
-const SCORE := {"cell": 10, "kill": 50, "elite_kill": 300, "site": 500, "event_site": 1500, "joint": 300}
+const SCORE := {"cell": 10, "kill": 50, "elite_kill": 300, "site": 500, "special_site": 1500, "joint": 300}
 const SCORE_PER_SEED := 100
 const FIRST_CLEAR_SEEDS := 50
 
@@ -92,7 +111,7 @@ const MOVES := {
 		"damage": 12.0, "blast": "cone", "color": "orange"},
 	"leaking_vat": {"hp": 90.0, "range": 90.0, "windup": 1.4, "cooldown": 5.0, "radius": 36.0, "damage": 6.0,
 		"blast": "circle", "color": "toxic", "repollute": true},
-	"drum_slinger": {"hp": 44.0, "speed": 22.0, "trail": 0.8, "range": 110.0, "windup": 1.0, "cooldown": 3.0, "radius": 14.0,
+	"drum_slinger": {"hp": 44.0, "speed": 22.0, "trail": 0.8, "flee": 80.0, "range": 110.0, "windup": 1.0, "cooldown": 3.0, "radius": 14.0,
 		"damage": 8.0, "blast": "circle", "aim": true, "color": "lime", "repollute": true},
 	"spore_bloater": {"hp": 26.0, "speed": 26.0, "flies": false, "range": 18.0, "windup": 0.9, "cooldown": 1.0, "burst": 0.5,
 		"radius": 30.0, "damage": 14.0, "blast": "ring", "color": "pink", "pops": true},  # also bursts (after `burst` s) when killed

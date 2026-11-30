@@ -20,9 +20,10 @@ harder places, more completely, with higher scores.
 ## The run (session)
 
 1. **Loadout:** pick a class and the powers it brings (basic attack variant now; more slots later).
-2. **The map:** a procedural map of polluted sites, each one pollution type with matching creatures. One event site (Seed Vault + elite guardian).
-   Planned (`docs/ROADMAP.md`): bigger maps with out-of-bounds shapes, 6–12 sites with at least one of each type, mostly "cleanse and kill them all",
-   plus a king-of-the-hill site (hold it while creatures spawn) and a boss site.
+2. **The map:** a procedural map of polluted sites, each one pollution type with matching creatures. Each site has its area's goal
+   (`Roster.GOALS`, see the area pages in `docs/vision/areas/`): a default goal, or now and then the area's special mission,
+   which recovers a Seed Vault. Every map has at least one special. Any creature may spawn as an elite. `--showcase` builds
+   two sites per area, one default goal and one special.
 3. **Cleansing:** abilities cleanse tiles (dead ground becomes grass and flowers) and hurt creatures. Hits chain combos (score multiplier up to x4).
 4. **Class matchup:** each class is strong (x1.5–x2) or weak (x0.5) against pollution types, for cleansing, damage and score.
 5. **Specials and joint attacks:** your hits charge a Special. Solo, it fires your chosen special. In co-op, if a partner is also charged, pressing waits briefly (`SPECIAL_SYNC_WINDOW`); both pressing together fires the pair's joint attack around each of them.
@@ -65,7 +66,7 @@ Planned: Acid rain, Drowned coasts, Wildfire scars, Plastic tides (themes in `do
 ## Prototype status (what's in, what's next)
 
 In: one procedural area (6-12 sites, at least one of each of 4 pollution types), 2 classes, each with 2 options per loadout slot (basic, skill, special), auto-aim, dash, combos,
-class matchups, event site with elite, Rebirth Grove win, 1–4 player online co-op (host-authoritative),
+class matchups, per-area site goals with a special mission per map (Cap the Leaks, King of the Hill so far), elites, Rebirth Grove win, 1–4 player online co-op (host-authoritative),
 joint attacks, minimap and edge arrows, results screen, Seeds and first clears saved locally, bots for automated tests.
 
 Next: see [ROADMAP.md](ROADMAP.md) for the order and GitHub issues for the tasks.

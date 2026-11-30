@@ -12,11 +12,12 @@ Update this file when a theme starts, finishes, or changes order (a one-line edi
    Map first, then the session, in this order:
    1. Bigger maps with 6–12 sites, at least one of each pollution type; half of them (rounded up) wake the Rebirth Grove.
    2. Out-of-bounds regions: maps stop being squares.
-   3. King-of-the-hill site: hold it while creatures keep spawning.
-   4. Boss site: one big creature (scaled-up elite for now).
-   5. Map clock: cleansing a site adds time, a special site more; at zero the map ends with what you cleansed (still a win).
-   6. Multi-map session: the Rebirth Grove leads to the next map, score carries over.
-   7. Tune with `tools/sweep.sh` to 5–15 min per map and 15–45 min per session.
+   3. Site goals: every area has a default goal and a special mission (`docs/vision/areas/`), at least one special
+      per map, so a site is more than "kill everything". In: Cap the Leaks, King of the Hill (Nuclear Winter's special,
+      replacing the planned king-of-the-hill site), 5% elites. The other goals are issues; the specials replace the boss site.
+   4. Map clock: cleansing a site adds time, a special site more; at zero the map ends with what you cleansed (still a win).
+   5. Multi-map session: the Rebirth Grove leads to the next map, score carries over.
+   6. Tune with `tools/sweep.sh` to 5–15 min per map and 15–45 min per session.
 2. **Signature threats** (`theme:threats`): every area gets the threat from `docs/vision/README.md`
    that warns before it hurts and that cleansing weakens. Dust Wasteland's Mortar Pit is in; Nuclear Winter
    safe zones, Chemical Sludge leaking sources and Engineered Blight spore gusts are next.

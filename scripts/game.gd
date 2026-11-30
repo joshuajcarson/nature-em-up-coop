@@ -3,7 +3,7 @@ extends Node
 ## Lives at /root/Game on every peer, so lobby RPCs resolve to the same node everywhere.
 
 signal lobby_changed
-signal session_started(seed: int, players: Dictionary)
+signal session_started(seed: int, players: Dictionary, showcase: bool)
 signal net_message(text: String)
 signal peer_left(id: int)
 
@@ -166,7 +166,7 @@ func set_choice(choice: Dictionary) -> void:
 
 func start_session() -> void:
 	if multiplayer.is_server():
-		_start.rpc(int(args.get("seed", randi())), lobby)
+		_start.rpc(int(args.get("seed", randi())), lobby, args.has("showcase"))
 
 
 @rpc("any_peer", "reliable")
@@ -207,10 +207,10 @@ func _lobby_sync(new_lobby: Dictionary) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _start(seed_value: int, players: Dictionary) -> void:
+func _start(seed_value: int, players: Dictionary, showcase: bool) -> void:
 	lobby = players
 	in_session = true
-	session_started.emit(seed_value, players)
+	session_started.emit(seed_value, players, showcase)
 
 
 func _on_peer_disconnected(id: int) -> void:
