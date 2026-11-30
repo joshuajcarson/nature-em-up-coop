@@ -1,0 +1,9 @@
+{
+  "name": "Mortar pit",
+  "area": "barren",
+  "status": "prototype",
+  "notes": "War machine: a mortar tube dug into sandbags. Loop: idle, warning light, fire (recoil and flash), smoke. Stands in for the four war machines. Art only, not in game yet. Hand-drawn, front view, 4 frames (tools/art/draw_creature.py).",
+  "animations": {
+    "front": {}
+  }
+}

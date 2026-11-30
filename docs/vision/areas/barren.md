@@ -52,7 +52,7 @@ machine to sink it.
 
 **Role:** the herder. **Look:** a broken-down scarecrow of burlap sacks and dry straw under a wide straw hat,
 patched together with farm scrap: one leg is a **rusted iron joint fitted on backwards**, so it walks with a
-lurching, dragging limp. **Sound:** that leg **grinds and clanks on every step** (built: `audio/sfx/husk_grind_*`),
+lurching, dragging limp. **Sound:** that leg **grinds and clanks as it limps** (built: `audio/sfx/husk_grind_*`),
 which also warns you a Husk is coming before it is on screen. **Pattern:** shambles toward you and **pushes you
 into firing lanes**; it is weak, but it makes you move where the machines want you. **Counter:** circle sideways
 to the lanes, never along them.
@@ -100,4 +100,8 @@ Spotter mark range and how much faster machines charge while you're marked; mach
 - [`51a9ff4`](https://github.com/joshuajcarson/nature-em-up-coop/commit/51a9ff43c80cb2350144f239d2af171d62c72303) Godot 4 co-op prototype: procedural area, two nature classes, online co-op, Forge art pipeline
 - [`42b2a09`](https://github.com/joshuajcarson/nature-em-up-coop/commit/42b2a09fce24fcc588c25d387a1528d58bb60c78) Area vision: a signature threat for each area type, with pages on the site
 - [`68f9b8c`](https://github.com/joshuajcarson/nature-em-up-coop/commit/68f9b8c886956c4222e94f692080dcd5454d6728) Area vision: three enemies per area, look and feel, future elites and bosses, concept sprites
+- [`97c015f`](https://github.com/joshuajcarson/nature-em-up-coop/commit/97c015f4a54b0d902504117300c6a39795543353) Dust Husk in the game: animated four-direction sprite with grinding steps
+- [`e965de1`](https://github.com/joshuajcarson/nature-em-up-coop/commit/e965de195f5f232f4581e4b4cd70754285cbe159) Creature frames share one palette; Dust Husk walks in four directions
+- [`4ba86be`](https://github.com/joshuajcarson/nature-em-up-coop/commit/4ba86bec363e051a6b34705be07c50236db01654) Creature Lab: rapid creature prototyping with real sprites, animation timing and sounds; Dust Husk walk and idle
+- [`3b6feef`](https://github.com/joshuajcarson/nature-em-up-coop/commit/3b6feef5828c590a17a3dccfddcb86ed716a598f) Dust Husk: broken-down scrap-iron leg design with a grinding step sound; 36 px sprite tools
 <!-- built-in:end -->

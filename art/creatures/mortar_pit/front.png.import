@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byydgy1chu3nv"
-path="res://.godot/imported/walk_down.png-4f7cf861b4fef38d61f55c461f4fe75f.ctex"
+uid="uid://dr6lulgu4sr0e"
+path="res://.godot/imported/front.png-37cf4cee606b39edc6bea9d486be6827.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/creatures/dust_husk/walk_down.png"
-dest_files=["res://.godot/imported/walk_down.png-4f7cf861b4fef38d61f55c461f4fe75f.ctex"]
+source_file="res://art/creatures/mortar_pit/front.png"
+dest_files=["res://.godot/imported/front.png-37cf4cee606b39edc6bea9d486be6827.ctex"]
 
 [params]
 
