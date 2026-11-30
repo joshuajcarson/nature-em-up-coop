@@ -261,7 +261,196 @@ def mortar() -> dict[str, list[Image.Image]]:
     return {"front": frames}
 
 
-CREATURES = {"dust_husk": (husk, 6), "spotter_drone": (drone, 8), "mortar_pit": (mortar, 4)}  # id: (frames, fps)
+def shift(row: str, n: int) -> str:
+    """Row slid n pixels right (negative: left), padding with transparency."""
+    return ("." * n + row[:len(row) - n]) if n >= 0 else (row[-n:] + "." * -n)
+
+
+# --- Sludgeling: a squat, glossy blob of sludge with two white eyes; crawls by squash and stretch ---
+SLUDGE_BASE = lines("""
+kggggggggggggggk
+kgggggggggggggdk
+kdgggggggggggddk
+kddddddddddddddk
+.kkkkkkkkkkkkkk.
+""")
+SLUDGE_FRONT = lines("""
+.....kkkkkk.....
+...kkgllgggkk...
+..kgllgggggggk..
+.kglggggggggggk.
+.kggwwggggwwggk.
+.kggwkggggwkggk.
+""") + SLUDGE_BASE
+SLUDGE_SIDE = lines("""
+.......kkkkk....
+.....kkgllggk...
+....kgllgggggk..
+...kglggggwwggk.
+..kgggggggwkggk.
+.kggggggggggggk.
+""") + SLUDGE_BASE
+SLUDGE_BACK = SLUDGE_FRONT[:4] + [SLUDGE_FRONT[3], SLUDGE_FRONT[3].replace("l", "g")] + SLUDGE_BASE
+
+
+def crawl(body: list[str]) -> list[Image.Image]:
+    """Rest, stretch (a body row doubled), rest, squash (a row dropped); the base stays on the ground."""
+    stretch = body[:3] + body[2:]
+    squash = body[:3] + body[4:]
+    return [grid(b, 16, 13, 13 - len(b)) for b in (body, stretch, body, squash)]
+
+
+def sludgeling() -> dict[str, list[Image.Image]]:
+    return {"front": crawl(SLUDGE_FRONT), "walk_right": crawl(SLUDGE_SIDE), "walk_up": crawl(SLUDGE_BACK)}
+
+
+# --- Blight Moth: crimson moth with pink-spotted wings; flutters (wings open, then raised) ---
+MOTH_OPEN = lines("""
+.....k....k.....
+......k..k......
+.kkk..kkkk..kkk.
+kbbbk.krrk.kbbbk
+kbPbbkkrrkkbbPbk
+kbbbbbkrrkbbbbbk
+.kbbbbkrrkbbbbk.
+..kkkkkrrkkkkk..
+..kbbbkrrkbbbk..
+.kbPbbkrrkbbPbk.
+.kbbbk.kk.kbbbk.
+..kkk......kkk..
+""")
+MOTH_RAISED = lines("""
+.kk..k....k..kk.
+kbPk..k..k..kPbk
+kbbbk.kkkk.kbbbk
+.kbbbkkrrkkbbbk.
+..kbbbkrrkbbbk..
+...kkkkrrkkkk...
+....kbkrrkbk....
+...kbPkrrkPbk...
+..kbbk.kk.kbbk..
+...kk......kk...
+""")
+MOTH_BODY_SIDE = lines("""
+...kkkkkkkk..k..
+..krrrrrrrrkk...
+.krrrrrrrrrrrk..
+..kkkkkkkkkkk...
+""")
+MOTH_WING_UP = lines("""
+..kk............
+..kbk...........
+..kbbk..........
+..kbPbk.........
+..kbbbbk........
+...kbPbbk.......
+...kbbbbbk......
+....kbbbbbk.....
+""")
+MOTH_WING_DOWN = lines("""
+...kbbbbbbk.....
+....kbPbbk......
+.....kbbk.......
+......kk........
+""")
+
+
+def flutter(open_: list[str], raised: list[str]) -> list[Image.Image]:
+    return [grid(open_, 16, 16, 2), grid(raised, 16, 16, 2), grid(open_, 16, 16, 3), grid(raised, 16, 16, 3)]
+
+
+def moth_side(up: bool, y: int) -> Image.Image:
+    """The wing's root row sits under the body's top edge, so the body is drawn over it."""
+    f = grid(MOTH_WING_UP, 16, 16, y) if up else grid(MOTH_WING_DOWN, 16, 16, 11 + y)
+    f.alpha_composite(grid(MOTH_BODY_SIDE, 16, 16, 7 + y))
+    return f
+
+
+def blightmoth() -> dict[str, list[Image.Image]]:
+    no_antennae = ["." * 16] * 2
+    return {"front": flutter(MOTH_OPEN, MOTH_RAISED),
+            "walk_right": [moth_side(True, 1), moth_side(False, 0), moth_side(True, 0), moth_side(False, 1)],
+            "walk_up": flutter(no_antennae + MOTH_OPEN[2:], MOTH_RAISED)}
+
+
+# --- Frost Wraith: a pale hooded wisp of frozen breath with dark eyes; its tail sways as it drifts ---
+WRAITH_HOOD = lines("""
+.....kkkkkk.....
+...kkwwiiiikk...
+..kwwiiiiiiiik..
+""")
+WRAITH_FACE = lines("""
+.kwiiikkkkiiiik.
+.kiikcccccckiik.
+.kiikckcckckiik.
+.kiikcccccckiik.
+.kiiikkkkkkiiik.
+""")
+WRAITH_NAPE = lines("""
+.kwiiiiiiiiiiik.
+.kiiiiiiiiiiiik.
+.kwiiiiiiiiiiik.
+.kiiiiiiiiiiiik.
+.kiiiiiiiiiiiik.
+""")
+WRAITH_ROBE = lines("""
+.kiiiiiiiiiiiik.
+..kciiiiiiiick..
+..kcciiiiiicck..
+""")
+WRAITH_TAIL = lines("""
+...kcciiiicck...
+....kcciicck....
+.....kcicck.....
+......kcck......
+.......kk.......
+""")
+WRAITH_SIDE = lines("""
+....kkkkkk......
+...kwwiiiikk....
+..kwiiiiiiiik...
+.kwiiiiiiikkk...
+.kiiiiiiikcck...
+.kiiiiiiikkcck..
+.kiiiiiiikccck..
+.kiiiiiiiikkk...
+.kiiiiiiiiiik...
+..kciiiiiiick...
+..kcciiiiicck...
+""")
+WRAITH_SIDE_TAILS = [lines(s) for s in ("""
+..kcciiiicck....
+.kcciicck.......
+kccck...........
+kck.............
+.k..............
+""", """
+..kcciiiicck....
+.kcciicck.......
+.kccck..........
+..kck...........
+...k............
+""")]
+
+
+def sway(body: list[str], tail: list[str]) -> list[Image.Image]:
+    """Hover bob; the tail tip swings right, back, left (each row further down swings further)."""
+    frames = []
+    for i, (lean, y) in enumerate(((0, 0), (1, 1), (0, 1), (-1, 0))):
+        t = [tail[0]] + [shift(r, lean * ((j + 1) // 2)) for j, r in enumerate(tail[1:], 1)]
+        frames.append(grid(body + t, 16, 17, y))
+    return frames
+
+
+def frostwraith() -> dict[str, list[Image.Image]]:
+    side = [grid(WRAITH_SIDE + WRAITH_SIDE_TAILS[i % 2], 16, 17, y) for i, y in enumerate((0, 1, 1, 0))]
+    return {"front": sway(WRAITH_HOOD + WRAITH_FACE + WRAITH_ROBE, WRAITH_TAIL),
+            "walk_right": side,
+            "walk_up": sway(WRAITH_HOOD + WRAITH_NAPE + WRAITH_ROBE, WRAITH_TAIL)}
+
+
+CREATURES = {"dust_husk": (husk, 6), "sludgeling": (sludgeling, 5), "blightmoth": (blightmoth, 10),
+             "frostwraith": (frostwraith, 6), "spotter_drone": (drone, 8), "mortar_pit": (mortar, 4)}  # id: (frames, fps)
 
 
 def write(cid: str) -> None:
