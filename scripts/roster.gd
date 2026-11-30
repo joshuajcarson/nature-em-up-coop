@@ -45,10 +45,11 @@ const ENEMY_REACH := 11.0         # contact distance
 ## Kinds drawn from a creature prototype folder (art/creatures/<id>/, see the Creature Lab) instead of a placeholder.
 const CREATURES := {"dusthusk": "res://art/creatures/dust_husk", "sludgeling": "res://art/creatures/sludgeling",
 		"blightmoth": "res://art/creatures/blightmoth", "frostwraith": "res://art/creatures/frostwraith",
-		"mortar_pit": "res://art/creatures/mortar_pit"}
+		"mortar_pit": "res://art/creatures/mortar_pit", "spotter_drone": "res://art/creatures/spotter_drone"}
 ## 4 frames each; left mirrors right. Walkers also wind up and strike (attack_*).
 const WALKER_ANIMS := ["front", "walk_right", "walk_up", "attack_right", "attack_down", "attack_up"]
-const STILL_ANIMS := {"mortar_pit": ["front"]}  # stationary: front is its firing cycle
+const ANIMS := {"mortar_pit": ["front"], "spotter_drone": ["front"]}  # front-only kinds; front is also their attack cycle
+const STILL := ["mortar_pit"]     # stationary kinds (session.gd _mortar)
 
 const ELITE := {"hp": 4.0, "speed": 0.8, "damage": 2.0, "aggro": 160.0, "reach": 18.0}
 const ATTACK_WINDUP := 0.4        # a creature winds up (its attack_* animation) before the hit lands; out of reach by then = dodged
@@ -60,6 +61,9 @@ const MOVES := {
 	"blightmoth": {"pack": 3, "range": 72.0, "windup": 0.6, "speed": 170.0, "time": 0.45, "cooldown": 2.5},  # swoop: hover, pulse pink, dash in a line
 	"frostwraith": {"chill_time": 2.0, "chill_speed": 0.5},  # its touch slows you to this share of your speed
 	"dusthusk": {"shove": 48.0},   # px its hit knocks you back
+	# hovers out of reach and marks you with a red beam; marked players get shorter Mortar Pit telegraphs and cooldowns
+	"spotter_drone": {"hp": 18.0, "speed": 44.0, "flies": true, "hover": 60.0, "range": 110.0,
+		"mark_time": 3.0, "cooldown": 4.5, "charge": 0.5},
 	"mortar_pit": {"hp": 60.0, "range": 150.0, "windup": 1.2, "cooldown": 3.5, "radius": 18.0, "damage": 16.0},  # stationary; sinks when its tile is cleansed
 }
 

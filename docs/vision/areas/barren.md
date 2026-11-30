@@ -67,6 +67,8 @@ The **Mortar Pit** is in: a red circle fills where you stood, then the shell lan
 **Pattern:** it hovers out of reach and **marks you with a thin red beam**. While you're marked, nearby
 machines charge faster, so their telegraphs get shorter. **Counter:** kill spotters first. Breaking line
 of sight behind a wreck also drops the mark.
+**Built:** one hovers over every Dust Wasteland site, holding its distance from the nearest player and
+beaming a mark on them; a marked player's Mortar Pit circles fill and refire faster. Line of sight doesn't break it yet.
 
 ## Obstacles
 
