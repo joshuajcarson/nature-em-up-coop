@@ -131,8 +131,9 @@ func _process(delta: float) -> void:
 	if not multiplayer.is_server():
 		position = position.lerp(target_pos, minf(1.0, delta * 12.0))
 	_attack_t -= delta
-	if _body and _attack_t <= 0.0:
-		_animate_body(position - _last_pos)
+	if _body:
+		if _attack_t <= 0.0:  # the attack plays its own animation
+			_animate_body(position - _last_pos)
 	else:
 		var before := int(_anim) % 2
 		_anim += delta * 4.0
