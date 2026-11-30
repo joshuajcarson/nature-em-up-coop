@@ -4,7 +4,7 @@
     python tools/art/draw_creature.py dust_husk    # just one
 
 Each creature is ASCII pixel art (keys from make_placeholder_art.KEY, plus the extras below; '.' is transparent).
-Writes art/creatures/<id>/front.png + front.json (Aseprite format, read by scripts/sheet.gd and the Creature Lab).
+Writes art/creatures/<id>/<tag>.png + <tag>.json per animation (front; the Husk also has a trial walk_right/walk_up) (Aseprite format, read by scripts/sheet.gd and the Creature Lab).
 creature.json (name, notes, sounds) is kept by hand beside them.
 """
 import json
@@ -89,16 +89,100 @@ HUSK_LEGS = [lines(s) for s in ("""
 """)]
 
 
-def husk() -> list[Image.Image]:
+# Back view: no face, a seam down the sack; the legs are the front legs mirrored (the iron leg swaps sides).
+HUSK_BACK = lines("""
+......kkkk......
+.....kSSSSk.....
+....kSSnSSSk....
+.kkkkSSSSSSkkkk.
+kSSSSSSSSSSSSSSk
+.kkkkkkkkkkkkkk.
+....kaaaaaak....
+...kaanaanaak...
+...kaaanaaaak...
+...kaaaaaaaak...
+....kSaSSaSk....
+.SS.kkkaakkk.SS.
+SkBBBBnaanBBBBkS
+.SkkkannnnakkkS.
+....kanaanak....
+....kaaSaaak....
+....kSkSSkSk....
+""")
+
+# Side view, facing right (left is a flip): the crossbar arm points forward; the iron knee bends backwards.
+HUSK_SIDE = lines("""
+.....kkkk.......
+....kSSSSk......
+...kSSnSSSk.....
+..kkSSSSSSkkkkk.
+.kSSSSSSSSSSSSSk
+..kkkkkkkkkkkkk.
+....kaaaaaak....
+....kaaaakak....
+....kaaaaaaak...
+....kaaaaksk....
+....knaaaank....
+.....kkaakk.....
+....kannaanBBBSS
+....kannnnakkkS.
+....kanaanak....
+....kaanaaak....
+....kSkSSkSk....
+""")
+HUSK_SIDE_LEGS = [lines(s) for s in ("""
+......kSak......
+.....kekak......
+....kek.kak.....
+...kok...kak....
+....kek...kak...
+....kEEk..kssk..
+....kkkk..kkkk..
+""", """
+......kSak......
+.....kekak......
+....kok.kak.....
+...kek..kak.....
+..kEEk..kak.....
+..kkk..kssk.....
+.......kkkk.....
+""", """
+......kaSk......
+......kakek.....
+.....kak.kek....
+....kak.kok.....
+...kak....kek...
+..kssk....kEEk..
+..kkkk....kkkk..
+""", """
+......kSak......
+......kekak.....
+......kokkak....
+......kek.kak...
+......kek.kssk..
+.....kEEk.kkkk..
+.....kkkk.......
+""")]
+
+
+def walk(top: list[str], legs: list[list[str]], bob: tuple[int, ...]) -> list[Image.Image]:
+    """Body over each leg pose; on `bob` frames the body rises a pixel (the gap above the legs is filled)."""
     frames = []
-    for i, legs in enumerate(HUSK_LEGS):
-        bob = 1 if i == 1 else 0  # the straw leg pushes off: the body rises; the iron leg only drags
-        f = grid(HUSK_TOP, 16, 25, 1 - bob)
-        if bob:
-            f.alpha_composite(grid(HUSK_TOP[-1:], 16, 25, 17))  # fill the gap above the legs
-        f.alpha_composite(grid(legs, 16, 25, 18))
+    for i, leg in enumerate(legs):
+        up = 1 if i in bob else 0
+        f = grid(top, 16, 25, 1 - up)
+        if up:
+            f.alpha_composite(grid(top[-1:], 16, 25, 17))
+        f.alpha_composite(grid(leg, 16, 25, 18))
         frames.append(f)
     return frames
+
+
+def husk() -> dict[str, list[Image.Image]]:
+    # front: the straw leg pushes off (frame 1 rises); the iron leg only drags
+    return {"front": walk(HUSK_TOP, HUSK_LEGS, (1,)),
+            "walk_right": walk(HUSK_SIDE, HUSK_SIDE_LEGS, (1, 3)),
+            "walk_up": walk(HUSK_BACK, [[r[::-1] for r in leg] for leg in HUSK_LEGS], (1,))}
 
 
 # --- Spotter Drone: two rotors, red lens that flares when it marks you ---
@@ -119,14 +203,14 @@ DRONE_BODY = lines("""
 """)
 
 
-def drone() -> list[Image.Image]:
+def drone() -> dict[str, list[Image.Image]]:
     frames = []
     for i, y in enumerate((1, 0, 1, 2)):  # hover bob
         body = list(DRONE_BODY)
         if i == 2:  # lens flare
             body[5], body[6] = "...keEkPwkEek...", "...keEkwPkEek..."
         frames.append(grid([DRONE_ROTOR[i % 2]] + body, 16, 15, y))
-    return frames
+    return {"front": frames}
 
 
 # --- Mortar pit: tube in a sandbag ring; a warning light blinks, then it fires ---
@@ -163,7 +247,7 @@ MORTAR_FX = {  # rows drawn above the muzzle (y 0-3)
 }
 
 
-def mortar() -> list[Image.Image]:
+def mortar() -> dict[str, list[Image.Image]]:
     frames = []
     for i in range(4):
         base = list(MORTAR_BASE)
@@ -174,7 +258,7 @@ def mortar() -> list[Image.Image]:
         if i in MORTAR_FX:
             f.alpha_composite(grid(MORTAR_FX[i], 24, 18, 0))
         frames.append(f)
-    return frames
+    return {"front": frames}
 
 
 CREATURES = {"dust_husk": (husk, 6), "spotter_drone": (drone, 8), "mortar_pit": (mortar, 4)}  # id: (frames, fps)
@@ -182,19 +266,19 @@ CREATURES = {"dust_husk": (husk, 6), "spotter_drone": (drone, 8), "mortar_pit": 
 
 def write(cid: str) -> None:
     make, fps = CREATURES[cid]
-    frames = make()
-    assert len(frames) == 4, "creatures have 4 front frames"
     out = ROOT / "art" / "creatures" / cid
     out.mkdir(parents=True, exist_ok=True)
-    w, h = frames[0].size
-    sheet = Image.new("RGBA", (w * len(frames), h), (0, 0, 0, 0))
-    for i, f in enumerate(frames):
-        sheet.paste(f, (i * w, 0))
-    sheet.save(out / "front.png")
-    meta = sheet_json("front.png", frames, fps, "front")
-    meta["meta"]["app"] = "tools/art/draw_creature.py"
-    (out / "front.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    print("wrote", out / "front.png", f"{w}x{h} x{len(frames)}")
+    for tag, frames in make().items():
+        assert len(frames) == 4, "creature animations have 4 frames"
+        w, h = frames[0].size
+        sheet = Image.new("RGBA", (w * len(frames), h), (0, 0, 0, 0))
+        for i, f in enumerate(frames):
+            sheet.paste(f, (i * w, 0))
+        sheet.save(out / f"{tag}.png")
+        meta = sheet_json(f"{tag}.png", frames, fps, tag)
+        meta["meta"]["app"] = "tools/art/draw_creature.py"
+        (out / f"{tag}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+        print("wrote", out / f"{tag}.png", f"{w}x{h} x{len(frames)}")
 
 
 if __name__ == "__main__":
