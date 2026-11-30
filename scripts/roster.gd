@@ -35,8 +35,8 @@ const SHOWCASE_SITES_PER_TYPE := 2  # --showcase: this many sites of every type,
 ## Each area's default goal and special mission (session.gd _goal_met). "" = no special built yet.
 const GOALS := {
 	"toxic": {"default": "cap_leaks", "special": "colossus"},
-	"blight": {"default": "clear", "special": "great_bloater"},
-	"frost": {"default": "clear", "special": "hold"},
+	"blight": {"default": "nests", "special": "great_bloater"},
+	"frost": {"default": "shelter", "special": "hold"},
 	"barren": {"default": "clear", "special": ""},
 }
 ## What the HUD tells you while you stand in a site with that goal.
@@ -46,9 +46,16 @@ const GOAL_INFO := {
 	"colossus": {"name": "Spill Colossus", "desc": "kill the Colossus before it floods the site"},
 	"great_bloater": {"name": "Great Spore Bloater", "desc": "pop the Great Bloater and every bloater it splits into"},
 	"hold": {"name": "King of the Hill", "desc": "stand in the beacon while waves pour in"},
+	"nests": {"name": "Burn the Nests", "desc": "break every moth nest before the swarm buries you"},
+	"shelter": {"name": "Shelter Run", "desc": "cleanse each lit beacon's patch before it goes dark"},
 }
 ## King of the Hill: standing in the beacon fills the timer, leaving it drains it; creatures pour in while it's held.
 const HOLD := {"radius": 56.0, "time": 30.0, "drain": 0.5, "wave": 5.0, "wave_size": 3, "max_alive": 12}
+## Burn the Nests: this many Moth Nests per site (MOVES.moth_nest has their spawn rate).
+const NESTS := 3
+## Shelter Run: beacons light one at a time; lighting one drops fallout on its patch, which must be cleansed
+## (at most `left` of its cells still polluted) within `time` s. A beacon that goes dark relights later in the cycle.
+const SHELTER := {"beacons": 3, "radius": 28.0, "time": 25.0, "left": 0.2}
 const GROVE_GATHER_RADIUS := 44.0
 const GROVE_GATHER_TIME := 2.0
 const RESPAWN_TIME := 3.0
@@ -83,12 +90,12 @@ const CREATURES := {"dusthusk": "res://art/creatures/dust_husk", "sludgeling": "
 		"sweep_gun": "res://art/creatures/sweep_gun", "flame_tractor": "res://art/creatures/flame_tractor",
 		"mine": "res://art/creatures/mine",
 		"spill_colossus": "res://art/creatures/spill_colossus",
-		"great_bloater": "res://art/creatures/spore_bloater"}  # a Spore Bloater drawn `scale` times bigger
+		"great_bloater": "res://art/creatures/spore_bloater", "moth_nest": "res://art/creatures/moth_nest"}  # a Spore Bloater drawn `scale` times bigger
 ## 4 frames each; left mirrors right. Walkers also wind up and strike (attack_*).
 const WALKER_ANIMS := ["front", "walk_right", "walk_up", "attack_right", "attack_down", "attack_up"]
 const ANIMS := {"mortar_pit": ["front"], "spotter_drone": ["front"], "leaking_vat": ["front"], "sweep_gun": ["front"],
-		"mine": ["front"]}  # front-only kinds; front is also their attack cycle
-const STILL := ["mortar_pit", "leaking_vat", "sweep_gun", "mine"]  # stationary kinds (session.gd _still)
+		"mine": ["front"], "moth_nest": ["front"]}  # front-only kinds; front is also their attack cycle
+const STILL := ["mortar_pit", "leaking_vat", "sweep_gun", "mine", "moth_nest"]  # stationary kinds (session.gd _still)
 
 const ELITE := {"hp": 4.0, "speed": 0.8, "damage": 2.0, "aggro": 160.0, "reach": 18.0}
 const ATTACK_WINDUP := 0.4        # a creature winds up (its attack_* animation) before the hit lands; out of reach by then = dodged
@@ -131,6 +138,8 @@ const MOVES := {
 		"splits": 4, "split_fuse": 0.4},
 	"fallout_hulk": {"hp": 130.0, "speed": 20.0, "flies": false, "range": 30.0, "windup": 1.0, "cooldown": 3.0, "radius": 36.0,
 		"damage": 14.0, "shove": 40.0, "blast": "ring", "color": "rad_teal"},
+	# Burn the Nests: while a player is within `range`, hatches a Blight Moth pack every `cooldown` s, up to `max_alive` per site
+	"moth_nest": {"hp": 80.0, "range": 160.0, "cooldown": 5.0, "max_alive": 12},
 	"hedge_crawler": {"hp": 36.0, "speed": 30.0, "flies": false, "hedge": 0.9, "hedge_life": 7.0},  # thorn walls behind it
 	# leaps (a short dash) and latches on: latch_damage every second until latch_time ends or a dash outruns `cling`
 	"rad_tick": {"hp": 6.0, "speed": 56.0, "flies": false, "pack": 5, "range": 40.0, "windup": 0.35, "dash": 150.0, "time": 0.3,

@@ -64,8 +64,10 @@ before it reaches your zone, or move to the next zone early and make it walk.
 ## Goals
 
 **Default: Shelter Run.** Beacons light up one after another; cleanse each beacon's patch before it
-goes dark. A first taste of the moving safe zones. **Not built yet** (the site still uses the plain
-cleanse-and-clear goal).
+goes dark. A first taste of the moving safe zones. **Built:** once you're in the site, beacons ringed
+halfway out light one at a time; lighting one drops fallout back on its patch, and a teal arc drains while you
+cleanse it. A beacon that goes dark relights later in the cycle; the site is done when every beacon was cleansed in
+time. When the moving safe zones (the signature threat) arrive, they should reuse these beacons rather than add a second marker.
 
 **Special: King of the Hill.** A beacon at the site's heart. Standing in it fills its timer, leaving
 drains it, and while it's held Frost Wraiths pour in from the dark. Hold it to the end.

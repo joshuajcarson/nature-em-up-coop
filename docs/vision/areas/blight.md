@@ -66,7 +66,8 @@ through soft hedge while it is still glowing.
 
 **Default: Burn the Nests.** Moth nests keep spawning swooping packs, fast enough that you can't
 clear the swarm first. Choose between fighting what's on you and breaking the nests that make more.
-**Not built yet** (the site still uses the plain cleanse-and-clear goal).
+**Built:** a ring of Moth Nests (blight cocoons on dead stumps) hatches a Blight Moth pack every few seconds
+while anyone is near, up to a cap per site. The site is done when every nest is broken; moths still flying go with it.
 
 **Special: Great Spore Bloater.** A bloater three times the size that splits into normal bloaters
 when it dies, each bursting into an infection cloud. Herd it onto fresh growth before you pop it.

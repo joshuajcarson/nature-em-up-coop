@@ -222,6 +222,12 @@ func _visible_screens(tag: String) -> void:
 	p.teleport(hill.center)
 	await _frames(3)
 	_audit(tag + " hud special goal", 5)
+	hill.goal = "shelter"  # the longest goal description, with beacon progress
+	hill.beacons = [{"pos": hill.center, "done": false}, {"pos": hill.center, "done": true}, {"pos": hill.center, "done": false}]
+	hill.lit = 0
+	hill.left = Roster.SHELTER.time
+	await _frames(3)
+	_audit(tag + " hud shelter goal", 5)
 
 	p.teleport(s.world.grove_center)  # off the sites, so the grove-open objective shows
 	s.sites_done = s.world.sites.size()  # grove-open objective is the longest one
