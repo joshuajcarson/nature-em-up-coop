@@ -219,6 +219,42 @@ func nearest_polluted_within(from: Vector2, reach: float) -> Vector2:
 	return best
 
 
+
+const AIM_BINS := 64  # aim directions tried by best_ground_dir (5.6 degrees apart)
+
+
+## Aim direction for a line, projectile or cone ability `ab` cast from `from` that covers the most polluted
+## cells (cell counts, not toxicity, so every peer agrees). Each cell in reach marks the arc of aim angles that
+## would hit it; arcs are summed into AIM_BINS directions and the fullest wins, `facing` on a tie.
+## Vector2.ZERO when no direction hits anything.
+func best_ground_dir(from: Vector2, ab: Dictionary, facing: Vector2) -> Vector2:
+	var cone: bool = ab.shape == "cone"
+	var reach: float = ab.radius if cone else ab.get("length", ab.get("range", 60.0))
+	var half: float = ab.get("width", ab.get("radius", 6.0) * 2.0) / 2.0  # line half-width, as session._resolve
+	var tol_cone := deg_to_rad(ab.get("angle", 0.0) / 2.0)
+	var step := TAU / AIM_BINS
+	var bins := PackedInt32Array()
+	bins.resize(AIM_BINS)
+	var lim := reach + (0.0 if cone else half)
+	for y in range(maxi(0, floori((from.y - lim) / T)), mini(H, ceili((from.y + lim) / T))):
+		for x in range(maxi(0, floori((from.x - lim) / T)), mini(W, ceili((from.x + lim) / T))):
+			if not is_polluted(y * W + x):
+				continue
+			var d := (Vector2(x, y) + Vector2(0.5, 0.5)) * T - from
+			var dist := d.length()
+			if dist < T * 0.5 or dist > lim:  # own cell gives no direction
+				continue
+			var tol := tol_cone if cone else asin(minf(1.0, half / dist))
+			var c := roundi(d.angle() / step)
+			var k := floori(tol / step)
+			for b in range(c - k, c + k + 1):
+				bins[posmod(b, AIM_BINS)] += 1
+	var best := posmod(roundi(facing.angle() / step), AIM_BINS)
+	for b in AIM_BINS:
+		if bins[b] > bins[best]:
+			best = b
+	return Vector2.from_angle(best * step) if bins[best] > 0 else Vector2.ZERO
+
 ## Next waypoint (world position) on a walkable path from `from` toward `to`.
 func path_next(from: Vector2, to: Vector2) -> Vector2:
 	var a := Vector2i(clampi(floori(from.x / T), 0, W - 1), clampi(floori(from.y / T), 0, H - 1))

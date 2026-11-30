@@ -132,7 +132,7 @@ func _use(ability: String) -> void:
 ## Direction to cast `ab`: auto-aimed for directional abilities (and the character turns to face it).
 func _aim(ab: Dictionary) -> Vector2:
 	if ab.shape in Roster.AIMED_SHAPES:
-		facing = session.aim(position, facing, Roster.reach(ab) + Roster.AUTO_AIM_SLACK)
+		facing = session.aim(position, facing, ab)
 	return facing
 
 
