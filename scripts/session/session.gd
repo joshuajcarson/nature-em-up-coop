@@ -48,6 +48,7 @@ var _pending := {}   # peer -> {at, dir}: special waiting for a charged partner
 var _shells := []    # {pos, dir, left, kind, site, id}: area attacks warning on the ground (_telegraph, _land)
 var _hedges := []    # {i, left}: Hedge Crawler thorn cells still standing
 var _marked := {}    # peer -> seconds left on a Spotter Drone mark
+var _portals: Array[Sprite2D] = []  # one per cleansed site once the grove is open
 
 
 func setup(seed_value: int, loadouts: Dictionary) -> void:
@@ -146,6 +147,7 @@ func _physics_process(delta: float) -> void:
 	if ended:
 		return
 	elapsed += delta
+	_portal_tick()
 	if multiplayer.is_server():
 		_host_tick(delta)
 	if _bot_deadline > 0.0 and elapsed >= _bot_deadline:
@@ -701,7 +703,33 @@ func _site_done(i: int, leftover: PackedInt32Array) -> void:
 	var s: Dictionary = world.sites[i]
 	hud.toast("%s cleansed!%s" % [Roster.POLLUTION[s.type].name, "  Seed Vault recovered!" if s.event else ""])
 	if grove_open() and sites_done == sites_needed:
-		hud.toast("The Rebirth Grove has awakened. Gather there to finish, or keep cleansing for score.")
+		hud.toast("The Rebirth Grove has awakened. Gather there to finish, or keep cleansing for score. Portals at cleansed sites lead home.")
+		for j in world.sites.size():
+			if world.sites[j].done:
+				_add_portal(j)
+	elif grove_open():
+		_add_portal(i)
+
+
+## A portal on a cleansed site, once the grove is open: a quick way back to finish the map.
+func _add_portal(i: int) -> void:
+	var portal := Sprite2D.new()
+	portal.texture = load("res://art/generated/portal.png")
+	portal.hframes = 2
+	portal.position = world.sites[i].center
+	portal.z_index = -5  # on the ground, under players and creatures
+	add_child(portal)
+	_portals.append(portal)
+
+
+## Every peer animates the portals; each peer moves only its own player (positions are owner-driven, like respawn).
+func _portal_tick() -> void:
+	var p = local_player()
+	for portal in _portals:
+		portal.frame = int(elapsed * 4.0) % 2
+		portal.scale = Vector2.ONE * (1.0 + 0.08 * sin(elapsed * 5.0))
+		if p and not p.dead and p.moving and p.position.distance_to(portal.position) <= Roster.PORTAL_RADIUS:
+			p.teleport(world.grove_center)
 
 
 @rpc("authority", "call_local", "reliable")
