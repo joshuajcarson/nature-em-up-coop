@@ -3,8 +3,8 @@
 Godot 4.5 GDScript project. Read [README.md](README.md) for layout and commands, and
 [docs/DESIGN.md](docs/DESIGN.md) for what the game is. Local Godot on the maintainer's machine:
 `C:\bench\Godot\Godot_v4.5.1-stable_mono_win64_console.exe` (set as `GODOT` in `.claude/settings.json`; export it yourself outside Claude Code).
-Local Forge for art generation: `C:\bench\image-gen` (or set `FORGE_HOME`). Use the `forge` skill
-(`python tools/forge.py status|start|stop`) and stop Forge when an art session ends, since the GPU has 8 GB.
+Art is hand-authored ASCII pixel art: use the `pixel-art` skill. **Forge is on hold until the maintainer says otherwise:**
+don't start it or run `tools/art/forge_generate.py`, even for art requests (`docs/FORGE_SETUP.md` is kept for reference only).
 
 ## Conventions
 
@@ -12,8 +12,10 @@ Local Forge for art generation: `C:\bench\image-gen` (or set `FORGE_HOME`). Use 
 - Nodes are built in code; avoid new `.tscn` files unless the editor genuinely helps (fewer merge conflicts).
 - Netcode is host-authoritative. Anything that changes game state goes through a host RPC in `session.gd`.
   Clients request; the host validates (trust boundary) and broadcasts. The world is rebuilt from the seed on every peer.
-- Art must pass `tools/art/check_palette.py`. Generated art follows [docs/FORGE_SETUP.md](docs/FORGE_SETUP.md);
-  never edit `art/forge_style.json` or `art/palette.json` in a feature change.
+- All new art is ASCII pixel art in `tools/art/pixel_character.py` (characters: four facings, walk, cast),
+  `tools/art/draw_creature.py` (enemy creatures: `front`, plus `walk_right`/`walk_up` for walkers) or
+  `tools/art/make_placeholder_art.py` (2-frame sprites, concept sprites, tiles), drawn with the palette letters in `KEY`.
+  It must pass `tools/art/check_palette.py`; never edit `art/palette.json` in a feature change.
 - Test runs (`--bot_seconds`, `--e2e`) must never write the player's profile.
 - UI must work with keyboard **and** gamepad, and fit on screen at every size in `tests/e2e.gd` `RESOLUTIONS`.
   New screens or UI states get a step in `tests/e2e.gd` (`_input_suite` for controls, `_visible_screens` for layout).

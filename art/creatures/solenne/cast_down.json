@@ -1,0 +1,60 @@
+{
+ "frames": [
+  {
+   "filename": "cast_down 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 22
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cast_down 1",
+   "frame": {
+    "x": 20,
+    "y": 0,
+    "w": 20,
+    "h": 22
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cast_down 2",
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 20,
+    "h": 22
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cast_down 3",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 20,
+    "h": 22
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "tools/art/pixel_character.py",
+  "image": "cast_down.png",
+  "size": {
+   "w": 80,
+   "h": 22
+  },
+  "frameTags": [
+   {
+    "name": "cast_down",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ]
+ }
+}

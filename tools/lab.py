@@ -3,7 +3,7 @@
     GODOT=<godot> python tools/lab.py          # build _site/, serve it on http://localhost:8765, open the lab
     python tools/lab.py --no-open              # same, without opening a browser
 
-Workflow: generate or edit sheets in art/creatures/<id>/ (see docs/FORGE_SETUP.md), run this, look, repeat.
+Workflow: draw or edit sheets in art/creatures/<id>/ (tools/art/pixel_character.py), run this, look, repeat.
 Ctrl+C stops the server. Pushing to main publishes the same page on GitHub Pages (works on phones).
 """
 import argparse

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Builds SpriteFrames from a sprite sheet plus its JSON in Aseprite's export format (File > Export Sprite
-## Sheet, "Array" or "Hash" frames, with tags), which tools/art/forge_generate.py also writes.
+## Sheet, "Array" or "Hash" frames, with tags), which tools/art/pixel_character.py also writes.
 ##   var frames := Sheet.load_frames("res://art/generated/husk.png")   # reads husk.json next to it
 ## Each frame tag becomes an animation (forward, reverse or pingpong); per-frame durations are kept.
 ## Without tags, every frame goes into one "default" animation.

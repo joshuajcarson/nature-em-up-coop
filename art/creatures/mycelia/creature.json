@@ -1,0 +1,14 @@
+{
+ "name": "Mycelia",
+ "kind": "character",
+ "status": "built",
+ "notes": "Playable character. Hand-authored ASCII pixel art from tools/art/pixel_character.py: right (mirror for left), down, up; walk and power-cast.",
+ "animations": {
+  "walk_right": {},
+  "walk_down": {},
+  "walk_up": {},
+  "cast_right": {},
+  "cast_down": {},
+  "cast_up": {}
+ }
+}

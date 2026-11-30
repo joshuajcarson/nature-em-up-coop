@@ -1,5 +1,9 @@
 # Generating art with Forge
 
+> **On hold (2026-11-30).** The game's art is hand-authored ASCII pixel art (`tools/art/pixel_character.py`,
+> `tools/art/make_placeholder_art.py`, see `.claude/skills/pixel-art/`): much faster than Forge and one unified look.
+> Don't use Forge until the maintainer says otherwise; this page is kept for reference.
+
 The game's art can be generated locally with **Stable Diffusion WebUI Forge**, then forced
 into the game's look by a script: fixed style prompt, fixed model, pixel-grid downscale and
 snapping to the locked palette in `art/palette.json`. Anyone with a capable GPU can produce
@@ -111,10 +115,10 @@ hand-drawn ASCII pixel art in `tools/art/draw_creature.py`, which writes `front.
 python tools/art/draw_creature.py dust_husk
 ```
 
-Forge is still fine for drafts (below); clean the result down to the §5 target.
+Forge is on hold (see the top of this page); the Forge commands below are for reference only.
 
 ```
-python tools/art/pose.py walk pose.png --sheet 4x1 --cell 24x32
+python tools/art/pose.py walk pose.png --sheet 4x1 --cell 24x32   # or idle, or cast (wind up, reach, release, recover); --facing side|front|back
 python tools/art/forge_generate.py walk "<creature>, side view facing right" --sheet 4x1 --size 24x32 --native 8 --halve --outline --pose pose.png --ref ref.png --ref-weight 0.35 --tag walk --out-dir art/creatures/<id>
 python tools/lab.py        # rebuilds the site and opens the Creature Lab at http://localhost:8765/lab/
 ```

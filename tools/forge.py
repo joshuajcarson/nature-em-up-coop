@@ -1,4 +1,6 @@
-"""Check, start and stop the local Stable Diffusion WebUI Forge used by tools/art/forge_generate.py.
+"""ON HOLD (2026-11-30): the maintainer chose hand-drawn ASCII pixel art; do not use until they say otherwise.
+
+Check, start and stop the local Stable Diffusion WebUI Forge used by tools/art/forge_generate.py.
 
     python tools/forge.py status          # running / starting / stopped, model, GPU memory
     python tools/forge.py start           # start if needed, wait until the API answers, arm the idle auto-stop

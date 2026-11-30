@@ -19,7 +19,6 @@ var _target_pos := Vector2.ZERO
 var _cooldowns := {}
 var _dash_time := 0.0
 var _dash_cd := 0.0
-var _anim := 0.0
 var _send_timer := 0.0
 var _look := Look.new()
 var _bot_goal := Vector2.INF
@@ -33,7 +32,7 @@ func _ready() -> void:
 
 func _draw() -> void:
 	if is_local and session.players.size() > 1:
-		draw_colored_polygon([Vector2(-2, -20), Vector2(2, -20), Vector2(0, -17)], Game.col("pale_sun"))
+		draw_colored_polygon([Vector2(-2, -27), Vector2(2, -27), Vector2(0, -24)], Game.col("pale_sun"))
 
 
 func _physics_process(delta: float) -> void:
@@ -50,10 +49,13 @@ func _physics_process(delta: float) -> void:
 			session.send_pos(position, facing, moving)
 	else:
 		position = position.lerp(_target_pos, minf(1.0, delta * 15.0))
-	_anim += delta * (8.0 if moving else 0.0)
-	_look.sprite.frame = int(_anim) % 2
-	_look.sprite.flip_h = facing.x < -0.1
+	_look.animate(facing, moving)
 	_look.charged = session.charge_of(peer_id) >= Roster.CHARGE_MAX
+
+
+## Every peer: this character just used a power (session.gd _fx).
+func cast(dir: Vector2) -> void:
+	_look.cast(dir)
 
 
 func remote_update(pos: Vector2, dir: Vector2, is_moving: bool) -> void:
