@@ -1,0 +1,6 @@
+{
+  "name": "Blight Moth",
+  "area": "blight",
+  "status": "prototype",
+  "notes": "Crimson moth with pink-spotted wings, red body. Flutters: wings open, then raised, with a hover bob. Hand-drawn (tools/art/draw_creature.py): front, walk_right (side, wing up and down; flip for left) and walk_up (back), 4 frames each."
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Sludgeling",
+  "area": "toxic",
+  "status": "prototype",
+  "notes": "Squat, glossy blob of sludge with two white eyes; it crawls by squash and stretch, base on the ground. Hand-drawn (tools/art/draw_creature.py): front, walk_right (flip for left) and walk_up (back), 4 frames each, from the same base rows."
+}

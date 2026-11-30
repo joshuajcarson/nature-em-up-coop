@@ -23,7 +23,8 @@ var _face_left := false
 
 const Sheet := preload("res://scripts/sheet.gd")
 ## Kinds drawn from a creature prototype folder (art/creatures/<id>/, see the Creature Lab) instead of a placeholder.
-const CREATURES := {"dusthusk": "res://art/creatures/dust_husk"}
+const CREATURES := {"dusthusk": "res://art/creatures/dust_husk", "sludgeling": "res://art/creatures/sludgeling",
+		"blightmoth": "res://art/creatures/blightmoth", "frostwraith": "res://art/creatures/frostwraith"}
 const CREATURE_ANIMS := ["front", "walk_right", "walk_up"]  # 4 frames each; left mirrors right (docs/FORGE_SETUP.md §5)
 const STEP_FRAMES := {"front": [0], "walk_right": [2], "walk_up": [0]}  # where the iron leg comes down
 
