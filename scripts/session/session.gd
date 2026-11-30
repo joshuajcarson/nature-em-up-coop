@@ -117,9 +117,11 @@ func partner_charged(id: int) -> bool:
 	return players.values().any(func(q): return q.peer_id != id and not q.dead and charge_of(q.peer_id) >= Roster.CHARGE_MAX)
 
 
-## Auto-aim, in priority order: the nearest live creature within reach (every creature can hurt you),
-## then the nearest polluted ground within reach, else keep the given facing.
-func aim(from: Vector2, facing: Vector2, reach: float) -> Vector2:
+## Auto-aim for ability `ab`, in priority order: the nearest live creature within reach (every creature can hurt you),
+## then the direction that cleanses the most polluted ground, then the nearest pollution just out of reach,
+## else keep the given facing.
+func aim(from: Vector2, facing: Vector2, ab: Dictionary) -> Vector2:
+	var reach := Roster.reach(ab) + Roster.AUTO_AIM_SLACK
 	var best = null
 	for e in enemies.values():
 		var d: float = e.position.distance_to(from)
@@ -127,6 +129,9 @@ func aim(from: Vector2, facing: Vector2, reach: float) -> Vector2:
 			best = e
 	if best:
 		return (best.position - from).normalized()
+	var most := world.best_ground_dir(from, ab, facing)
+	if most != Vector2.ZERO:
+		return most
 	var ground := world.nearest_polluted_within(from, reach)
 	return (ground - from).normalized() if ground != Vector2.INF else facing
 
