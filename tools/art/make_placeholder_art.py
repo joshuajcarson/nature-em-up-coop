@@ -291,6 +291,28 @@ kEEEk.....kEEEk
 }
 
 
+# The portal home from a cleansed site (session.gd _add_portal); frame 2 swaps the swirl colours.
+PORTAL = """
+.....kkkkkk
+...kkGGGGGGkk
+..kGGllllllGGk
+.kGllYYYYYYllGk
+.kGlYYLLLLYYlGk
+kGlYLLwwwwLLYlGk
+kGlYLwYYYYwLYlGk
+kGlYLwYkkYwLYlGk
+kGlYLwYkkYwLYlGk
+kGlYLwYYYYwLYlGk
+kGlYLLwwwwLLYlGk
+.kGlYYLLLLYYlGk
+.kGllYYYYYYllGk
+..kGGllllllGGk
+...kkGGGGGGkk
+.....kkkkkk
+"""
+PORTAL_SWAP = {"G": "l", "l": "Y", "Y": "w", "w": "G"}
+
+
 def parse(art: str) -> Image.Image:
     rows = art.strip("\n").split("\n")
     rows = [""] * (T - len(rows)) + rows  # bottom-align: feet on the ground
@@ -375,7 +397,20 @@ def tiles() -> list[Image.Image]:
     hedge = speckle("leaf_dark", [("bark", 0.18), ("leaf", 0.08)], 14)  # a Hedge Crawler's thorn wall
     for x, y in [(3, 3), (10, 2), (6, 8), (13, 9), (2, 12), (9, 13), (14, 4)]:
         hedge.putpixel((x, y), P["pink"] + (255,))
-    return [dormant, dormant2, grass, flowers, water, tree, rock, toxic, blight, frost, barren, grove, hedge]
+    cliff = speckle("grey_dark", [("grey", 0.08), ("ink", 0.05)], 15)  # sheer rock face
+    for y in (4, 10):  # strata ledges with a lit lip
+        for x in range(T):
+            cliff.putpixel((x, y), P["ink"] + (255,))
+            cliff.putpixel((x, y - 1), P["grey"] + (255,))
+    junk = speckle("soil_dark", [("grey_dark", 0.1)], 16)  # rusted junkyard heap
+    blob(junk, 5, 10, 4.5, "grey_dark")
+    blob(junk, 11, 9, 4, "red")
+    blob(junk, 11, 8, 2.5, "orange")
+    blob(junk, 8, 5, 3.5, "grey")
+    for x in range(3, 13):  # a bent pipe across the heap
+        junk.putpixel((x, 12 - x // 3), P["ink"] + (255,))
+    return [dormant, dormant2, grass, flowers, water, tree, rock, toxic, blight, frost, barren, grove, hedge,
+            cliff, junk]
 
 
 def main():
@@ -393,6 +428,12 @@ def main():
             sheet.paste(f0, (0, 0))
             sheet.paste(walk_frame(f0), (T, 0))
             sheet.save(out / f"{name}.png")
+    f0 = parse(PORTAL)
+    swap = PORTAL.translate(str.maketrans(PORTAL_SWAP))
+    sheet = Image.new("RGBA", (T * 2, T), (0, 0, 0, 0))
+    sheet.paste(f0, (0, 0))
+    sheet.paste(parse(swap), (T, 0))
+    sheet.save(OUT / "portal.png")
     print("wrote", len(SPRITES), "sprites + tiles.png to", OUT, "and", len(CONCEPT_SPRITES), "concept sprites to", CONCEPT)
 
 

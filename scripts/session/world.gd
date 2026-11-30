@@ -2,12 +2,12 @@ extends Node2D
 ## One area of the ruined Earth. Generated deterministically from a seed so every peer
 ## builds the identical map locally; only changes (cleared cells) travel over the network.
 
-enum { DORMANT, DORMANT2, GRASS, FLOWERS, WATER, TREE, ROCK, TOXIC, BLIGHT, FROST, BARREN, GROVE, HEDGE }
+enum { DORMANT, DORMANT2, GRASS, FLOWERS, WATER, TREE, ROCK, TOXIC, BLIGHT, FROST, BARREN, GROVE, HEDGE, CLIFF, JUNK }
 const T := 16
 const W := 108
 const H := 72
 const GROVE_RADIUS := 3
-const BLOCKING := [WATER, TREE, ROCK, HEDGE]
+const BLOCKING := [WATER, TREE, ROCK, HEDGE, CLIFF, JUNK]
 
 var cells := PackedByteArray()
 var toxicity := PackedFloat32Array()  # remaining pollution per cell; only the host's copy matters
@@ -31,6 +31,12 @@ func generate(seed_value: int) -> void:
 	site_of.resize(n)
 	site_of.fill(-1)
 	var gc := Vector2i(W / 2, H / 2)
+	var walls := FastNoiseLite.new()  # big impassable regions: cliffs, forest, junkyards
+	walls.seed = seed_value + 1
+	walls.frequency = Roster.WALL_FREQUENCY
+	var kinds := FastNoiseLite.new()  # which of the three a region is
+	kinds.seed = seed_value + 2
+	kinds.frequency = 0.02
 	grove_center = (Vector2(gc) + Vector2(0.5, 0.5)) * T
 	for y in H:
 		for x in W:
@@ -42,6 +48,9 @@ func generate(seed_value: int) -> void:
 				t = TREE
 			elif rng.randf() < 0.025:
 				t = ROCK
+			var wall := _wall(x, y, gc, walls, kinds)
+			if wall >= 0:
+				t = wall
 			if x == 0 or y == 0 or x == W - 1 or y == H - 1:
 				t = TREE
 			if Vector2i(x, y).distance_to(gc) <= GROVE_RADIUS + 1:
@@ -56,7 +65,7 @@ func generate(seed_value: int) -> void:
 	while centers.size() < site_count and tries < 4000:
 		tries += 1
 		var c := Vector2i(rng.randi_range(8, W - 9), rng.randi_range(7, H - 8))
-		if c.distance_to(gc) < 12 or centers.any(func(o): return o.distance_to(c) < 15):
+		if cells[c.y * W + c.x] in BLOCKING or c.distance_to(gc) < 12 or centers.any(func(o): return o.distance_to(c) < 15):
 			continue
 		centers.append(c)
 	var bag := types.duplicate()  # sized to the sites actually placed, so every type is in
@@ -120,13 +129,26 @@ func generate(seed_value: int) -> void:
 		astar.set_point_solid(Vector2i(i % W, i / W), cells[i] in BLOCKING)
 
 
+## Impassable region tile at (x, y), or -1. Thicker near the map edge so the map stops being a rectangle,
+## never near the grove so the start stays open.
+func _wall(x: int, y: int, gc: Vector2i, walls: FastNoiseLite, kinds: FastNoiseLite) -> int:
+	if Vector2i(x, y).distance_to(gc) <= Roster.WALL_CLEAR_RADIUS:
+		return -1
+	var edge := mini(mini(x, y), mini(W - 1 - x, H - 1 - y))
+	var bias := clampf(1.0 - edge / Roster.WALL_EDGE_BAND, 0.0, 1.0) * Roster.WALL_EDGE_BIAS
+	if walls.get_noise_2d(x, y) + bias < Roster.WALL_THRESHOLD:
+		return -1
+	var k := kinds.get_noise_2d(x, y)
+	return CLIFF if k < -0.12 else JUNK if k > 0.12 else TREE
+
+
 func _build_layer() -> void:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(T, T)
 	var src := TileSetAtlasSource.new()
 	src.texture = load("res://art/generated/tiles.png")
 	src.texture_region_size = Vector2i(T, T)
-	for i in HEDGE + 1:
+	for i in JUNK + 1:
 		src.create_tile(Vector2i(i, 0))
 	ts.add_source(src, 0)
 	layer.tile_set = ts
@@ -287,17 +309,26 @@ func path_next(from: Vector2, to: Vector2) -> Vector2:
 
 
 ## Carve a trail from the grove to every site, then drop pollution nobody can walk to,
-## so every run is winnable.
+## so every run is winnable. Trails follow the cheapest path, so they wind around walls and only cut through
+## where there is no way round.
 func _ensure_reachable(gc: Vector2i) -> void:
+	var carve := AStarGrid2D.new()
+	carve.region = Rect2i(0, 0, W, H)
+	carve.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER  # players move axis by axis
+	carve.update()
+	for i in cells.size():
+		var c := Vector2i(i % W, i / W)
+		if c.x == 0 or c.y == 0 or c.x == W - 1 or c.y == H - 1:
+			carve.set_point_solid(c)
+		elif cells[i] in BLOCKING:
+			carve.set_point_weight_scale(c, 30.0)
 	for site in sites:
-		var to: Vector2 = site.center / T
-		var steps := int(Vector2(gc).distance_to(to) * 2)
-		for k in steps + 1:
-			var c := Vector2i(Vector2(gc).lerp(to, float(k) / steps))
+		for c in carve.get_id_path(gc, Vector2i(site.center / T)):
 			for d in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN]:
 				var i: int = (c.y + d.y) * W + c.x + d.x
-				if cells[i] in BLOCKING:
+				if cells[i] in BLOCKING and c.x + d.x < W - 1 and c.y + d.y < H - 1:
 					cells[i] = DORMANT
+					carve.set_point_weight_scale(c + d, 1.0)  # later trails reuse this one
 	var seen := PackedByteArray()
 	seen.resize(cells.size())
 	var queue: Array[int] = [gc.y * W + gc.x]
