@@ -106,4 +106,5 @@ Spotter mark range and how much faster machines charge while you're marked; mach
 - [`e965de1`](https://github.com/joshuajcarson/nature-em-up-coop/commit/e965de195f5f232f4581e4b4cd70754285cbe159) Creature frames share one palette; Dust Husk walks in four directions
 - [`4ba86be`](https://github.com/joshuajcarson/nature-em-up-coop/commit/4ba86bec363e051a6b34705be07c50236db01654) Creature Lab: rapid creature prototyping with real sprites, animation timing and sounds; Dust Husk walk and idle
 - [`3b6feef`](https://github.com/joshuajcarson/nature-em-up-coop/commit/3b6feef5828c590a17a3dccfddcb86ed716a598f) Dust Husk: broken-down scrap-iron leg design with a grinding step sound; 36 px sprite tools
+- [`64834f2`](https://github.com/joshuajcarson/nature-em-up-coop/commit/64834f2f3529ec3c6f20fe0619fc60866fbeca9d) Creatures wind up, strike and each have a move of their own; Mortar Pit joins the Wasteland
 <!-- built-in:end -->
