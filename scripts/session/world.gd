@@ -108,6 +108,8 @@ func generate(seed_value: int, showcase := false) -> void:
 			else:  # packs (Blight Moths) start bunched around their leader
 				off = lead + Vector2.from_angle(TAU * e / pack) * 8.0
 			spawns.append({"site": i, "type": type, "pos": sites[i].center + off, "elite": roll.randf() < Roster.ELITE_CHANCE})
+		if sites[i].goal == "colossus":  # the boss rises at the heart of the spill
+			spawns.append({"site": i, "type": type, "pos": sites[i].center + Vector2(0, T * 2), "elite": false, "kind": "spill_colossus"})
 		var slot := 0
 		for kind in Roster.POLLUTION[type].get("extras", {}):
 			var kpack: int = Roster.MOVES.get(kind, {}).get("pack", 1)

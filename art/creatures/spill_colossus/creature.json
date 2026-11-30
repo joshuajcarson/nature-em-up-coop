@@ -1,0 +1,14 @@
+{
+  "name": "Spill Colossus",
+  "area": "toxic",
+  "status": "prototype",
+  "notes": "Chemical Sludge boss: a Sludgeling grown huge, rusted drums sunk in its back, four white eyes and a slack mouth. 32x24, crawls by squash and stretch like the Sludgeling. Hand-drawn (tools/art/draw_creature.py): front, walk_right (flip for left), walk_up (back), 4 frames each. Attacks (with_attacks): the whole body glows lime before the slam.",
+  "animations": {
+    "front": {},
+    "walk_right": {},
+    "walk_up": {},
+    "attack_right": {},
+    "attack_down": {},
+    "attack_up": {}
+  }
+}

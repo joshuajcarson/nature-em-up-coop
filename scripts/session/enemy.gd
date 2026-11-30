@@ -181,12 +181,13 @@ func _draw() -> void:
 	_mark_t -= get_process_delta_time()
 	if _mark_t > 0.0 and is_instance_valid(_mark_on):
 		draw_line(Vector2(0, -_height / 2), _mark_on.position - position + Vector2(0, -8), Color(Game.col("red"), 0.7), 1.0)
-	var r := 10.0 if elite else 6.0
+	var size: float = Roster.MOVES.get(kind, {}).get("size", 1.0)  # bosses: a bigger shadow and health bar
+	var r := (10.0 if elite else 6.0) * size
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.45))
 	draw_circle(Vector2.ZERO, r, Color(Game.col("ink"), 0.4))
 	draw_set_transform(Vector2.ZERO)
 	if hp < max_hp:
-		var w := 20.0 if elite else 12.0
+		var w := (20.0 if elite else 12.0) * size
 		var top := -_height - 3.0
 		draw_rect(Rect2(-w / 2, top, w, 2), Game.col("ink"))
 		draw_rect(Rect2(-w / 2, top, w * hp / max_hp, 2), Game.col("red"))

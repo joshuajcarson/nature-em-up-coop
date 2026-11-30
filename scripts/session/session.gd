@@ -393,6 +393,8 @@ func _goal_met(i: int, s: Dictionary) -> bool:
 	match s.goal:
 		"hold":
 			return s.hold >= Roster.HOLD.time
+		"colossus":  # the boss is down; the rest of the spill can wait
+			return not mine.any(func(e): return e.kind == "spill_colossus")
 		"cap_leaks":  # the sources are gone and the ground is clean; stray Sludgelings don't matter
 			return s.remaining <= s.cells * Roster.SITE_DONE_FRACTION 				and not mine.any(func(e): return Roster.MOVES.get(e.kind, {}).get("repollute", false))
 	return s.remaining <= s.cells * Roster.SITE_DONE_FRACTION and mine.is_empty()
@@ -531,7 +533,7 @@ func _enemy_ai(delta: float) -> void:
 
 
 func _reach(e) -> float:
-	return Roster.ELITE.reach if e.elite else Roster.ENEMY_REACH
+	return Roster.ELITE.reach if e.elite else Roster.MOVES.get(e.kind, {}).get("reach", Roster.ENEMY_REACH)
 
 
 func _damage(e) -> float:
@@ -555,15 +557,19 @@ func _strike(e) -> void:
 		_struck.rpc(p.peer_id, e.kind, (p.position - e.position).normalized())
 
 
-## Sludgeling: re-pollutes the cleansed ground of its own site that it crawls over.
+## Sludgeling: re-pollutes the cleansed ground of its own site that it crawls over (trail_width: tiles to each side).
 func _trail(e, delta: float, every: float) -> void:
 	e.trail_t -= delta
 	if e.trail_t > 0.0:
 		return
 	e.trail_t = every
-	var i := world.cell_at(e.position)
-	if i >= 0 and world.site_of[i] == e.site and not world.sites[e.site].done and not world.is_polluted(i):
-		_repolluted.rpc(i)
+	var w: int = Roster.MOVES[e.kind].get("trail_width", 0)
+	for dy in range(-w, w + 1):
+		for dx in range(-w, w + 1):
+			var i := world.cell_at(e.position + Vector2(dx, dy) * World.T)
+			if i >= 0 and world.site_of[i] == e.site and not world.sites[e.site].done and not world.is_polluted(i) \
+					and world.cells[i] != World.HEDGE:
+				_repolluted.rpc(i)
 
 
 ## Hedge Crawler: grows a short-lived thorn hedge behind it, on cleansed ground of its own site.
@@ -615,10 +621,12 @@ func _still(e, m: Dictionary) -> void:
 ## `target` null: centred on the creature (a Spore Bloater's death burst).
 func _telegraph(e, m: Dictionary, target, time: float) -> void:
 	var dir: Vector2 = e.position.direction_to(target.position) if target else Vector2.DOWN
+	if m.has("gap"):  # the ring's way out opens on a random side, so you have to move to it
+		dir = Vector2.from_angle(randf() * TAU)
 	var pos: Vector2 = target.position if target and m.get("aim", false) else e.position
 	_shells.append({"pos": pos, "dir": dir, "left": time, "kind": e.kind, "site": e.site, "id": e.id})
 	var fx := {"shape": "telegraph", "style": m.blast, "color": m.color, "duration": time,
-		"radius": m.get("radius", 0.0), "length": m.get("length", 0.0), "width": m.get("width", 0.0), "angle": m.get("angle", 0.0)}
+		"radius": m.get("radius", 0.0), "length": m.get("length", 0.0), "width": m.get("width", 0.0), "angle": m.get("angle", 0.0), "gap": m.get("gap", 0.0)}
 	_shell.rpc(e.id if enemies.has(e.id) else -1, fx, pos, dir)
 
 
@@ -634,7 +642,7 @@ func _land(sh: Dictionary) -> void:
 		for dy in range(-r, r + 1):
 			for dx in range(-r, r + 1):
 				var i := world.cell_at(sh.pos + Vector2(dx, dy) * World.T)
-				if i >= 0 and Vector2(dx, dy).length() * World.T <= m.radius and world.site_of[i] == sh.site \
+				if i >= 0 and _in_blast(m, sh, sh.pos + Vector2(dx, dy) * World.T) and world.site_of[i] == sh.site \
 						and not world.is_polluted(i) and world.cells[i] != World.HEDGE:
 					_repolluted.rpc(i)
 	if m.get("pops", false) and enemies.has(sh.id):  # spent: the Spore Bloater bursts, the Mine is gone
@@ -647,6 +655,8 @@ func _in_blast(m: Dictionary, sh: Dictionary, p: Vector2) -> bool:
 			return Geometry2D.get_closest_point_to_segment(p, sh.pos, sh.pos + sh.dir * m.length).distance_to(p) <= m.width
 		"cone":
 			return sh.pos.distance_to(p) <= m.radius and absf(sh.dir.angle_to(p - sh.pos)) <= deg_to_rad(m.angle / 2)
+	if m.has("gap") and p != sh.pos and absf(sh.dir.angle_to(p - sh.pos)) <= deg_to_rad(m.gap / 2):
+		return false  # standing in the ring's gap
 	return sh.pos.distance_to(p) <= m.radius
 
 
@@ -893,6 +903,9 @@ func bot_goal(from: Vector2) -> Vector2:
 	for s in world.sites:  # King of the Hill: stand in the beacon (cleansing doesn't finish it)
 		if s.goal == "hold" and not s.done and from.distance_to(s.center) < from.distance_to(best):
 			best = s.center
+	for e in enemies.values():  # Spill Colossus: cleansing doesn't finish it either; hunt it
+		if e.kind == "spill_colossus" and from.distance_to(e.position) < from.distance_to(best):
+			best = e.position
 	if best == Vector2.INF:
 		for e in enemies.values():
 			if from.distance_to(e.position) < from.distance_to(best):

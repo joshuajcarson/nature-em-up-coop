@@ -34,7 +34,7 @@ const SHOWCASE_SITES_PER_TYPE := 2  # --showcase: this many sites of every type,
 
 ## Each area's default goal and special mission (session.gd _goal_met). "" = no special built yet.
 const GOALS := {
-	"toxic": {"default": "cap_leaks", "special": ""},
+	"toxic": {"default": "cap_leaks", "special": "colossus"},
 	"blight": {"default": "clear", "special": ""},
 	"frost": {"default": "clear", "special": "hold"},
 	"barren": {"default": "clear", "special": ""},
@@ -43,6 +43,7 @@ const GOALS := {
 const GOAL_INFO := {
 	"clear": {"name": "Cleanse", "desc": "cleanse it and drive out every creature"},
 	"cap_leaks": {"name": "Cap the Leaks", "desc": "break every vat and drum, then cleanse"},
+	"colossus": {"name": "Spill Colossus", "desc": "kill the Colossus before it floods the site"},
 	"hold": {"name": "King of the Hill", "desc": "stand in the beacon while waves pour in"},
 }
 ## King of the Hill: standing in the beacon fills the timer, leaving it drains it; creatures pour in while it's held.
@@ -79,7 +80,8 @@ const CREATURES := {"dusthusk": "res://art/creatures/dust_husk", "sludgeling": "
 		"spore_bloater": "res://art/creatures/spore_bloater", "hedge_crawler": "res://art/creatures/hedge_crawler",
 		"rad_tick": "res://art/creatures/rad_tick", "fallout_hulk": "res://art/creatures/fallout_hulk",
 		"sweep_gun": "res://art/creatures/sweep_gun", "flame_tractor": "res://art/creatures/flame_tractor",
-		"mine": "res://art/creatures/mine"}
+		"mine": "res://art/creatures/mine",
+		"spill_colossus": "res://art/creatures/spill_colossus"}
 ## 4 frames each; left mirrors right. Walkers also wind up and strike (attack_*).
 const WALKER_ANIMS := ["front", "walk_right", "walk_up", "attack_right", "attack_down", "attack_up"]
 const ANIMS := {"mortar_pit": ["front"], "spotter_drone": ["front"], "leaking_vat": ["front"], "sweep_gun": ["front"],
@@ -111,6 +113,11 @@ const MOVES := {
 		"damage": 12.0, "blast": "cone", "color": "orange"},
 	"leaking_vat": {"hp": 90.0, "range": 90.0, "windup": 1.4, "cooldown": 5.0, "radius": 36.0, "damage": 6.0,
 		"blast": "circle", "color": "toxic", "repollute": true},
+	# Chemical Sludge boss (the "colossus" special): a trail three tiles wide, and a slam whose sludge ring has a gap to dash
+	# through (gap: degrees, a random side each slam). size scales its shadow and health bar.
+	"spill_colossus": {"hp": 550.0, "speed": 14.0, "flies": false, "size": 2.2, "reach": 24.0, "trail": 0.3, "trail_width": 1,
+		"range": 64.0, "windup": 1.5, "cooldown": 4.5, "radius": 84.0, "gap": 60.0, "damage": 18.0,
+		"blast": "ring", "color": "toxic", "repollute": true},
 	"drum_slinger": {"hp": 44.0, "speed": 22.0, "trail": 0.8, "flee": 80.0, "range": 110.0, "windup": 1.0, "cooldown": 3.0, "radius": 14.0,
 		"damage": 8.0, "blast": "circle", "aim": true, "color": "lime", "repollute": true},
 	"spore_bloater": {"hp": 26.0, "speed": 26.0, "flies": false, "range": 18.0, "windup": 0.9, "cooldown": 1.0, "burst": 0.5,

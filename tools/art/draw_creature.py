@@ -816,11 +816,77 @@ def mine() -> dict[str, list[Image.Image]]:
                       for light in ("EE", "rr", "EE", "yy")]}
 
 
+
+# --- Spill Colossus (Chemical Sludge boss): a sludgeling grown huge, rusted drums sunk in its back, four eyes, a slack mouth ---
+def centred(rows: list[str], w: int) -> list[str]:
+    return [r.center(w, ".") for r in rows]
+
+
+COLOSSUS_DRUMS = lines("""
+.kkkkkk............kkkkkk.
+.kEEEEk............kEEEEk.
+.koooEk....kkkk....kEoook.
+.kEEEEkkkkkgllgkkkkkEEEEk.
+""")
+COLOSSUS_BASE = lines("""
+kggggggggggggggggggggggggggggggk
+kgggggggggggggggggggggggggggggdk
+kdgggggggggggggggggggggggggggddk
+kddddddddddddddddddddddddddddddk
+.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.
+""")
+COLOSSUS_FRONT = centred(COLOSSUS_DRUMS + lines("""
+kkgEEEEggglllggggggggEEEEgkk
+kgglgEEgglllggggggggggEEgggk
+kglggggglllggggggggggggggggggk
+kgggwwgggggwwggggwwgggggwwgggk
+kgggwkgggggwkggggwkgggggwkgggk
+kggggggggggggggggggggggggggggk
+kgggggggkkkkkkkkkkkkkkgggggggk
+kggggggkddddddddddddddkggggggk
+kgggggggkkkkkkkkkkkkkkgggggggk
+"""), 32) + COLOSSUS_BASE
+COLOSSUS_SIDE = centred(COLOSSUS_DRUMS + lines("""
+kkgEEEEggglllggggggggEEEEgkk
+kgglgEEgglllggggggggggEEgggk
+kglggggglllggggggggggggggggggk
+kggggggggggggggwwgggggwwggggkk
+kggggggggggggggwkgggggwkgggggk
+kgggggggggggggggggggggggggggggk
+kggggggggggggggggggggkkkkkkgggk
+kgggggggggggggggggggkddddddkgk
+kggggggggggggggggggggkkkkkkgggk
+"""), 32) + COLOSSUS_BASE
+COLOSSUS_BACK = centred(COLOSSUS_DRUMS + lines("""
+kkgEEEEggglllggggggggEEEEgkk
+kgglgEEgglllggggggggggEEgggk
+kglggggglllggggggggggggggggggk
+kggggggggggggggggggggggggggggk
+kgggggdggggggggggggggggdgggggk
+kggggggggggggggggggggggggggggk
+kgggggggggggdggggdgggggggggggk
+kggggggggggggggggggggggggggggk
+kggggggggggggggggggggggggggggk
+"""), 32) + COLOSSUS_BASE
+
+
+def heave(body: list[str]) -> list[Image.Image]:
+    """The Sludgeling's crawl at boss size: rest, stretch, rest, squash; the base stays on the ground."""
+    stretch = body[:6] + body[5:]
+    squash = body[:6] + body[7:]
+    return [grid(b, 32, 24, 24 - len(b)) for b in (body, stretch, body, squash)]
+
+
+def spill_colossus() -> dict[str, list[Image.Image]]:
+    return with_attacks({"front": heave(COLOSSUS_FRONT), "walk_right": heave(COLOSSUS_SIDE),
+                         "walk_up": heave(COLOSSUS_BACK)}, {"g": "l", "d": "g"})  # the slam: the whole body glows
+
+
 CREATURES = {"dust_husk": (husk, 6), "sludgeling": (sludgeling, 5), "blightmoth": (blightmoth, 10),
              "frostwraith": (frostwraith, 6), "spotter_drone": (drone, 8), "mortar_pit": (mortar, 4),
              "leaking_vat": (vat, 4), "drum_slinger": (drum_slinger, 5), "spore_bloater": (spore_bloater, 6),
              "hedge_crawler": (hedge_crawler, 5), "rad_tick": (rad_tick, 12), "fallout_hulk": (fallout_hulk, 4),
-             "sweep_gun": (sweep_gun, 6), "flame_tractor": (flame_tractor, 8), "mine": (mine, 6)}  # id: (frames, fps)
+             "sweep_gun": (sweep_gun, 6), "flame_tractor": (flame_tractor, 8), "mine": (mine, 6), "spill_colossus": (spill_colossus, 4)}  # id: (frames, fps)
 ATTACK_FPS = 10  # attack_* play in 0.4 s: Roster.ATTACK_WINDUP
 
 

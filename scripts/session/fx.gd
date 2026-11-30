@@ -61,9 +61,14 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO, data.radius * pulse, 0, TAU, 32, Color(color, 0.6), 1)
 		"telegraph":  # a heavy hit lands here when it fills (docs/vision/areas/barren.md); each attack has its own shape
 			match data.get("style", "circle"):
-				"ring":  # a shockwave widening out from the creature
-					draw_arc(Vector2.ZERO, data.radius * k, 0, TAU, 32, Color(color, 0.4 + 0.6 * k), 2)
-					draw_arc(Vector2.ZERO, data.radius, 0, TAU, 32, Color(color, 0.35), 1)
+				"ring":  # a shockwave widening out from the creature; a gap (Spill Colossus) is the way out
+					var half := deg_to_rad(data.get("gap", 0.0) / 2)
+					var from := dir.angle() + half
+					draw_arc(Vector2.ZERO, data.radius * k, from, from + TAU - half * 2, 32, Color(color, 0.4 + 0.6 * k), 2)
+					draw_arc(Vector2.ZERO, data.radius, from, from + TAU - half * 2, 32, Color(color, 0.35), 1)
+					if half > 0.0:  # the gap's edges, so it reads at a glance
+						for a in [from, from + TAU - half * 2]:
+							draw_line(Vector2.from_angle(a) * data.radius * 0.3, Vector2.from_angle(a) * data.radius, Color(color, 0.6), 1)
 				"line":  # a lane that fills up its width
 					var end: Vector2 = dir * data.length
 					draw_line(Vector2.ZERO, end, Color(color, 0.2 + 0.4 * k), maxf(1.0, data.width * 2.0 * k))
