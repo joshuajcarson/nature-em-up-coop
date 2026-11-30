@@ -27,7 +27,7 @@ harder places, more completely, with higher scores.
 4. **Class matchup:** each class is strong (x1.5–x2) or weak (x0.5) against pollution types, for cleansing, damage and score.
 5. **Specials and joint attacks:** your hits charge a Special. Solo, it fires your chosen special. In co-op, if a partner is also charged, pressing waits briefly (`SPECIAL_SYNC_WINDOW`); both pressing together fires the pair's joint attack around each of them.
    Every loadout choice leaves a mild mark on the character: basic tints the sprite, skill adds an orbiting mote, special colours the ground ring (which pulses when charged).
-6. **Finish:** cleanse N sites to wake the Rebirth Grove. Gather there to end the run. Ending later with more sites means more score.
+6. **Finish:** cleanse half the sites (rounded up) to wake the Rebirth Grove. Gather there to end the run. Ending later with more sites means more score.
    Planned: a map clock; cleansing a site adds time, a special site more. At zero the map ends with what you cleansed (still a win).
    The Grove leads to the next map; the session ends after the last one.
 7. **Rewards:** score becomes Seeds (meta currency). First clear of each pollution type per class gives a bonus.
