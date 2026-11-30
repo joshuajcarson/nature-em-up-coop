@@ -51,11 +51,14 @@ def forge_pids(h: Path) -> list[int]:
     # Forge runs its bundled Python as plain `python launch.py`, so match the executable's folder, not the command line
     ps = (f"Get-CimInstance Win32_Process | Where-Object {{ $_.Name -eq 'python.exe' -and "
           f"($_.ExecutablePath -like '{h}*' -or $_.CommandLine -like '*{h}*') }} | ForEach-Object {{ $_.ProcessId }}")
-    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True).stdout
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, **QUIET, text=True).stdout
     return [int(p) for p in out.split() if p.strip().isdigit()]
 
 
 WATCHDOG_POLL = 15  # seconds
+# helper commands (PowerShell, taskkill, nvidia-smi) must not flash a console window, which they do when
+# started from the windowless watchdog
+QUIET = {"creationflags": 0x08000000} if os.name == "nt" else {}  # CREATE_NO_WINDOW
 
 
 def alive(pid: int) -> bool:
@@ -150,7 +153,7 @@ def watchdog(h: Path, idle_min: float) -> int:
 def gpu() -> str:
     try:
         out = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.used,memory.total", "--format=csv,noheader"],
-                             capture_output=True, text=True, timeout=10).stdout.strip()
+                             capture_output=True, **QUIET, text=True, timeout=10).stdout.strip()
         return out or "unknown"
     except Exception:
         return "nvidia-smi not available"
@@ -217,7 +220,7 @@ def stop(h: Path) -> int:
     st = wd_state(h)
     if st and int(st["pid"]) != os.getpid():  # stop the watchdog too, unless it is the one calling
         subprocess.run(["taskkill", "/F", "/PID", str(st["pid"])] if os.name == "nt" else ["kill", str(st["pid"])],
-                       capture_output=True)
+                       capture_output=True, **QUIET)
         wd_file(h).unlink(missing_ok=True)
     pids = forge_pids(h)
     if not pids:
@@ -225,7 +228,7 @@ def stop(h: Path) -> int:
         return 0
     for pid in pids:
         if os.name == "nt":
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True)
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True, **QUIET)
         else:
             subprocess.run(["kill", str(pid)], capture_output=True)
     for _ in range(20):
