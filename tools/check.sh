@@ -22,7 +22,8 @@ if echo "$out" | grep -E "SCRIPT ERROR|Parse Error|Failed to load" ; then fail=1
 step "GDScript self-checks (tests/test_*.gd)"
 for t in tests/test_*.gd; do
   out=$(timeout 60 "$GODOT" --headless --path . -s "res://$t" 2>&1) || fail=1
-  echo "$out" | grep -E "^test_|SCRIPT ERROR" || true
+  echo "$out" | grep -E "^test_|SCRIPT ERROR|Failed to load" || true
+  echo "$out" | grep -qE "SCRIPT ERROR|Failed to load" && fail=1  # a script that doesn't compile runs no checks
 done
 
 # end-to-end UI tests (tests/e2e.gd): must print "E2E PASS <suite>" and no script errors

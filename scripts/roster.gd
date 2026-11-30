@@ -41,6 +41,14 @@ const ENEMY_HIT_COOLDOWN := 0.9
 const ENEMY_AGGRO := 120.0
 const ENEMY_LEASH := 48.0         # wanders back home past this distance
 const ENEMY_REACH := 11.0         # contact distance
+## Kinds drawn from a creature prototype folder (art/creatures/<id>/, see the Creature Lab) instead of a placeholder.
+const CREATURES := {"dusthusk": "res://art/creatures/dust_husk", "sludgeling": "res://art/creatures/sludgeling",
+		"blightmoth": "res://art/creatures/blightmoth", "frostwraith": "res://art/creatures/frostwraith",
+		"mortar_pit": "res://art/creatures/mortar_pit"}
+## 4 frames each; left mirrors right. Walkers also wind up and strike (attack_*).
+const WALKER_ANIMS := ["front", "walk_right", "walk_up", "attack_right", "attack_down", "attack_up"]
+const STILL_ANIMS := {"mortar_pit": ["front"]}  # stationary: front is its firing cycle
+
 const ELITE := {"hp": 4.0, "speed": 0.8, "damage": 2.0, "aggro": 160.0, "reach": 18.0}
 const ATTACK_WINDUP := 0.4        # a creature winds up (its attack_* animation) before the hit lands; out of reach by then = dodged
 const DODGE_SLACK := 1.3          # reach multiplier when the wind-up ends
