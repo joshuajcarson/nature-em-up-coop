@@ -12,7 +12,7 @@ harder places, more completely, with higher scores.
 
 ## Pillars
 
-1. **Always a win, never a grind wall.** A run (15–45 min target) restores one area. Meta progression lets you win *harder*: later stages, nastier pollution, special areas.
+1. **Always a win, never a grind wall.** A run (session, 15–45 min target) restores several maps, 5–15 min each. Running out of time ends a map, never the run. Meta progression lets you win *harder*: later stages, nastier pollution, special areas.
 2. **Easy to play, deep to master.** Move, attack, one skill, one charged special, dash. Every aimed attack auto-aims. Score-chasing adds the depth: route choice, combos, class matchups, joint attacks.
 3. **Co-op first.** Every pair of classes has a joint attack. Classes cover each other's weaknesses.
 4. **Choose where to go.** The map shows sites and events (Ravenswatch-style). Sites that suit your class score more.
@@ -20,12 +20,16 @@ harder places, more completely, with higher scores.
 ## The run (session)
 
 1. **Loadout:** pick a class and the powers it brings (basic attack variant now; more slots later).
-2. **The area:** a procedural map of polluted sites, each one pollution type with matching creatures. One event site (Seed Vault + elite guardian).
+2. **The map:** a procedural map of polluted sites, each one pollution type with matching creatures. One event site (Seed Vault + elite guardian).
+   Planned (`docs/ROADMAP.md`): bigger maps with out-of-bounds shapes, 6–12 sites with at least one of each type, mostly "cleanse and kill them all",
+   plus a king-of-the-hill site (hold it while creatures spawn) and a boss site.
 3. **Cleansing:** abilities cleanse tiles (dead ground becomes grass and flowers) and hurt creatures. Hits chain combos (score multiplier up to x4).
 4. **Class matchup:** each class is strong (x1.5–x2) or weak (x0.5) against pollution types, for cleansing, damage and score.
 5. **Specials and joint attacks:** your hits charge a Special. Solo, it fires your chosen special. In co-op, if a partner is also charged, pressing waits briefly (`SPECIAL_SYNC_WINDOW`); both pressing together fires the pair's joint attack around each of them.
    Every loadout choice leaves a mild mark on the character: basic tints the sprite, skill adds an orbiting mote, special colours the ground ring (which pulses when charged).
 6. **Finish:** cleanse N sites to wake the Rebirth Grove. Gather there to end the run. Ending later with more sites means more score.
+   Planned: a map clock; cleansing a site adds time, a special site more. At zero the map ends with what you cleansed (still a win).
+   The Grove leads to the next map; the session ends after the last one.
 7. **Rewards:** score becomes Seeds (meta currency). First clear of each pollution type per class gives a bonus.
 
 ## Classes
