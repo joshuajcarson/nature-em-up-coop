@@ -111,4 +111,5 @@ Drum Slinger throw interval, warning time, splash radius and puddle lifetime; so
 - [`1de2a54`](https://github.com/joshuajcarson/nature-em-up-coop/commit/1de2a54fe6c177c0208e453432d51b0895991b90) art: Sludgeling, Blight Moth and Frost Wraith walk in four directions in game
 - [`64834f2`](https://github.com/joshuajcarson/nature-em-up-coop/commit/64834f2f3529ec3c6f20fe0619fc60866fbeca9d) Creatures wind up, strike and each have a move of their own; Mortar Pit joins the Wasteland
 - [`51c2a37`](https://github.com/joshuajcarson/nature-em-up-coop/commit/51c2a379c74635c862130e764503a172a5ff7e10) feat: nine planned enemies drawn and spawning, three or more per area
+- [`aeb177a`](https://github.com/joshuajcarson/nature-em-up-coop/commit/aeb177a8891df3267b7c8f9957747cec58767c5f) feat: every site has its area's goal, a special mission per map, 5% elites
 <!-- built-in:end -->
