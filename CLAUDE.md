@@ -26,6 +26,17 @@ GODOT=<godot> tools/check.sh --quick     # palette, parse, keyboard+gamepad and 
 Run the full `tools/check.sh` (adds a 2-peer co-op run) when touching netcode, and `tools/sweep.sh` when touching balance.
 Use `python tools/screenshot.py out.png` to look at real frames when touching visuals or UI.
 
+## Vision pages and the site
+
+`docs/vision/` holds one page per designed element (characters now; levels, enemies, secrets later). It is the source
+of the GitHub Pages site (`tools/site/build.py`, deployed by `.github/workflows/pages.yml`). Rules:
+- Numbers and power lists come from the game data, never typed into a vision page.
+- Commits that implement an element carry a trailer, e.g. `Vision: characters/mycelia, characters/solenne`, in the
+  message's last paragraph (git ignores trailers anywhere else), right above `Co-Authored-By:`.
+- Every class in `scripts/roster.gd` needs a vision page; `tools/check.sh` fails otherwise.
+- At the end of a PR, run `python tools/site/build.py --sync` (rewrites the pages' "Built in" commit lists) before
+  the graphify update, so the graph's vision nodes reference those commits.
+
 ## Knowledge graph (graphify)
 
 The graph lives in `graphify-out/` (`GRAPH_REPORT.md`, `graph.json`, `graph.html`; committed).

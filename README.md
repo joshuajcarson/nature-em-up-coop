@@ -11,6 +11,8 @@ one joint attack, score and meta progression. See [docs/DESIGN.md](docs/DESIGN.m
 
 ## Play
 
+**See the vision and characters:** [joshuajcarson.github.io/nature-em-up-coop](https://joshuajcarson.github.io/nature-em-up-coop/)
+
 **Try the latest dev build:** [download for Windows or Linux / Steam Deck](https://github.com/joshuajcarson/nature-em-up-coop/releases/tag/dev-latest).
 Every passing push to `main` publishes one; the release page explains the unsigned-build warnings.
 

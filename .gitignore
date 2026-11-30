@@ -16,3 +16,4 @@ graphify-out/.graphify_*
 __pycache__/
 *.log
 .DS_Store
+_site/

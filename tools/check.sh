@@ -32,6 +32,11 @@ e2e input || fail=1
 step "e2e: everything visible at common resolutions"
 e2e visible || fail=1
 
+step "site build (docs/vision + game data; every class has a page, no broken links)"
+site=$(mktemp -d)
+python tools/site/build.py --out "$site" || fail=1
+rm -rf "$site"
+
 step "solo bot run"
 judge "$(timeout 300 "$GODOT" --headless --path . --fixed-fps 60 -- --autotest --seed=${SEED:-3} --bot_seconds=${BOT_SECONDS:-600} 2>&1)" || fail=1
 
