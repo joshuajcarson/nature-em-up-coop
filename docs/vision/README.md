@@ -15,7 +15,7 @@ secrets and more as they're designed. These pages are the source of the GitHub P
 
 ## Linking commits to an element
 
-Add a trailer to the commit message, one line per kind of element touched:
+Add a trailer to the commit message naming every element it touched:
 
 ```
 Vision: characters/mycelia, characters/solenne

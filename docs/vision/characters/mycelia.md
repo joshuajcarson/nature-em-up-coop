@@ -44,4 +44,5 @@ Ideas, not yet built. Each would get its own commit trailer when it lands.
 - [`51a9ff4`](https://github.com/joshuajcarson/nature-em-up-coop/commit/51a9ff43c80cb2350144f239d2af171d62c72303) Godot 4 co-op prototype: procedural area, two nature classes, online co-op, Forge art pipeline
 - [`d66abff`](https://github.com/joshuajcarson/nature-em-up-coop/commit/d66abff0e5cc3cc9dafc8beec444f2ae769e97dd) Loadout screen, two options per power slot, charged special with co-op joint sync, auto-aim, loadout looks
 - [`c4842e0`](https://github.com/joshuajcarson/nature-em-up-coop/commit/c4842e0486473e9515af2dc8b8c75b30c90267bb) Auto-aim every directional ability, not just basic attacks
+- [`bcac712`](https://github.com/joshuajcarson/nature-em-up-coop/commit/bcac7122977a892e316749f1e6d54c5dfff217eb) Vision site: character pages on GitHub Pages, generated from docs/vision and the game's data
 <!-- built-in:end -->
