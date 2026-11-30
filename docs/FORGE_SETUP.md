@@ -35,12 +35,47 @@ contributor's output depends on it, so changes are a separate, discussed PR that
 
 Optional pixel-art LoRA: base SDXL is not a pixel-art model, and a pixel-art LoRA (for example
 `nerijs/pixel-art-xl` on Hugging Face) makes renders far cleaner. Adopting one is a project decision:
-check that its license allows use in a free/commercial game, put it in `webui/models/Lora/`, and set
+check its license against the rules below, put it in `webui/models/Lora/`, and set
 `"lora"` (file name without extension) in `forge_style.json`.
+
+### Model licenses: what may be used
+
+The game's code is MIT and its art is CC BY 4.0, so anything generated must be free for anyone to reuse,
+**commercially included**, with credit. Model weights never ship with the game, so what matters is what each
+license says about *outputs* and about *how the model may be used*.
+
+- **Allowed:** Apache-2.0, MIT, and the OpenRAIL family (CreativeML OpenRAIL-M, OpenRAIL++-M). OpenRAIL licensors
+  claim no rights in outputs; the license only forbids harmful *uses* of the model (its Attachment A), which a game
+  doesn't touch. Note OpenRAIL is not an OSI open-source license, but it doesn't limit the CC BY 4.0 art we make.
+- **Not allowed:** anything non-commercial (CC BY-NC, "research only"), "other" or no stated license, and model-site
+  permissions such as "no selling of images". These would contradict CC BY 4.0, which allows commercial reuse.
+
+Checked 2026-11-30 against each Hugging Face model card (the license field and the license text):
+
+| Model | Use | License | Verdict |
+|---|---|---|---|
+| `stabilityai/stable-diffusion-xl-base-1.0` | Base checkpoint (locked) | OpenRAIL++-M | Allowed |
+| `nerijs/pixel-art-xl` | Pixel-art LoRA | CreativeML OpenRAIL-M | Allowed (recommended) |
+| `artificialguybr/PixelArtRedmond` | Pixel-art LoRA (alternative) | CreativeML OpenRAIL-M | Allowed |
+| `madebyollin/sdxl-vae-fp16-fix` | Fixed VAE pixel-art-xl asks for | MIT | Allowed |
+| `xinsir/controlnet-openpose-sdxl-1.0`, `xinsir/controlnet-union-sdxl-1.0` | Pose-guided frames | Apache-2.0 | Allowed |
+| `h94/IP-Adapter` (+ `laion/CLIP-ViT-H-14-laion2B-s32B-b79K` encoder) | Same character across frames | Apache-2.0 (encoder MIT) | Allowed |
+| `thibaud/controlnet-openpose-sdxl-1.0` | Pose ControlNet | "other" | Avoid |
+| `lllyasviel/sd_control_collection` | Bundled ControlNets | none stated | Avoid |
+| OpenPose / `lllyasviel/Annotators` pose *detectors* | Extracting poses from photos | CMU: non-commercial research only | **Avoid**: draw pose skeletons instead; the ControlNet needs no detector |
+
+All of these models were trained on large scraped datasets, whose legal status is unsettled everywhere. Hand
+clean-up of every kept asset (and the provenance log) is what keeps our art defensible.
 
 ## 4. Generate an asset
 
-Start Forge (`run.bat`), wait for `http://127.0.0.1:7860`, then from the repo root:
+Start Forge and wait until its API answers, then generate from the repo root:
+
+```
+python tools/forge.py start      # or status / stop; set FORGE_HOME to the folder with run.bat
+```
+
+`tools/forge.py stop` shuts it down and frees the GPU when you're done. Starting `run.bat` by hand also works.
 
 ```
 python tools/art/forge_generate.py sludgeling "toxic green slime blob creature with two eyes" --variants 4 --seed 100
@@ -48,6 +83,12 @@ python tools/art/forge_generate.py sludgeling "toxic green slime blob creature w
 
 - The locked style prefix is added for you; describe only the subject.
 - `--size 16x16` (default) for characters and enemies; `--frames 2` (default) writes the `[idle | bob]` sheet the game expects; `--frames 1` for single images.
+- `--init rough.png --strength 0.6`: img2img over a rough drawing that fixes silhouette and pose. Draw roughs at the
+  target size (24x32 or 32x32); a 16 px rough gives the model too little to work with.
+- `--sheet 4x1 --tag walk --fps 8`: slice a render into animation frames with one shared crop and scale, and write
+  `<name>.json` (Aseprite's sheet format), which `scripts/sheet.gd` turns into Godot animations.
+- `--tile`: seamless ground texture. `--outline`: 1px ink outline. `--out-dir art/concept`: vision-only art.
+- Every result is snapped to the palette by perceived colour (OKLab) and stray pixels are dropped (`tools/art/cleanup.py`).
 - Output: `art/generated/sludgeling_v1.png` ... `_v4.png`. Pick the best, rename it to `sludgeling.png` (replacing the placeholder), delete the rest.
 - Raw 1024 px renders go to `art/forge_raw/` (gitignored). Every generation is appended to `art/forge_log.jsonl`:
   keep those lines in your commit. They make assets reproducible and back up the AI-content disclosure Steam requires.
@@ -81,6 +122,7 @@ to snap stray colours. Hand-drawn art is just as welcome.
 | Problem | Fix |
 |---|---|
 | `HTTP 404` on `/sdapi/v1/txt2img` | Forge was started without `--api` |
+| `--pose`/`--ref` crash in Forge (`TypeError: '<' not supported between instances of 'dict' and 'int'` in `sd_forge_controlnet/scripts/controlnet.py`) | Bug in the Forge build from Aug 2024: API ControlNet images arrive as `{"image", "mask"}` dicts. In `get_input_data`, unwrap them: `unit_image = unit.image["image"] if isinstance(unit.image, dict) else unit.image`, the same for `unit.mask_image`, and guard the foreground check with `unit_image_fg is not None and`. Back up the file first; re-apply after a Forge update if the bug is still there. |
 | CUDA out of memory | Add `--always-offload-from-vram`, or lower `width`/`height` in a *local* copy of the style |
 | Background not removed | The render's corners weren't white. Regenerate, or erase manually |
 | Mushy 16 px result | Simplify the subject, try `--size 32x32` for big enemies, or hand-clean |

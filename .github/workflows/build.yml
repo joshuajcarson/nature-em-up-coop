@@ -29,8 +29,8 @@ jobs:
       - run: pip install -r tools/site/requirements.txt
       - name: Install Godot
         run: tools/ci/install_godot.sh
-      - name: Art pipeline test
-        run: python tests/test_art_pipeline.py
+      - name: Python self-checks (tests/test_*.py)
+        run: for t in tests/test_*.py; do python "$t" || exit 1; done
       - name: Project checks
         run: GODOT=godot tools/check.sh
 
