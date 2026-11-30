@@ -1,56 +1,56 @@
 {
  "frames": [
   {
-   "filename": "walk 0",
+   "filename": "walk_down 0",
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 14,
-    "h": 36
+    "w": 11,
+    "h": 35
    },
    "duration": 167
   },
   {
-   "filename": "walk 1",
+   "filename": "walk_down 1",
    "frame": {
-    "x": 14,
+    "x": 11,
     "y": 0,
-    "w": 14,
-    "h": 36
+    "w": 11,
+    "h": 35
    },
    "duration": 167
   },
   {
-   "filename": "walk 2",
+   "filename": "walk_down 2",
    "frame": {
-    "x": 28,
+    "x": 22,
     "y": 0,
-    "w": 14,
-    "h": 36
+    "w": 11,
+    "h": 35
    },
    "duration": 167
   },
   {
-   "filename": "walk 3",
+   "filename": "walk_down 3",
    "frame": {
-    "x": 42,
+    "x": 33,
     "y": 0,
-    "w": 14,
-    "h": 36
+    "w": 11,
+    "h": 35
    },
    "duration": 167
   }
  ],
  "meta": {
   "app": "tools/art/forge_generate.py",
-  "image": "walk.png",
+  "image": "walk_down.png",
   "size": {
-   "w": 56,
-   "h": 36
+   "w": 44,
+   "h": 35
   },
   "frameTags": [
    {
-    "name": "walk",
+    "name": "walk_down",
     "from": 0,
     "to": 3,
     "direction": "forward"

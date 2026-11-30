@@ -2,9 +2,47 @@
   "name": "Dust Husk",
   "area": "barren",
   "status": "prototype",
-  "notes": "Broken-down scarecrow patched with farm scrap; the rusted iron leg is fitted backwards, so it limps and grinds on every step. Generated with Forge (Pixel Art XL, pose ControlNet, IP-Adapter), 8x native then halved; needs a hand clean-up pass.",
+  "notes": "Broken-down scarecrow patched with farm scrap; the rusted iron leg is fitted backwards, so it limps and grinds on every step. Four directions: right (mirror for left), down, up. Generated with Forge (Pixel Art XL, pose ControlNet, IP-Adapter), 8x native then halved, every frame locked to 12 colours from one reference; needs a hand clean-up pass.",
   "animations": {
-    "walk": {"sounds": {"frames": [0, 2], "files": ["audio/sfx/husk_grind_1.wav", "audio/sfx/husk_grind_2.wav", "audio/sfx/husk_grind_3.wav"]}},
+    "walk_right": {
+      "sounds": {
+        "frames": [
+          0,
+          2
+        ],
+        "files": [
+          "audio/sfx/husk_grind_1.wav",
+          "audio/sfx/husk_grind_2.wav",
+          "audio/sfx/husk_grind_3.wav"
+        ]
+      }
+    },
+    "walk_down": {
+      "sounds": {
+        "frames": [
+          0,
+          2
+        ],
+        "files": [
+          "audio/sfx/husk_grind_1.wav",
+          "audio/sfx/husk_grind_2.wav",
+          "audio/sfx/husk_grind_3.wav"
+        ]
+      }
+    },
+    "walk_up": {
+      "sounds": {
+        "frames": [
+          0,
+          2
+        ],
+        "files": [
+          "audio/sfx/husk_grind_1.wav",
+          "audio/sfx/husk_grind_2.wav",
+          "audio/sfx/husk_grind_3.wav"
+        ]
+      }
+    },
     "idle": {}
   }
 }

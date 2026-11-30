@@ -115,3 +115,28 @@ def halve(img: Image.Image, factor: int = 2) -> Image.Image:
             if len(solid) * 2 >= len(block):
                 out.putpixel((x, y), max(set(solid), key=solid.count))
     return out
+
+
+def creature_palette(img: Image.Image, n: int = 12) -> list[tuple[int, int, int]]:
+    """The n palette colours a reference image of a creature uses most. Snapping every frame of every
+    animation to just these keeps a creature's colours identical from frame to frame."""
+    from collections import Counter
+    counts = Counter(p[:3] for p in snap_perceptual(img).get_flattened_data() if p[3])
+    return [c for c, _ in counts.most_common(n)]
+
+
+def snap_to(img: Image.Image, colors: list[tuple[int, int, int]]) -> Image.Image:
+    """Map every opaque pixel to the nearest of `colors` by OKLab distance."""
+    labs = [(c, _oklab(c)) for c in colors]
+    memo: dict = {}
+    out = img.convert("RGBA").copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            if a:
+                if (r, g, b) not in memo:
+                    lab = _oklab((r, g, b))
+                    memo[(r, g, b)] = min(labs, key=lambda p: sum((u - v) ** 2 for u, v in zip(lab, p[1])))[0]
+                px[x, y] = memo[(r, g, b)] + (255,)
+    return out

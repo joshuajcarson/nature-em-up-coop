@@ -54,6 +54,33 @@ def idle_pose(phase: float) -> dict[int, tuple[float, float]]:
     return {k: (x, y - breathe if k in (0, 1, 2, 5, 15, 17) else y) for k, (x, y) in p.items()}
 
 
+# front view (facing the camera, walking down the screen): the person's right side is on the image's left
+FRONT = {0: (.5, .1), 1: (.5, .2), 2: (.41, .21), 5: (.59, .21), 8: (.45, .52), 11: (.55, .52),
+         14: (.48, .08), 15: (.52, .08), 16: (.45, .09), 17: (.55, .09)}
+
+
+def walk_front(phase: float, back: bool = False) -> dict[int, tuple[float, float]]:
+    """Walking toward (front) or away from (back) the camera: the stride shows as feet lifting in turn, with a
+    slight sway. The back view drops the face points (that is how pose models tell front from back) and
+    mirrors left and right, since we see the person's right side on the right."""
+    s = math.cos(phase * math.tau)
+    lift = math.sin(phase * math.tau)
+    sway = 0.012 * s
+    p = {k: (x + sway, y - 0.015 * (1 - abs(s))) for k, (x, y) in FRONT.items()}
+    for hip, knee, ankle, sign in ((8, 9, 10, 1), (11, 12, 13, -1)):
+        hx, hy = p[hip]
+        up = 0.05 * max(0.0, lift * sign)
+        p[knee] = (hx, hy + 0.21 - up)
+        p[ankle] = (hx, hy + 0.44 - 1.6 * up)
+    for sh, el, wr, sign in ((2, 3, 4, 1), (5, 6, 7, -1)):
+        sx, sy = p[sh]
+        p[el] = (sx - 0.02 * sign, sy + 0.15)
+        p[wr] = (sx - 0.03 * sign, sy + 0.29 - 0.03 * s * sign)
+    if back:
+        p = {k: (1 - x, y) for k, (x, y) in p.items() if k not in (0, 14, 15)}
+    return p
+
+
 def draw(poses: list[dict[int, tuple[float, float]]], width: int, height: int, rows: int = 1, figure: float = 0) -> Image.Image:
     """figure: wanted figure height in render pixels (0 = fill the cell); smaller figures sit on the cell's floor."""
     img = Image.new("RGB", (width, height), (0, 0, 0))
@@ -82,11 +109,17 @@ if __name__ == "__main__":
     ap.add_argument("--cell", default="24x32", help="frame size, the same as forge_generate.py --size")
     ap.add_argument("--figure", type=float, default=0, help="figure height in final pixels after --native shrinking (e.g. 36)")
     ap.add_argument("--grid", type=int, default=8, help="the --native factor the render will be shrunk by")
+    ap.add_argument("--facing", choices=["side", "front", "back"], default="side",
+                    help="side = facing right (mirror for left), front = walking down the screen, back = walking up")
     a = ap.parse_args()
     cols, rows = (int(n) for n in a.sheet.lower().split("x"))
     w, h = (int(n) for n in a.cell.lower().split("x"))
     width, height = sheet_dims(cols, rows, w, h)
-    make = walk_pose if a.kind == "walk" else idle_pose
+    if a.facing == "side":
+        make = walk_pose if a.kind == "walk" else idle_pose
+    else:  # idle from the front or back is the passing pose, breathing
+        back = a.facing == "back"
+        make = (lambda ph: walk_front(ph, back)) if a.kind == "walk" else (lambda ph: walk_front(0.25 + 0.03 * math.sin(ph * math.tau), back))
     n = cols * rows
     draw([make(f / n) for f in range(n)], width, height, rows, a.figure * a.grid).save(a.out)
     print(f"wrote {a.out} ({width}x{height})")
