@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2htiwrpvxvt"
-path="res://.godot/imported/idle.png-d49d9a9f70eed82abb074317aa738e7d.ctex"
+uid="uid://bg8ybo64f0f7s"
+path="res://.godot/imported/walk_right.png-610efa92cfef3964545516d9e8309b6f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/creatures/dust_husk/idle.png"
-dest_files=["res://.godot/imported/idle.png-d49d9a9f70eed82abb074317aa738e7d.ctex"]
+source_file="res://art/creatures/frostwraith/walk_right.png"
+dest_files=["res://.godot/imported/walk_right.png-610efa92cfef3964545516d9e8309b6f.ctex"]
 
 [params]
 

@@ -301,6 +301,7 @@ def read_creatures() -> list[dict]:
             frames = sheet["frames"] if isinstance(sheet["frames"], list) else list(sheet["frames"].values())
             c["anims"][tag] = {"src": f"{c['id']}/{tag}.png", "frames": frames,
                                "sounds": {**a["sounds"], "files": [f"../assets/{f}" for f in a["sounds"]["files"]]} if a.get("sounds") else None}
+        assert c["anims"], f"{cj}: list its animations under \"animations\" (tag: {{}} or {{sounds}})"
         out.append(c)
     return out
 

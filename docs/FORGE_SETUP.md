@@ -108,6 +108,14 @@ godot --path .
 
 A creature in progress lives in `art/creatures/<id>/`: a `creature.json` (name, area, status, notes, and which
 frames of which animation play which sounds) plus one sheet per animation (`<tag>.png` + `<tag>.json`, Aseprite format).
+Every creature has a `front` animation; walking creatures add `walk_right` and `walk_up` (see §5). The quickest route at this quality level is
+hand-drawn ASCII pixel art in `tools/art/draw_creature.py`, which writes `front.png` + `front.json`:
+
+```
+python tools/art/draw_creature.py dust_husk
+```
+
+Forge is on hold (see the top of this page); the Forge commands below are for reference only.
 
 ```
 python tools/art/pose.py walk pose.png --sheet 4x1 --cell 24x32   # or idle, or cast (wind up, reach, release, recover); --facing side|front|back
@@ -123,8 +131,13 @@ as backdrop, and the step sounds. After merging to `main` it is also on GitHub P
 | Asset | Size | Notes |
 |---|---|---|
 | Characters, enemies | 16×16, 2-frame sheet (32×16) | Feet on the bottom row, facing right/down |
+| Creatures (`art/creatures/<id>/`) | 16–24 px wide, up to ~32 tall | 4 frames per animation: `front` always; walkers add `walk_right` (left is a flip) and `walk_up` (back). Draw every view from the same body rows so they stay consistent |
 | Tiles | 16×16 cells in `art/generated/tiles.png` | Order is fixed; it must match the enum in `scripts/session/world.gd` |
 | Everything | palette only | `check_palette.py` must pass; `tools/check.sh` runs it |
+
+**Quality target: late NES / early SNES.** Few colours per sprite (about 4–8 from the palette), a 1 px ink
+outline, flat fills with at most one shade, no dithering or noise, readable in silhouette at 1×. Clean and
+chunky beats detailed: a stray pixel is a bug, a missing highlight is not.
 
 Downscaling a 1024 px render to 16 px loses detail. **Expect to hand-clean** in a pixel editor
 (Aseprite, LibreSprite, Pixelorama) using `art/palette.gpl`. Generation gets you a draft; the palette and grid keep it on-style.

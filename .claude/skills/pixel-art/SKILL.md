@@ -14,6 +14,7 @@ Deterministic, palette-safe by construction, fast to iterate, and one unified lo
 | What | Script | Output |
 |---|---|---|
 | Playable characters: four facings (right, mirrored for left; down; up), 4-frame walk and cast | `tools/art/pixel_character.py` (`CHARACTERS`) | `art/creatures/<class>/<tag>.png` + `.json` + `creature.json` |
+| Enemy creatures: `front` always, walkers add `walk_right` (left is a flip) and `walk_up` | `tools/art/draw_creature.py` (`python tools/art/draw_creature.py <id>`) | `art/creatures/<id>/` |
 | 2-frame 16x16 sprites (enemies, sprout), concept sprites, tiles | `tools/art/make_placeholder_art.py` (`SPRITES`, `CONCEPT_SPRITES`, `tiles()`) | `art/generated/`, `art/concept/` |
 
 Palette letters are `KEY` in `make_placeholder_art.py` (`k` ink, `f` skin, `p`/`m` fungus purple/mauve, `y`/`Y` sun,
@@ -31,6 +32,9 @@ Palette letters are `KEY` in `make_placeholder_art.py` (`k` ink, `f` skin, `p`/`
 4. Preview with `python tools/lab.py` (Creature Lab) or `python tools/screenshot.py out.png -- --autotest --seed=3 --bot_seconds=600`.
 
 ## Rules
+
+- Quality target: late NES / early SNES (docs/FORGE_SETUP.md §5): about 4-8 palette colours per sprite, 1 px ink
+  outline, flat fills with at most one shade, no dithering or noise.
 
 - Feet on the bottom row; a stopped character stands on frame 0, so frame 0 of a walk must read as standing.
 - Keep the body centred in the frame so `flip_h` mirrors cleanly.

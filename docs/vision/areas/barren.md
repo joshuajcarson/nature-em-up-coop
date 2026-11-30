@@ -52,7 +52,7 @@ machine to sink it.
 
 **Role:** the herder. **Look:** a broken-down scarecrow of burlap sacks and dry straw under a wide straw hat,
 patched together with farm scrap: one leg is a **rusted iron joint fitted on backwards**, so it walks with a
-lurching, dragging limp. **Sound:** that leg **grinds and clanks on every step** (built: `audio/sfx/husk_grind_*`),
+lurching, dragging limp. **Sound:** that leg **grinds and clanks as it limps** (built: `audio/sfx/husk_grind_*`),
 which also warns you a Husk is coming before it is on screen. **Pattern:** shambles toward you and **pushes you
 into firing lanes**; it is weak, but it makes you move where the machines want you. **Counter:** circle sideways
 to the lanes, never along them.

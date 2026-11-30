@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byydgy1chu3nv"
-path="res://.godot/imported/walk_down.png-4f7cf861b4fef38d61f55c461f4fe75f.ctex"
+uid="uid://djx7da5knraen"
+path="res://.godot/imported/walk_right.png-9364a5aee939bdcc13db14deed086f95.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/creatures/dust_husk/walk_down.png"
-dest_files=["res://.godot/imported/walk_down.png-4f7cf861b4fef38d61f55c461f4fe75f.ctex"]
+source_file="res://art/creatures/blightmoth/walk_right.png"
+dest_files=["res://.godot/imported/walk_right.png-9364a5aee939bdcc13db14deed086f95.ctex"]
 
 [params]
 

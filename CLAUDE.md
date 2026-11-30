@@ -12,7 +12,8 @@ don't start it or run `tools/art/forge_generate.py`, even for art requests (`doc
 - Nodes are built in code; avoid new `.tscn` files unless the editor genuinely helps (fewer merge conflicts).
 - Netcode is host-authoritative. Anything that changes game state goes through a host RPC in `session.gd`.
   Clients request; the host validates (trust boundary) and broadcasts. The world is rebuilt from the seed on every peer.
-- All new art is ASCII pixel art in `tools/art/pixel_character.py` (characters: four facings, walk, cast) or
+- All new art is ASCII pixel art in `tools/art/pixel_character.py` (characters: four facings, walk, cast),
+  `tools/art/draw_creature.py` (enemy creatures: `front`, plus `walk_right`/`walk_up` for walkers) or
   `tools/art/make_placeholder_art.py` (2-frame sprites, concept sprites, tiles), drawn with the palette letters in `KEY`.
   It must pass `tools/art/check_palette.py`; never edit `art/palette.json` in a feature change.
 - Test runs (`--bot_seconds`, `--e2e`) must never write the player's profile.
@@ -59,9 +60,11 @@ Update cadence, deliberately **not per PR** (extraction is the costliest routine
 ## Token budget
 
 The plan has a weekly limit, and every turn re-sends the whole conversation, so long sessions cost far more per step.
-- **One session per feature or PR.** After a merge, write a short hand-off (branch, next step) in the PR or
-  `docs/process/`, then start a fresh session instead of continuing.
-- Don't wait on CI in the session. Push, let the app's CI monitor wake you on failure, and merge when the user says so.
+- **One session per feature or PR.** When the PR is up, leave a short hand-off (branch, next step) as a PR comment
+  and stop. Don't start the next session yourself; the user starts it (keeps sessions flat, not nested).
+- **Auto-merge is standing permission for this repo.** Right after opening a PR, run `gh pr merge --auto --merge`.
+  A ruleset on `main` requires the `check` CI job, so GitHub merges only once CI passes. Never merge before CI
+  passes, and don't wait on CI in the session: the app's CI monitor wakes you on failure.
 - Look code up, don't dump it: `graphify query`, `grep -n`, `sed -n a,bp`. Never `cat` a whole `.gd` file or `tools/site/build.py`.
 - Trim long output (`| tail -30`); read an image only when a script can't decide (palette and frame checks first),
   preferably one contact sheet instead of several frames.

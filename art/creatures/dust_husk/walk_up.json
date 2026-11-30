@@ -5,48 +5,48 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 12,
-    "h": 36
+    "w": 16,
+    "h": 25
    },
    "duration": 167
   },
   {
    "filename": "walk_up 1",
    "frame": {
-    "x": 12,
+    "x": 16,
     "y": 0,
-    "w": 12,
-    "h": 36
+    "w": 16,
+    "h": 25
    },
    "duration": 167
   },
   {
    "filename": "walk_up 2",
    "frame": {
-    "x": 24,
+    "x": 32,
     "y": 0,
-    "w": 12,
-    "h": 36
+    "w": 16,
+    "h": 25
    },
    "duration": 167
   },
   {
    "filename": "walk_up 3",
    "frame": {
-    "x": 36,
+    "x": 48,
     "y": 0,
-    "w": 12,
-    "h": 36
+    "w": 16,
+    "h": 25
    },
    "duration": 167
   }
  ],
  "meta": {
-  "app": "tools/art/forge_generate.py",
+  "app": "tools/art/draw_creature.py",
   "image": "walk_up.png",
   "size": {
-   "w": 48,
-   "h": 36
+   "w": 64,
+   "h": 25
   },
   "frameTags": [
    {

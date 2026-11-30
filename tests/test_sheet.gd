@@ -25,7 +25,7 @@ func _init() -> void:
 		"frame regions": (sf.get_frame_texture("walk", 2) as AtlasTexture).region == Rect2(48, 0, 24, 32),
 		"durations kept": is_equal_approx(sf.get_animation_speed("walk"), 10.0) and is_equal_approx(sf.get_frame_duration("walk", 3), 2.0),
 		"hash frames, no tags -> default": plain.has_animation("default") and plain.get_frame_count("default") == 2,
-		"dust husk creature loads": _husk_ok(),
+		"every enemy creature loads": _creatures_ok(),
 		"every class has facing + cast sheets": _classes_ok(),
 	}
 	var failed := checks.keys().filter(func(k): return not checks[k])
@@ -33,16 +33,23 @@ func _init() -> void:
 	quit(0 if failed.is_empty() else 1)
 
 
-func _husk_ok() -> bool:
-	var tags := ["walk_right", "walk_down", "walk_up", "idle"]
-	var husk: SpriteFrames = Sheet.load_creature("res://art/creatures/dust_husk", tags)
-	if husk == null:
-		return false
-	for t in tags:
-		if not husk.has_animation(t) or husk.get_frame_count(t) != 4:
+func _creatures_ok() -> bool:
+	var tags := ["front", "walk_right", "walk_up"]
+	var folders: Dictionary = preload("res://scripts/session/enemy.gd").CREATURES
+	for kind in Roster.POLLUTION.values().map(func(p): return p.enemy):
+		if not folders.has(kind):
 			return false
-	var h := husk.get_frame_texture("idle", 0).get_height()
-	return h > 20 and h < 48 and Sheet.load_creature("res://art/creatures/dust_husk", ["nope"]) == null
+	for path in folders.values():
+		var sf: SpriteFrames = Sheet.load_creature(path, tags)
+		if sf == null:
+			return false
+		for t in tags:
+			if not sf.has_animation(t) or sf.get_frame_count(t) != 4:
+				return false
+		var h := sf.get_frame_texture("front", 0).get_height()
+		if h < 8 or h > 48:
+			return false
+	return Sheet.load_creature("res://art/creatures/dust_husk", ["nope"]) == null
 
 
 func _classes_ok() -> bool:
