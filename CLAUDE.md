@@ -2,7 +2,7 @@
 
 Godot 4.5 GDScript project. Read [README.md](README.md) for layout and commands, and
 [docs/DESIGN.md](docs/DESIGN.md) for what the game is. Local Godot on the maintainer's machine:
-`C:\bench\Godot\Godot_v4.5.1-stable_mono_win64_console.exe` (export it as `GODOT` for the tools).
+`C:\bench\Godot\Godot_v4.5.1-stable_mono_win64_console.exe` (set as `GODOT` in `.claude/settings.json`; export it yourself outside Claude Code).
 Local Forge for art generation: `C:\bench\image-gen` (or set `FORGE_HOME`). Use the `forge` skill
 (`python tools/forge.py status|start|stop`) and stop Forge when an art session ends, since the GPU has 8 GB.
 
@@ -37,21 +37,35 @@ of the GitHub Pages site (`tools/site/build.py`, deployed by `.github/workflows/
   message's last paragraph (git ignores trailers anywhere else), right above `Co-Authored-By:`.
 - Every class and every area type (`POLLUTION`) in `scripts/roster.gd` needs a vision page; `tools/check.sh` fails otherwise.
 - Every area has a signature threat that warns before it hurts and that cleansing weakens (`docs/vision/README.md`).
-- At the end of a PR, run `python tools/site/build.py --sync` (rewrites the pages' "Built in" commit lists) before
-  the graphify update, so the graph's vision nodes reference those commits.
+- At the end of a PR, run `python tools/site/build.py --sync` (rewrites the pages' "Built in" commit lists), and
+  before any graphify update, so the graph's vision nodes reference those commits.
 
 ## Knowledge graph (graphify)
 
 The graph lives in `graphify-out/` (`GRAPH_REPORT.md`, `graph.json`, `graph.html`; committed).
 Use it first for architecture questions (`graphify query "..."`).
 
-Update cadence, deliberately **not per commit**:
-- **End of each feature branch / PR:** run `/graphify . --update` (incremental; only changed files are re-extracted) and commit `graphify-out/` with the PR.
-- **After big design/doc changes, or weekly at most:** full `/graphify .` rebuild.
+Update cadence, deliberately **not per PR** (extraction is the costliest routine step):
+- **Weekly, or before an architecture question the graph can't answer:** run `/graphify . --update` (incremental)
+  and commit `graphify-out/` on its own branch.
+- **After big design/doc changes, at most monthly:** full `/graphify .` rebuild.
+- Dispatch graphify's semantic-extraction subagents with `model: "sonnet"`; extraction doesn't need Opus.
 - Skip it for typo, tuning-only, or art-only changes.
 - **Gotcha:** graphify's detector does not recognise GDScript (`.gd`) and has no AST for it. After its detect step,
   append `scripts/**/*.gd` to the *document* list (semantic extraction) and drop the sprite PNGs from *image*, or the
   game code is missing from the graph. The no-LLM `graphify update .` only refreshes the Python tools.
+
+## Token budget
+
+The plan has a weekly limit, and every turn re-sends the whole conversation, so long sessions cost far more per step.
+- **One session per feature or PR.** After a merge, write a short hand-off (branch, next step) in the PR or
+  `docs/process/`, then start a fresh session instead of continuing.
+- Don't wait on CI in the session. Push, let the app's CI monitor wake you on failure, and merge when the user says so.
+- Look code up, don't dump it: `graphify query`, `grep -n`, `sed -n a,bp`. Never `cat` a whole `.gd` file or `tools/site/build.py`.
+- Trim long output (`| tail -30`); read an image only when a script can't decide (palette and frame checks first),
+  preferably one contact sheet instead of several frames.
+- Routine work (tuning, art loops, doc edits, reviews) runs well on Sonnet or lower effort; keep Opus for netcode
+  and architecture.
 
 ## Retro and process sessions
 
