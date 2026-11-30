@@ -119,7 +119,7 @@ func show_results(r: Dictionary, lines: Array) -> void:
 
 class Minimap extends Control:
 	const TILE_COLORS := [  # one per world.gd tile enum value, same order
-		"soil", "soil", "leaf", "leaf_light", "water", "leaf_dark", "grey", "toxic", "blight", "frost", "sand", "lime"]
+		"soil", "soil", "leaf", "leaf_light", "water", "leaf_dark", "grey", "toxic", "blight", "frost", "sand", "lime", "leaf_dark"]
 	const ZOOM := 2.0 / 3.0  # screen pixels per tile: keeps the 108x72 map as small as the old 72x48 one
 	var session
 	var _img: Image

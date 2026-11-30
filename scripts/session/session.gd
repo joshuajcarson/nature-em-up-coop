@@ -45,7 +45,8 @@ var _site_check_t := 0.0
 var _cleared_types := {}
 var _bot_deadline := 0.0
 var _pending := {}   # peer -> {at, dir}: special waiting for a charged partner
-var _shells := []    # {pos, left}: mortar shells in the air
+var _shells := []    # {pos, dir, left, kind, site, id}: area attacks warning on the ground (_telegraph, _land)
+var _hedges := []    # {i, left}: Hedge Crawler thorn cells still standing
 var _marked := {}    # peer -> seconds left on a Spotter Drone mark
 
 
@@ -295,6 +296,8 @@ func _resolve(classes: Array, ab: Dictionary, pos: Vector2, dir: Vector2, scorer
 			if e.hp <= 0.0:
 				score += int(Roster.SCORE["elite_kill" if e.elite else "kill"] * cm)
 				_enemy_dead.rpc(e.id)
+				if Roster.MOVES.get(e.kind, {}).has("burst") and not _shells.any(func(sh): return sh.id == e.id):
+					_telegraph(e, Roster.MOVES[e.kind], null, Roster.MOVES[e.kind].burst)  # a Spore Bloater pops even when killed
 	var gained := enemy_hits + (1 if res.hits > 0 else 0)
 	if gained > 0:
 		for id in scorers:
@@ -374,27 +377,38 @@ func _enemy_ai(delta: float) -> void:
 		sh.left -= delta
 		if sh.left <= 0.0:
 			_shells.erase(sh)
-			for p in players.values():
-				if not p.dead and p.position.distance_to(sh.pos) <= Roster.MOVES.mortar_pit.radius:
-					_damage_player(p.peer_id, Roster.MOVES.mortar_pit.damage)
+			_land(sh)
 	for id in _marked:
 		_marked[id] -= delta
+	for h in _hedges.duplicate():
+		h.left -= delta
+		if h.left <= 0.0:
+			_hedges.erase(h)
+			_hedge.rpc(h.i, false)
 	for e in enemies.values():
 		e.hit_cd -= delta
 		e.move_cd -= delta
+		var m: Dictionary = Roster.MOVES.get(e.kind, {})
 		if e.still():
-			_mortar(e)
+			_still(e, m)
 			continue
 		if e.kind == "spotter_drone":
 			_drone(e, delta)
 			continue
-		var m: Dictionary = Roster.MOVES.get(e.kind, {})
-		if e.swoop_t > 0.0:  # Blight Moth mid-dash: a straight line, hitting whoever is in it
+		if e.latched:
+			_latch(e, m, delta)
+			continue
+		if e.swoop_t > 0.0:  # Blight Moth / Rad Tick mid-dash: a straight line, hitting whoever is in it
 			e.swoop_t -= delta
-			e.position += e.swoop_dir * m.speed * delta
+			e.position += e.swoop_dir * m.dash * delta
 			for p in players.values():
 				if e.hit_cd <= 0.0 and not p.dead and p.position.distance_to(e.position) < _reach(e):
 					e.hit_cd = Roster.ENEMY_HIT_COOLDOWN
+					if m.has("latch_time"):  # a Rad Tick latches on instead
+						e.latched = p.peer_id
+						e.latch_t = m.latch_time
+						e.swoop_t = 0.0
+						break
 					_damage_player(p.peer_id, _damage(e))
 			continue
 		if e.windup > 0.0:  # stands still while the attack animation warns
@@ -427,14 +441,21 @@ func _enemy_ai(delta: float) -> void:
 			e.position.y += step.y
 		if m.has("trail"):
 			_trail(e, delta, m.trail)
+		if m.has("hedge"):
+			_grow_hedge(e, delta, m, dir)
 		if not target:
 			continue
 		var dist: float = e.position.distance_to(target.position)
-		if e.kind == "blightmoth":
+		if m.has("dash"):  # swoopers: stop, pulse, then dash in a line
 			if e.move_cd <= 0.0 and dist < m.range:
 				e.windup = m.windup
 				e.swoop_dir = dir
 				_enemy_attack.rpc(e.id, dir, m.windup)
+		elif m.has("blast"):  # area attackers: stand and wind up while the ground warns, then it lands (_land)
+			if e.move_cd <= 0.0 and dist < m.range:
+				e.move_cd = m.cooldown + m.windup
+				e.windup = m.windup
+				_telegraph(e, m, target, m.windup)
 		elif e.hit_cd <= 0.0 and dist < _reach(e):
 			e.windup = Roster.ATTACK_WINDUP
 			e.strike_at = target.peer_id
@@ -450,11 +471,14 @@ func _damage(e) -> float:
 	return Roster.CONTACT_DAMAGE * (Roster.ELITE.damage if e.elite else 1.0)
 
 
-## The wind-up ended: the Blight Moth dashes; the rest hit if the target stayed close, each with its own effect.
+## The wind-up ended: swoopers dash; area attackers already queued their blast; the rest hit if the target stayed close.
 func _strike(e) -> void:
-	if e.kind == "blightmoth":
-		e.swoop_t = Roster.MOVES.blightmoth.time
-		e.move_cd = Roster.MOVES.blightmoth.cooldown
+	var m: Dictionary = Roster.MOVES.get(e.kind, {})
+	if m.has("dash"):
+		e.swoop_t = m.time
+		e.move_cd = m.cooldown
+		return
+	if m.has("blast"):
 		return
 	var p = players.get(e.strike_at)
 	if p == null or p.dead or p.position.distance_to(e.position) > _reach(e) * Roster.DODGE_SLACK:
@@ -475,23 +499,91 @@ func _trail(e, delta: float, every: float) -> void:
 		_repolluted.rpc(i)
 
 
-## Mortar Pit: lobs a shell at the nearest player in range (red circle where they stand); sinks once its tile is cleansed.
-func _mortar(e) -> void:
-	var m: Dictionary = Roster.MOVES[e.kind]
-	if not world.is_polluted(world.cell_at(e.position)):
+## Hedge Crawler: grows a short-lived thorn hedge behind it, on cleansed ground of its own site.
+func _grow_hedge(e, delta: float, m: Dictionary, dir: Vector2) -> void:
+	e.trail_t -= delta
+	if e.trail_t > 0.0 or dir == Vector2.ZERO:
+		return
+	e.trail_t = m.hedge
+	var i := world.cell_at(e.position - dir.normalized() * World.T)
+	if i < 0 or world.site_of[i] != e.site or world.is_polluted(i) or world.cells[i] in World.BLOCKING:
+		return
+	for p in players.values():
+		if world.cell_at(p.position) == i:
+			return
+	_hedges.append({"i": i, "left": m.hedge_life})
+	_hedge.rpc(i, true)
+
+
+## Rad Tick riding a player: radiation every second until it falls off, or a dash outruns its grip.
+func _latch(e, m: Dictionary, delta: float) -> void:
+	var p = players.get(e.latched)
+	e.latch_t -= delta
+	if p == null or p.dead or e.latch_t <= 0.0 or p.position.distance_to(e.position) > m.shake:
+		e.latched = 0
+		e.move_cd = m.cooldown
+		return
+	e.position = e.position.move_toward(p.position + Vector2(0, -4), m.cling * delta)
+	if e.hit_cd <= 0.0:
+		e.hit_cd = 1.0
+		_damage_player(p.peer_id, m.latch_damage)
+
+
+## Vats and war machines never move. Machines sink once the tile under them is cleansed.
+func _still(e, m: Dictionary) -> void:
+	if m.get("sinks", false) and not world.is_polluted(world.cell_at(e.position)):
 		_enemy_dead.rpc(e.id)
 		return
 	if e.hit_cd > 0.0:
 		return
 	var target = _nearest(e.position, m.range)
-	if target:
-		var k: float = Roster.MOVES.spotter_drone.charge if _marked.get(target.peer_id, 0.0) > 0.0 else 1.0
-		e.hit_cd = m.cooldown * k
-		_shells.append({"pos": target.position, "left": m.windup * k})
-		_shell.rpc(e.id, target.position, m.windup * k)
+	if target == null:
+		return
+	var k: float = Roster.MOVES.spotter_drone.charge if m.get("sinks", false) and _marked.get(target.peer_id, 0.0) > 0.0 else 1.0
+	e.hit_cd = m.cooldown * k
+	_telegraph(e, m, target, m.windup * k)
 
 
-## Spotter Drone: hovers out of reach of the nearest player and marks them, so Mortar Pits fire at them faster.
+## An area attack: every peer sees its shape warn on the ground for `time`, then _land resolves it.
+## `target` null: centred on the creature (a Spore Bloater's death burst).
+func _telegraph(e, m: Dictionary, target, time: float) -> void:
+	var dir: Vector2 = e.position.direction_to(target.position) if target else Vector2.DOWN
+	var pos: Vector2 = target.position if target and m.get("aim", false) else e.position
+	_shells.append({"pos": pos, "dir": dir, "left": time, "kind": e.kind, "site": e.site, "id": e.id})
+	var fx := {"shape": "telegraph", "style": m.blast, "color": m.color, "duration": time,
+		"radius": m.get("radius", 0.0), "length": m.get("length", 0.0), "width": m.get("width", 0.0), "angle": m.get("angle", 0.0)}
+	_shell.rpc(e.id if enemies.has(e.id) else -1, fx, pos, dir)
+
+
+func _land(sh: Dictionary) -> void:
+	var m: Dictionary = Roster.MOVES[sh.kind]
+	for p in players.values():
+		if not p.dead and _in_blast(m, sh, p.position):
+			_damage_player(p.peer_id, m.damage)
+			if m.has("shove"):
+				_struck.rpc(p.peer_id, sh.kind, sh.pos.direction_to(p.position))
+	if m.get("repollute", false) and not world.sites[sh.site].done:  # the splash turns cleansed ground back to sludge
+		var r := ceili(m.radius / World.T)
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var i := world.cell_at(sh.pos + Vector2(dx, dy) * World.T)
+				if i >= 0 and Vector2(dx, dy).length() * World.T <= m.radius and world.site_of[i] == sh.site \
+						and not world.is_polluted(i) and world.cells[i] != World.HEDGE:
+					_repolluted.rpc(i)
+	if m.get("pops", false) and enemies.has(sh.id):  # spent: the Spore Bloater bursts, the Mine is gone
+		_enemy_dead.rpc(sh.id)
+
+
+func _in_blast(m: Dictionary, sh: Dictionary, p: Vector2) -> bool:
+	match m.blast:
+		"line":
+			return Geometry2D.get_closest_point_to_segment(p, sh.pos, sh.pos + sh.dir * m.length).distance_to(p) <= m.width
+		"cone":
+			return sh.pos.distance_to(p) <= m.radius and absf(sh.dir.angle_to(p - sh.pos)) <= deg_to_rad(m.angle / 2)
+	return sh.pos.distance_to(p) <= m.radius
+
+
+## Spotter Drone: hovers out of reach of the nearest player and marks them, so machines fire at them faster.
 func _drone(e, delta: float) -> void:
 	var m: Dictionary = Roster.MOVES[e.kind]
 	e.mark_cd -= delta
@@ -546,13 +638,18 @@ func _enemy_attack(id: int, dir: Vector2, time: float) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _shell(id: int, pos: Vector2, time: float) -> void:
+func _shell(id: int, fx: Dictionary, pos: Vector2, dir: Vector2) -> void:
 	if enemies.has(id):
-		enemies[id].attack(Vector2.DOWN, time)
+		enemies[id].attack(dir, fx.duration)
 	var f := Fx.new()
-	f.setup({"shape": "telegraph", "color": "red", "radius": Roster.MOVES.mortar_pit.radius, "duration": time}, pos, Vector2.DOWN)
+	f.setup(fx, pos, dir)
 	add_child(f)
 	f.z_index = -5  # on the ground: over the world, under everyone
+
+
+@rpc("authority", "call_local", "reliable")
+func _hedge(i: int, on: bool) -> void:
+	world.apply_hedge(i, on)
 
 
 @rpc("authority", "call_local", "reliable")

@@ -29,6 +29,8 @@ var swoop_t := 0.0
 var swoop_dir := Vector2.ZERO
 var trail_t := 0.0
 var mark_cd := 0.0
+var latched := 0             # Rad Tick: the peer it rides
+var latch_t := 0.0
 var _mark_on: Node2D        # player the Spotter Drone's beam is on (every peer)
 var _mark_t := 0.0
 
@@ -127,6 +129,10 @@ func _process(delta: float) -> void:
 	if not multiplayer.is_server():
 		position = position.lerp(target_pos, minf(1.0, delta * 12.0))
 	_attack_t -= delta
+	if kind == "mine" and _body:  # half-buried: only a faint dot until someone is close, or it blinks
+		var near: bool = _attack_t > 0.0 or get_parent().players.values().any(
+				func(p): return p.position.distance_to(position) < Roster.MOVES.mine.reveal)
+		_body.modulate.a = 1.0 if near else 0.25
 	if _body:
 		if _attack_t <= 0.0:  # the attack plays its own animation
 			_animate_body(position - _last_pos)

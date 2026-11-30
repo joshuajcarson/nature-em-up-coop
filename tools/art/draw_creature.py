@@ -486,8 +486,341 @@ def frostwraith() -> dict[str, list[Image.Image]]:
                         {"i": "w", "c": "i"})  # the chill: it frosts white
 
 
+
+def stack(top: list[str], legs: list[str], w: int, h: int, up: int = 0) -> Image.Image:
+    """Body over legs, feet on the bottom row; `up` lifts the body (the gap above the legs is filled)."""
+    f = grid(legs, w, h, h - len(legs))
+    y = h - len(legs) - len(top) - up
+    f.alpha_composite(grid(top, w, h, y))
+    for k in range(up):
+        f.alpha_composite(grid(top[-1:], w, h, y + len(top) + k))
+    return f
+
+
+def mirror(rows: list[str]) -> list[str]:
+    return [r[::-1] for r in rows]
+
+
+# --- Leaking vat: a squat grey vat with orange hazard bands and a green dribble; it pulses, then surges ---
+VAT = lines("""
+.....kkkkkkkkkk.....
+....kxxxxxxxxxxk....
+...kkkkkkkkkkkkkk...
+...kEeeeeeeeeeeEk...
+...kooEoooEoooEok...
+...kEeeegeeeeeeEk...
+...kEeeegeeeeeeEk...
+...kooEogoEoooEok...
+...kEeeegeeeeeeEk...
+...kEeeeegeeeeeEk...
+...kkkkkkgkkkkkkk...
+""")
+VAT_PUDDLE = {0: ["......ddggdd........"], 1: [".....dddgggddd......"], 2: [".....dddgggddd......"],
+              3: ["..ddddgglggdddd.....", "....ddd.....ddd....."]}
+VAT_BUBBLES = lines("""
+......g..l..g.......
+........lgl.........
+""")
+
+
+def vat() -> dict[str, list[Image.Image]]:
+    frames = []
+    for i in range(4):
+        body = [r.replace("o", "l") for r in VAT] if i == 3 else VAT  # the surge: its bands glow
+        f = grid(body, 20, 15, 2)
+        f.alpha_composite(grid(VAT_PUDDLE[i], 20, 15, 13))
+        if i == 2:  # the warning: bubbles boil out of the lid
+            f.alpha_composite(grid(VAT_BUBBLES, 20, 15, 0))
+        frames.append(f)
+    return {"front": frames}
+
+
+# --- Drum Slinger: a big dark sludge creature holding a dented drum overhead; the drum bobs as it crawls ---
+SLING_DRUM = lines("""
+....kkkkkkkk....
+...keoeoeoeok...
+...kEEEEEEEEk...
+...kEEEgEEEEk...
+....kkkkkkkk....
+....kd....dk....
+""")
+SLING_FRONT = lines("""
+...kkkkkkkkkk...
+..kddddddddddk..
+.kddgddddddgddk.
+.kdwkddddddwkdk.
+.kddddddddddddk.
+kddddgddddgddddk
+kdgddddddddddgdk
+.kkkkkkkkkkkkkk.
+""")
+SLING_SIDE = lines("""
+....kkkkkkkkk...
+..kkddddddddk...
+.kdddgdddddddk..
+.kddddddddwkdk..
+.kdddddddddddk..
+kddgdddddddddddk
+kddddddddddgdddk
+.kkkkkkkkkkkkkk.
+""")
+SLING_BACK = SLING_FRONT[:3] + [".kddddddddddddk."] + SLING_FRONT[4:]
+
+
+def slinger_walk(body: list[str]) -> list[Image.Image]:
+    """Rest, stretch, rest, squash, with the drum riding on top."""
+    stretch, squash = body[:3] + body[2:], body[:2] + body[3:]
+    return [grid(SLING_DRUM + b, 16, 16, 16 - len(SLING_DRUM) - len(b)) for b in (body, stretch, body, squash)]
+
+
+def drum_slinger() -> dict[str, list[Image.Image]]:
+    return with_attacks({"front": slinger_walk(SLING_FRONT), "walk_right": slinger_walk(SLING_SIDE),
+                         "walk_up": slinger_walk(SLING_BACK)}, {"d": "g", "E": "l"})  # the throw: drum and body glow
+
+
+# --- Spore Bloater: a fat, spotted pink pod on stubby legs; it waddles, and swells pink before it pops ---
+BLOAT_FRONT = lines("""
+......kkkk......
+....kkbbbbkk....
+...kbbPbbbbbk...
+..kbbbbbbbPbbk..
+..kbPbwkbbwkbk..
+.kbbbbbbbbbbbbk.
+.kbPbbbbbbbbPbk.
+.kbbbbbPbbbbbbk.
+..kbbbbbbbbbbk..
+...kkkkkkkkkk...
+""")
+BLOAT_SIDE = BLOAT_FRONT[:4] + ["..kbbbbbPbwkbk.."] + BLOAT_FRONT[5:]
+BLOAT_BACK = BLOAT_FRONT[:4] + ["..kbPbbbbbbbbk.."] + BLOAT_FRONT[5:]
+BLOAT_LEGS = [["...kbk....kbk...", "...kkk....kkk..."], ["...kbk....kbk...", "..........kkk..."],
+              ["...kbk....kbk...", "...kkk....kkk..."], ["...kbk....kbk...", "...kkk.........."]]
+BLOAT_SIDE_LEGS = [["....kbk.kbk.....", "....kkk.kkk....."], ["....kbk..kbk....", "....kkk..kkk...."]] * 2
+
+
+def waddle(body: list[str], legs: list[list[str]]) -> list[Image.Image]:
+    """The body sways a pixel toward the planted foot and lifts on the step frames."""
+    sway = (0, 1, 0, -1)
+    return [stack([shift(r, sway[i]) for r in body], leg, 16, 13, i % 2) for i, leg in enumerate(legs)]
+
+
+def spore_bloater() -> dict[str, list[Image.Image]]:
+    return with_attacks({"front": waddle(BLOAT_FRONT, BLOAT_LEGS), "walk_right": waddle(BLOAT_SIDE, BLOAT_SIDE_LEGS),
+                         "walk_up": waddle(BLOAT_BACK, BLOAT_LEGS)}, {"b": "P", "P": "w"})  # the swell before the pop
+
+
+# --- Hedge Crawler: a creeping thorn bush with pink barbs and root feet ---
+HEDGE_FRONT = lines("""
+....k.k..k.k....
+...kPkLkkLkPk...
+..kLLLLLLLLLLk..
+.kLLPLLLLLLPLLk.
+.kLLwkLLLLwkLLk.
+PkLLLLLLLLLLLLkP
+.kLLPLLLLLLPLLk.
+..kkLkkkkkkLkk..
+..LLk......kLL..
+""")
+HEDGE_SIDE = HEDGE_FRONT[:4] + [".kLLPLLLLLLwkLk."] + HEDGE_FRONT[5:]
+HEDGE_BACK = HEDGE_FRONT[:4] + [".kLLLLLLLLLLLLk."] + HEDGE_FRONT[5:]
+
+
+def hedge_crawler() -> dict[str, list[Image.Image]]:
+    return with_attacks({"front": crawl(HEDGE_FRONT), "walk_right": crawl(HEDGE_SIDE), "walk_up": crawl(HEDGE_BACK)},
+                        {"L": "G", "P": "w"})  # the lash: fresh green and bright barbs
+
+
+# --- Rad Tick: a fingernail-sized teal bug; it hops, and glows brighter before it leaps ---
+TICK_FRONT = lines("""
+..k......k..
+...k....k...
+..kkkkkkkk..
+.kttttttttk.
+kttwkttwkttk
+kttttttttttk
+.kttttttttk.
+""")
+TICK_SIDE = lines("""
+........k...
+.......k....
+..kkkkkkk...
+.ktttttttk..
+ktttttttwkk.
+kttttttttttk
+.kttttttttk.
+""")
+TICK_BACK = TICK_FRONT[:4] + ["kttttttttttk"] + TICK_FRONT[5:]
+TICK_LEGS = ["k.k.k..k.k.k", ".k.k.kk.k.k."]
+TICK_SIDE_LEGS = [".k.k.k.k.k..", "k.k.k.k.k..."]
+
+
+def hop(body: list[str], legs: list[str]) -> list[Image.Image]:
+    """Scuttle on alternate legs; the body hops a pixel on frame 1."""
+    return [stack(body, [legs[i % 2]], 12, 9, 1 if i == 1 else 0) for i in range(4)]
+
+
+def rad_tick() -> dict[str, list[Image.Image]]:
+    return with_attacks({"front": hop(TICK_FRONT, TICK_LEGS), "walk_right": hop(TICK_SIDE, TICK_SIDE_LEGS),
+                         "walk_up": hop(TICK_BACK, TICK_LEGS)}, {"t": "i"})  # glows brighter before the leap
+
+
+# --- Fallout Hulk: a hulking figure in ash-caked armour with a glowing teal core; heavy, stomping steps ---
+HULK_FRONT = lines("""
+.....kkkkkkkkkk.....
+....khhhhhhhhhhk....
+....khkkhhhhkkhk....
+....khtthhhhtthk....
+....khhhhhhhhhhk....
+..kkkkkkkkkkkkkkkk..
+.khhheeeeeeeeeehhhk.
+.khhheeeettteeehhhk.
+.khhheeeetwteeehhhk.
+.khhheeeettteeehhhk.
+.khhkeeeeeeeeeekhhk.
+.kkk.keeeeeeeeek.kkk
+....kEEEEEEEEEEk....
+""")
+HULK_BACK = HULK_FRONT[:2] + ["....khhhhhhhhhhk...."] * 2 + HULK_FRONT[4:7] + \
+    [".khhheeeeeeeeeehhhk."] * 3 + HULK_FRONT[10:]
+HULK_SIDE = lines("""
+......kkkkkkkk......
+.....khhhhhhhhk.....
+.....khhhhhkkhk.....
+.....khhhhhhtthk....
+.....khhhhhhhhk.....
+....kkkkkkkkkkkk....
+...khhheeeeeteek....
+...khhheeeeettek....
+...khhheeeeeteek....
+...khhkeeeeeeeek....
+...kkk.keeeeeek.....
+......kEEEEEEk......
+......kEEEEEEk......
+""")
+HULK_LEGS = [lines(s) for s in ("""
+....keeek..keeek....
+....keeek..keeek....
+....kEEEk..kEEEk....
+...kkkkkk..kkkkkk...
+""", """
+....keeek..keeek....
+....kEEEk..keeek....
+...kkkkkk..kEEEk....
+...........kkkkkk...
+""")]
+HULK_LEGS.append(HULK_LEGS[0])
+HULK_LEGS.append(mirror(HULK_LEGS[1]))
+HULK_SIDE_LEGS = [lines(s) for s in ("""
+......keekkeek......
+......keekkeek......
+......kEEkkEEk......
+.....kkkkkkkkkk.....
+""", """
+......keek.keek.....
+.....keek...keek....
+.....kEEk...kEEk....
+....kkkkk...kkkkk...
+""")] * 2
+
+
+def hulk_walk(top: list[str], legs: list[list[str]]) -> list[Image.Image]:
+    return [stack(top, leg, 20, 18, 0 if i % 2 else 1) for i, leg in enumerate(legs)]
+
+
+def fallout_hulk() -> dict[str, list[Image.Image]]:
+    return with_attacks({"front": hulk_walk(HULK_FRONT, HULK_LEGS), "walk_right": hulk_walk(HULK_SIDE, HULK_SIDE_LEGS),
+                         "walk_up": hulk_walk(HULK_BACK, [mirror(leg) for leg in HULK_LEGS])},
+                        {"t": "w", "h": "t"})  # the stomp: its armour flushes teal from the core
+
+
+# --- Sweep gun: a turret on a plinth; a red light, then the barrel flashes as the beam fires ---
+SWEEP = lines("""
+........kkkkkkkk........
+.......keeeeeeeek.......
+.......keEEEEEEek.......
+.......keEEEEEEekkkkkkkk
+.......keEEEEEEeeeeeeeek
+.......keEEEEEEekkkkkkkk
+.......keeeeeeeek.......
+......kkkkkkkkkkkk......
+.....kEEEEEEEEEEEEk.....
+....kEEEEEEEEEEEEEEk....
+....kkkkkkkkkkkkkkkk....
+""")
+
+
+def sweep_gun() -> dict[str, list[Image.Image]]:
+    frames = []
+    for i in range(4):
+        rows = list(SWEEP)
+        if i == 1:  # the warning light
+            rows[2] = ".......keEErrEEek......."
+        if i == 2:  # firing: the barrel glows and flashes at the muzzle
+            rows[3:6] = [".......keEEEEEEekkkkkkky", ".......keEEEEEEeYYYYYYYy", ".......keEEEEEEekkkkkkky"]
+        f = grid(rows, 24, 14, 3)
+        if i == 3:  # smoke
+            f.alpha_composite(grid(["....................h.h.", ".....................h.."], 24, 14, 1))
+        frames.append(f)
+    return {"front": frames}
+
+
+# --- Flame tractor: an orange farm tractor with a flame nozzle bolted to the front; treads roll as it drives ---
+TRACTOR_FRONT = lines("""
+......kkkkkkkk......
+......kEccccEk......
+......kEccccEk......
+..kkkkkkkkkkkkkkkk..
+.kEEkoooooooookEEk..
+.kEEkoooooooookEEk..
+.kEEkoyoooooyokEEk..
+.kEEkoooooooookEEk..
+.kkkkkkkkekkkkkkkk..
+........kek.........
+........kyk.........
+""")
+TRACTOR_BACK = ["........kk..........", "........kk.........."] + TRACTOR_FRONT[:6] + \
+    [".kEEkorooooorokEEk..", TRACTOR_FRONT[7], ".kkkkkkkkkkkkkkkkk.."]
+TRACTOR_SIDE = lines("""
+....kkkkkkk.........
+....kEcccEk.........
+....kEcccEk.........
+..kkkkkkkkkkkkkkk...
+..kooooooooooooook..
+..kooooooooooooyok..
+..kooooooooooooookkk
+..kkkkkkkkkkkkkkkk..
+.kEEEEk....kEEEk....
+.kEkkEk....kEkEk....
+.kEEEEk....kEEEk....
+..kkkk......kkk.....
+""")
+TRACTOR_SPOKES = (".kEkkEk....kEkEk....", ".kkEEkk....kkEkk....")
+
+
+def treads(rows: list[str], i: int) -> list[str]:
+    """Tread stripes that roll a row per frame: the wheels' pixels on alternate rows go dark."""
+    return ["".join("k" if (y + i) % 2 == 0 and x in (2, 3, 15, 16) and ch == "E" else ch for x, ch in enumerate(r))
+            for y, r in enumerate(rows)]
+
+
+def flame_tractor() -> dict[str, list[Image.Image]]:
+    side = [grid(TRACTOR_SIDE[:9] + [TRACTOR_SPOKES[i % 2]] + TRACTOR_SIDE[10:], 20, 13, 1) for i in range(4)]
+    return with_attacks({"front": [grid(treads(TRACTOR_FRONT, i), 20, 13, 2) for i in range(4)], "walk_right": side,
+                         "walk_up": [grid(treads(TRACTOR_BACK, i), 20, 13, 2) for i in range(4)]},
+                        {"o": "y", "y": "w"})  # it flares before the burst
+
+
+# --- Mine: a small grey dome half-buried in the dirt; its light blinks when you step near ---
+def mine() -> dict[str, list[Image.Image]]:
+    return {"front": [grid(["....kk....", f"...k{light}k...", ".kkkkkkkk.", "keeeeeeeek", "kaaaaaaaak"], 10, 8, 3)
+                      for light in ("EE", "rr", "EE", "yy")]}
+
+
 CREATURES = {"dust_husk": (husk, 6), "sludgeling": (sludgeling, 5), "blightmoth": (blightmoth, 10),
-             "frostwraith": (frostwraith, 6), "spotter_drone": (drone, 8), "mortar_pit": (mortar, 4)}  # id: (frames, fps)
+             "frostwraith": (frostwraith, 6), "spotter_drone": (drone, 8), "mortar_pit": (mortar, 4),
+             "leaking_vat": (vat, 4), "drum_slinger": (drum_slinger, 5), "spore_bloater": (spore_bloater, 6),
+             "hedge_crawler": (hedge_crawler, 5), "rad_tick": (rad_tick, 12), "fallout_hulk": (fallout_hulk, 4),
+             "sweep_gun": (sweep_gun, 6), "flame_tractor": (flame_tractor, 8), "mine": (mine, 6)}  # id: (frames, fps)
 ATTACK_FPS = 10  # attack_* play in 0.4 s: Roster.ATTACK_WINDUP
 
 

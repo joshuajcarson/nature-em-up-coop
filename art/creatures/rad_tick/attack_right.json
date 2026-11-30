@@ -1,0 +1,60 @@
+{
+ "frames": [
+  {
+   "filename": "attack_right 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 9
+   },
+   "duration": 100
+  },
+  {
+   "filename": "attack_right 1",
+   "frame": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 9
+   },
+   "duration": 100
+  },
+  {
+   "filename": "attack_right 2",
+   "frame": {
+    "x": 24,
+    "y": 0,
+    "w": 12,
+    "h": 9
+   },
+   "duration": 100
+  },
+  {
+   "filename": "attack_right 3",
+   "frame": {
+    "x": 36,
+    "y": 0,
+    "w": 12,
+    "h": 9
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "tools/art/draw_creature.py",
+  "image": "attack_right.png",
+  "size": {
+   "w": 48,
+   "h": 9
+  },
+  "frameTags": [
+   {
+    "name": "attack_right",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ]
+ }
+}

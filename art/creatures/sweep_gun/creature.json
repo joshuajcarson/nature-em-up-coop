@@ -1,0 +1,9 @@
+{
+  "name": "Sweep gun",
+  "area": "barren",
+  "status": "prototype",
+  "notes": "Turret on a plinth. Loop: idle, red warning light, barrel flashes as the beam fires, smoke. Hand-drawn (tools/art/draw_creature.py), front view, 4 frames; front is also its attack cycle.",
+  "animations": {
+    "front": {}
+  }
+}

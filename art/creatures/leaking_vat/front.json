@@ -1,0 +1,60 @@
+{
+ "frames": [
+  {
+   "filename": "front 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 250
+  },
+  {
+   "filename": "front 1",
+   "frame": {
+    "x": 20,
+    "y": 0,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 250
+  },
+  {
+   "filename": "front 2",
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 250
+  },
+  {
+   "filename": "front 3",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 250
+  }
+ ],
+ "meta": {
+  "app": "tools/art/draw_creature.py",
+  "image": "front.png",
+  "size": {
+   "w": 80,
+   "h": 15
+  },
+  "frameTags": [
+   {
+    "name": "front",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ]
+ }
+}

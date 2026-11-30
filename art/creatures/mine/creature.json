@@ -1,0 +1,9 @@
+{
+  "name": "Mine",
+  "area": "barren",
+  "status": "prototype",
+  "notes": "Small grey dome half-buried in the dirt. Loop: light off, red, off, yellow (it blinks once you're close). Hand-drawn (tools/art/draw_creature.py), front view, 4 frames; front is also its attack cycle.",
+  "animations": {
+    "front": {}
+  }
+}
