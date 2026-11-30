@@ -1,7 +1,15 @@
 # Agent and contributor workflow
 
 Godot 4.5 GDScript project. Read [README.md](README.md) for layout and commands, and
-[docs/DESIGN.md](docs/DESIGN.md) for what the game is. Local Godot on the maintainer's machine:
+[docs/DESIGN.md](docs/DESIGN.md) for what the game is.
+
+## Finding work
+
+- [docs/ROADMAP.md](docs/ROADMAP.md) is the order of themes; GitHub issues are the tasks.
+- No task given? Run `gh issue list --label ready`, take the highest-priority issue in the earliest roadmap theme,
+  and say which one you picked. Close it from the PR with `Closes #N` in the description.
+- Found follow-up work you won't do now? File it (`gh issue create`, with a `theme:` label, `ready` if it can be
+  picked up as written) instead of leaving it in chat. Edit `docs/ROADMAP.md` only when a theme starts, ends or moves. Local Godot on the maintainer's machine:
 `C:\bench\Godot\Godot_v4.5.1-stable_mono_win64_console.exe` (set as `GODOT` in `.claude/settings.json`; export it yourself outside Claude Code).
 Art is hand-authored ASCII pixel art: use the `pixel-art` skill. **Forge is on hold until the maintainer says otherwise:**
 don't start it or run `tools/art/forge_generate.py`, even for art requests (`docs/FORGE_SETUP.md` is kept for reference only).
@@ -60,8 +68,7 @@ Update cadence, deliberately **not per PR** (extraction is the costliest routine
 ## Token budget
 
 The plan has a weekly limit, and every turn re-sends the whole conversation, so long sessions cost far more per step.
-- **One session per feature or PR.** When the PR is up, leave a short hand-off (branch, next step) as a PR comment
-  and stop. Don't start the next session yourself; the user starts it (keeps sessions flat, not nested).
+- **One session per feature or PR.** When the PR is up, stop. Don't start the next session yourself; the user starts it (keeps sessions flat, not nested).
 - **Auto-merge is standing permission for this repo.** Right after opening a PR, run `gh pr merge --auto --merge`.
   A ruleset on `main` requires the `check` CI job, so GitHub merges only once CI passes. Never merge before CI
   passes, and don't wait on CI in the session: the app's CI monitor wakes you on failure.
@@ -77,4 +84,5 @@ Every ~5 feature sessions (or weekly), run a **process session** instead of a fe
 1. Skim recent commits, `docs/process/RETRO.md`, and session transcripts for actions repeated by hand.
 2. Convert each repeated action into the cheapest fitting tool: script in `tools/` > project skill > hook > agent.
 3. Fix code-health items found along the way (dead code, duplicated logic, slow paths), each as its own `process:` or `refactor:` commit.
-4. Append a dated entry to `docs/process/RETRO.md`: what repeated, what was automated, what's still manual and why.
+4. Prune the backlog: close stale or done issues, and check `docs/ROADMAP.md` still matches what's open.
+5. Append a dated entry to `docs/process/RETRO.md`: what repeated, what was automated, what's still manual and why.
