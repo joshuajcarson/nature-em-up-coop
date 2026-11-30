@@ -2,7 +2,7 @@
 *detector* is needed (the common OpenPose detectors are licensed for non-commercial research only).
 
     python tools/art/pose.py walk out.png --sheet 4x1 --cell 24x32   # 4 walk poses, same canvas as the sheet render
-    python tools/art/pose.py idle out.png --sheet 2x1 --cell 24x32
+    python tools/art/pose.py walk out.png --sheet 4x2 --cell 24x32 --figure 36   # 8 poses, ~36 px tall after --native 8
 
 The canvas matches tools/art/forge_generate.py's render size for that --sheet/--size, so pass the same values.
 Keypoints use the OpenPose body-18 order and limb colours SDXL pose ControlNets were trained on. Poses are a
@@ -54,15 +54,16 @@ def idle_pose(phase: float) -> dict[int, tuple[float, float]]:
     return {k: (x, y - breathe if k in (0, 1, 2, 5, 15, 17) else y) for k, (x, y) in p.items()}
 
 
-def draw(poses: list[dict[int, tuple[float, float]]], width: int, height: int, rows: int = 1) -> Image.Image:
+def draw(poses: list[dict[int, tuple[float, float]]], width: int, height: int, rows: int = 1, figure: float = 0) -> Image.Image:
+    """figure: wanted figure height in render pixels (0 = fill the cell); smaller figures sit on the cell's floor."""
     img = Image.new("RGB", (width, height), (0, 0, 0))
     d = ImageDraw.Draw(img)
     cols = math.ceil(len(poses) / rows)
     cw, ch = width / cols, height / rows
-    scale = ch * 0.88  # the figure fills the cell's height; x uses the same scale so proportions hold
+    scale = min(ch * 0.88, figure) if figure else ch * 0.88  # x uses the same scale so proportions hold
     line = max(3, int(ch / 70))
     for i, pose in enumerate(poses):
-        cx, top = (i % cols + 0.5) * cw, (i // cols) * ch + ch * 0.06
+        cx, top = (i % cols + 0.5) * cw, (i // cols) * ch + ch * 0.94 - scale
         pt = lambda k: (cx + (pose[k][0] - 0.5) * scale, top + pose[k][1] * scale)
         for n, (a, b) in enumerate(LIMBS):
             if a in pose and b in pose:
@@ -79,11 +80,13 @@ if __name__ == "__main__":
     ap.add_argument("out")
     ap.add_argument("--sheet", default="4x1", help="COLSxROWS, the same as forge_generate.py --sheet")
     ap.add_argument("--cell", default="24x32", help="frame size, the same as forge_generate.py --size")
+    ap.add_argument("--figure", type=float, default=0, help="figure height in final pixels after --native shrinking (e.g. 36)")
+    ap.add_argument("--grid", type=int, default=8, help="the --native factor the render will be shrunk by")
     a = ap.parse_args()
     cols, rows = (int(n) for n in a.sheet.lower().split("x"))
     w, h = (int(n) for n in a.cell.lower().split("x"))
     width, height = sheet_dims(cols, rows, w, h)
     make = walk_pose if a.kind == "walk" else idle_pose
     n = cols * rows
-    draw([make(f / n) for f in range(n)], width, height, rows).save(a.out)
+    draw([make(f / n) for f in range(n)], width, height, rows, a.figure * a.grid).save(a.out)
     print(f"wrote {a.out} ({width}x{height})")

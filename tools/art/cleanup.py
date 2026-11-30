@@ -100,3 +100,18 @@ if __name__ == "__main__":
     out = drop_strays(snap_perceptual(Image.open(a.src)))
     (outline(out) if a.outline else out).save(a.dst)
     print("wrote", a.dst)
+
+
+def halve(img: Image.Image, factor: int = 2) -> Image.Image:
+    """Shrink pixel art by an integer factor without blending: each block becomes its most common opaque
+    colour (transparent if the block is mostly empty), so outlines and colours stay crisp."""
+    src = img.convert("RGBA")
+    w, h = src.width // factor, src.height // factor
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for y in range(h):
+        for x in range(w):
+            block = [src.getpixel((x * factor + i, y * factor + j)) for i in range(factor) for j in range(factor)]
+            solid = [p for p in block if p[3]]
+            if len(solid) * 2 >= len(block):
+                out.putpixel((x, y), max(set(solid), key=solid.count))
+    return out
