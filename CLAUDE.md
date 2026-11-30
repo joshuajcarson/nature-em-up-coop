@@ -12,6 +12,8 @@ Local Forge for art generation: `C:\bench\image-gen` (or set `FORGE_HOME`). Use 
 - Nodes are built in code; avoid new `.tscn` files unless the editor genuinely helps (fewer merge conflicts).
 - Netcode is host-authoritative. Anything that changes game state goes through a host RPC in `session.gd`.
   Clients request; the host validates (trust boundary) and broadcasts. The world is rebuilt from the seed on every peer.
+- Game art is hand-authored ASCII pixel art (`tools/art/pixel_character.py`, `tools/art/make_placeholder_art.py`):
+  faster than Forge and one unified look. Forge is on hold (2026-11-30); don't start it for game art unless asked.
 - Art must pass `tools/art/check_palette.py`. Generated art follows [docs/FORGE_SETUP.md](docs/FORGE_SETUP.md);
   never edit `art/forge_style.json` or `art/palette.json` in a feature change.
 - Test runs (`--bot_seconds`, `--e2e`) must never write the player's profile.
