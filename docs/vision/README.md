@@ -31,3 +31,25 @@ Commits from before this convention were added to the lists once, by hand.
 ## Pages
 
 - [Characters](characters/): [Mycelia](characters/mycelia.md), [Solenne](characters/solenne.md)
+- [Areas](areas/): [Chemical Sludge](areas/toxic.md), [Engineered Blight](areas/blight.md),
+  [Nuclear Winter](areas/frost.md), [Dust Wasteland](areas/barren.md)
+
+## Areas share one rule: a signature threat
+
+Every kind of area to revitalize has one threat that defines how it plays, on top of its creatures.
+The threat is always **readable** (it warns before it hurts) and **answered by cleansing** (restored
+ground weakens it), so restoring the land is also how you make it safe.
+
+| Area | Signature threat | Cleansing answers it by |
+|---|---|---|
+| Nuclear Winter | Radiation everywhere except safe zones that move; a new zone always appears before the old one fades | Cleansed tiles stop irradiating |
+| Dust Wasteland | Stationary war machines that telegraph heavy strikes on the ground | Restored soil sinks a machine and silences it |
+| Chemical Sludge | Leaking drums and vats that push sludge back over cleansed ground | Destroy the sources, then cleansing sticks |
+| Engineered Blight | Spore gusts on the wind that infect you and turn you into a carrier | Fresh growth cures infection |
+
+Planned area types, same pattern:
+
+- **Acid Rain:** storms roll in on a timer; get under cover (ruins, canopy you regrow) before they break.
+- **Drowned Coast:** the tide rises and falls on a schedule, flooding low ground; restored dunes hold it back.
+- **Wildfire Scar:** fire fronts spread across dry brush; burned-out ground is safe, and regrown wetland stops the spread.
+- **Plastic Tide:** drifting debris fields push you around like currents; cleared water flows calm.

@@ -43,14 +43,14 @@ same-class pairs = Fairy Ring / Twin Suns, any unlisted pair = Shared Renewal.
 
 ## Pollution types
 
-| Type | Apocalypse | Creature |
-|---|---|---|
-| Chemical Sludge | Agro-chemical and nerve-agent spills | Sludgeling |
-| Engineered Blight | Crop-killing bioweapon spores | Blight Moth |
-| Nuclear Winter | Ash-choked skies, frozen uplands | Frost Wraith |
-| Dust Wasteland | Heat, monoculture, soil loss | Dust Husk |
+| Type | Apocalypse | Creature | Signature threat (planned, see `docs/vision/areas/`) |
+|---|---|---|---|
+| Chemical Sludge | Agro-chemical and nerve-agent spills | Sludgeling | Leaking sources re-pollute cleansed ground |
+| Engineered Blight | Crop-killing bioweapon spores | Blight Moth | Spore gusts infect you; infected players spread blight |
+| Nuclear Winter | Ash-choked skies, frozen uplands | Frost Wraith | Radiation outside moving safe zones (always overlapping) |
+| Dust Wasteland | Heat, monoculture, soil loss | Dust Husk | Stationary war machines with telegraphed heavy strikes |
 
-Planned: Radiation zones, Plastic tides, Acid rain, Drowned coasts, Wildfire scars.
+Planned: Acid rain, Drowned coasts, Wildfire scars, Plastic tides (themes in `docs/vision/README.md`).
 
 ## Meta progression
 

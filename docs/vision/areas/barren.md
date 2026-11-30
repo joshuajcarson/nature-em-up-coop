@@ -1,0 +1,100 @@
+---
+id: barren
+kind: area
+status: partial
+tagline: The war was fought over the last good fields. Its machines are still on guard.
+threat: Stationary war machines with telegraphed, heavy strikes
+palette: sand, straw, soil, bark, grey, grey_dark, red
+---
+# Dust Wasteland
+
+## Look and feel
+
+Endless dead farmland under a white-hot sky. Cracked **sand and straw** stretch in long furrows,
+broken by fence lines, irrigation pipes and burned-out vehicles. The air **shimmers with heat**, and
+dust storms roll across in brown walls. The war machines are dull grey and rust, dug into sandbags,
+easy to spot once you know the shape of them. Cleansed ground turns dark and ploughed, then sprouts
+neat green rows, as if the farm remembers.
+
+- **Telegraph language:** a **red fill on the ground** that grows from outline to solid as a machine
+  charges, with a rising mechanical whine. Red always means "a heavy hit lands here". It glows through
+  dust storms, so the signal is never hidden.
+- **Sound:** wind, grit, the creak of a weather vane, and machines cycling and clanking somewhere out of sight.
+
+## The threat: the machines that stayed
+
+The last wars were fought over farmland, and the armies left their equipment where it stood. Dug-in
+emplacements still guard the dead fields. They **cannot move**, but they still fire, and when they hit,
+they hit hard. Every attack is telegraphed, so a player who reads the ground takes almost no damage.
+Restoring the soil around a machine's base makes it **sink into the new earth** and go quiet.
+
+## Enemies
+
+### War machines
+
+![Mortar pit](sprite:mortar_pit) ![Sweep gun](sprite:sweep_gun) ![Flame tractor](sprite:flame_tractor) ![Mine](sprite:mine)
+
+**Role:** the hazard. Each kind has one attack and one telegraph shape:
+
+| Machine | Telegraph on the ground | What it does |
+|---|---|---|
+| Mortar pit | A circle at where you're standing now | Lobs a shell that lands a moment later |
+| Sweep gun | A long line that rotates slowly | Fires a beam along the line when it fills |
+| Flame tractor | A cone in front of it | A short, wide burst of fire |
+| Mine row | Faint dots revealed when you get close | Each mine bursts a moment after you step near |
+
+**Counter:** treat every red patch as a wall that hasn't arrived yet, and restore the soil around a
+machine to sink it.
+
+### Dust Husk
+
+![Dust Husk](sprite:dusthusk)
+
+**Role:** the herder. **Look:** a dried-out scarecrow figure of sand and straw. **Pattern:** shambles
+toward you and **pushes you into firing lanes**; it is weak, but it makes you move where the machines
+want you. **Counter:** circle sideways to the lanes, never along them.
+
+### Spotter Drone
+
+![Spotter Drone](sprite:spotter_drone)
+
+**Role:** the force multiplier. **Look:** an old surveillance drone, two rotors and a red lens.
+**Pattern:** it hovers out of reach and **marks you with a thin red beam**. While you're marked, nearby
+machines charge faster, so their telegraphs get shorter. **Counter:** kill spotters first. Breaking line
+of sight behind a wreck also drops the mark.
+
+## Obstacles
+
+- **Dust storms** roll across the site and hide the ground; telegraphs still glow through them.
+- **Fence lines and furrows** channel movement, so the machines' firing lanes matter.
+- **Wrecked vehicles** give cover from sweep guns and spotter beams.
+
+## How to survive
+
+Clear the spotters, then pick machines off one at a time by restoring the ground around them. Dash
+through red, never into it. In co-op, one player draws fire while the other sinks the machine.
+
+## Future: elites and bosses
+
+Concepts for later, not part of the current three-enemy lineup.
+
+- **Elite, Command Bunker:** a stationary bunker that **synchronises the machines around it** into
+  volleys, with a visible countdown over each telegraph. Silence it first and the field falls out of step.
+- **Elite, Harvester Tank:** the only machine that moves, crawling along a furrow on a lane that lights
+  up ahead of it and crushing anything in the way. Sink its lane's soil to bog it down.
+- **Boss, The Last Combine:** a giant war-combine. It sweeps its blades down crop rows (lane
+  telegraphs), seeds mines behind it, and calls in mortar barrages. Restore the field one sector at a
+  time to stall its engine and expose the cab.
+
+## Tuning knobs (for when it's built)
+
+Telegraph time and damage per machine; machine health, armour and how much restored soil sinks one;
+Spotter mark range and how much faster machines charge while you're marked; machines per site.
+
+## Built in
+
+<!-- built-in:start -->
+- [`51a9ff4`](https://github.com/joshuajcarson/nature-em-up-coop/commit/51a9ff43c80cb2350144f239d2af171d62c72303) Godot 4 co-op prototype: procedural area, two nature classes, online co-op, Forge art pipeline
+- [`42b2a09`](https://github.com/joshuajcarson/nature-em-up-coop/commit/42b2a09fce24fcc588c25d387a1528d58bb60c78) Area vision: a signature threat for each area type, with pages on the site
+- [`68f9b8c`](https://github.com/joshuajcarson/nature-em-up-coop/commit/68f9b8c886956c4222e94f692080dcd5454d6728) Area vision: three enemies per area, look and feel, future elites and bosses, concept sprites
+<!-- built-in:end -->

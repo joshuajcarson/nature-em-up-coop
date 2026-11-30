@@ -32,7 +32,7 @@ e2e input || fail=1
 step "e2e: everything visible at common resolutions"
 e2e visible || fail=1
 
-step "site build (docs/vision + game data; every class has a page, no broken links)"
+step "site build (docs/vision + game data; every class and area has a page, no broken links)"
 site=$(mktemp -d)
 python tools/site/build.py --out "$site" || fail=1
 rm -rf "$site"

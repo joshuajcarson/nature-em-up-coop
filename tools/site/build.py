@@ -1,4 +1,4 @@
-"""Build the GitHub Pages site from docs/vision/ (the vision prose) and the game's own data.
+"""Build the GitHub Pages site from docs/vision/ (characters and areas) and the game's own data.
 
     python tools/site/build.py                 # build into _site/ (runs Godot to export roster data)
     python tools/site/build.py --sync          # also rewrite each page's "Built in" list from commit trailers
@@ -27,6 +27,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 VISION = ROOT / "docs" / "vision"
 ART = ROOT / "art" / "generated"
+CONCEPT_ART = ROOT / "art" / "concept"  # vision-only enemies drawn by tools/art/make_placeholder_art.py
+SPRITE_REF = re.compile(r"!\[([^\]]*)\]\(sprite:([a-z0-9_]+)\)")
 TILE_ORDER = ["dormant", "dormant2", "grass", "flowers", "water", "tree", "rock", "toxic", "blight", "frost", "barren", "grove"]
 AIMED = {"line", "cone", "projectile"}
 SLOT_LOOK = {"basic": "tints the body", "skill": "adds an orbiting mote", "special": "colours the ground ring"}
@@ -149,22 +151,31 @@ def ability_card(ab_id: str, data: dict, slot: str) -> str:
 </article>"""
 
 
+def multiplier(cls: dict, pid: str) -> float:
+    return cls["strong"].get(pid, cls["weak"].get(pid, 1.0))
+
+
+def strength(m: float) -> tuple[str, str]:
+    return ("strong", "strong") if m > 1 else ("weak", "weak") if m < 1 else ("even", "")
+
+
 def matchup(cls: dict, data: dict) -> str:
     cells = []
     for pid, p in data["pollution"].items():
-        m = cls["strong"].get(pid, cls["weak"].get(pid, 1.0))
-        kind = "strong" if m > 1 else "weak" if m < 1 else "even"
-        cells.append(f"""<div class="match {kind}">
+        m = multiplier(cls, pid)
+        kind, word = strength(m)
+        cells.append(f"""<a class="match {kind}" href="../areas/{pid}.html">
   <img class="tile" src="../assets/tiles/{pid}.png" alt="">
   {sprite(p['enemy'], 3, 'mini')}
-  <div><b>{esc(p['name'])}</b><span>x{m:g} {'strong' if m > 1 else 'weak' if m < 1 else ''}</span></div>
-</div>""")
+  <div><b>{esc(p['name'])}</b><span>x{m:g} {word}</span></div>
+</a>""")
     return "".join(cells)
 
 
 def nav(prefix: str, url: str) -> str:
     return (f'<nav><a class="home" href="{prefix}index.html">Nature-em-up</a>'
             f'<a href="{prefix}index.html#characters">Characters</a>'
+            f'<a href="{prefix}index.html#areas">Areas</a>'
             f'<a href="{url}/releases/tag/dev-latest">Play the dev build</a><a href="{url}">GitHub</a></nav>')
 
 
@@ -178,14 +189,40 @@ def page_html(title: str, body: str, prefix: str, url: str) -> str:
 Code MIT, art CC BY 4.0.</footer></body></html>"""
 
 
-def character_page(page: dict, data: dict, commits: list[dict], url: str) -> str:
+def prose_html(page: dict) -> str:
+    """The page's vision prose, minus its title (the hero shows it) and its Built in list (rendered from git)."""
+    prose = BLOCK.sub("", page["body"])
+    prose = re.sub(r"\n## Built in\s*$", "", prose.strip())
+    prose = re.sub(r"^# .*\n", "", prose)
+    # ![Name](sprite:file) shows an animated sprite from art/generated or art/concept
+    prose = SPRITE_REF.sub(lambda m: f'<span class="sprite enemy-art" style="--s:5;background-image:url(../assets/sprites/'
+                                     f'{m.group(2)}.png)" role="img" aria-label="{esc(m.group(1))}"></span>', prose)
+    return f'<section class="prose">{markdown.markdown(prose, extensions=["extra"])}</section>'
+
+
+def swatches(page: dict) -> str:
+    names = [n.strip() for n in page["meta"].get("palette", "").split(",") if n.strip()]
+    return '<div class="swatches">' + "".join(
+        f'<span style="background:var(--{n.replace("_", "-")})" title="{esc(n)}"></span>' for n in names) + "</div>"
+
+
+def built_html(page: dict, url: str) -> str:
+    items = "".join(f'<li><a href="{url}/commit/{c["sha"]}"><code>{c["sha"][:7]}</code></a> '
+                    f'<span class="date">{esc(c["date"])}</span> {esc(c["subject"])}</li>' for c in page["commits"])
+    return (f'<section><h2>Built in</h2><p class="note">Commits that implemented this {esc(page["meta"]["kind"])} '
+            f'(trailer <code>Vision: {esc(page["key"])}</code>).</p><ul class="commits">{items}</ul></section>')
+
+
+def status_badge(page: dict) -> str:
+    status = page["meta"].get("status", "planned")
+    return f'<span class="badge {status}">{esc(status)}</span>'
+
+
+def character_page(page: dict, data: dict, url: str) -> str:
     cid = page["meta"]["id"]
     cls = data["classes"][cid]
     max_hp = max(c["hp"] for c in data["classes"].values())
     max_speed = max(c["speed"] for c in data["classes"].values())
-    prose = BLOCK.sub("", page["body"])
-    prose = re.sub(r"\n## Built in\s*$", "", prose.strip())
-    prose = re.sub(r"^# .*\n", "", prose)  # the hero already shows the name
     slots = "".join(
         f'<section class="slot"><h3>{slot.title()} <small>pick one · {SLOT_LOOK[slot]}</small></h3>'
         + "".join(ability_card(a, data, slot) for a in cls[slot + "s"]) + "</section>"
@@ -196,75 +233,108 @@ def character_page(page: dict, data: dict, commits: list[dict], url: str) -> str
         j = data["joints"].get(key, data["default_joint"])
         joints.append(f'<li>{sprite(other["sprite"], 3, "mini")}<span>with <b>{esc(other["name"])}</b></span>'
                       f'<b class="joint" style="color:var(--{j["color"].replace("_", "-")})">{esc(j["name"])}</b></li>')
-    built = "".join(f'<li><a href="{url}/commit/{c["sha"]}"><code>{c["sha"][:7]}</code></a> '
-                    f'<span class="date">{esc(c["date"])}</span> {esc(c["subject"])}</li>' for c in commits)
-    status = page["meta"].get("status", "planned")
     body = f"""<header class="hero">
   {sprite(cls['sprite'], 12, 'big')}
-  <div><p class="kicker">Character · {esc(cls['theme'])} <span class="badge {status}">{esc(status)}</span></p>
+  <div><p class="kicker">Character · {esc(cls['theme'])} {status_badge(page)}</p>
   <h1>{esc(cls['name'])}</h1><p class="tagline">{esc(page['meta'].get('tagline', ''))}</p>
   <p>{esc(cls['blurb'])}</p>
   <div class="stats"><label>Health <meter max="{max_hp}" value="{cls['hp']}"></meter> {cls['hp']}</label>
   <label>Speed <meter max="{max_speed}" value="{cls['speed']}"></meter> {cls['speed']:g}</label></div></div>
 </header>
-<section><h2>Against each pollution</h2><p class="note">Multiplies cleansing, damage and score on that ground.</p>
+<section><h2>Against each area</h2><p class="note">Multiplies cleansing, damage and score on that ground.</p>
 <div class="matchups">{matchup(cls, data)}</div></section>
 <section><h2>Loadout</h2><p class="note">Two options per slot, chosen before each run. Each choice changes the character's look a little.</p>
 <div class="slots">{slots}</div></section>
 <section><h2>Joint attacks</h2><p class="note">In co-op, press Special together with a charged partner.</p><ul class="joints">{''.join(joints)}</ul></section>
-<section class="prose">{markdown.markdown(prose, extensions=["extra"])}</section>
-<section><h2>Built in</h2><p class="note">Commits that implemented this character (trailer <code>Vision: {esc(page['key'])}</code>).</p>
-<ul class="commits">{built}</ul></section>"""
+{prose_html(page)}
+{built_html(page, url)}"""
     return page_html(f"{cls['name']} · Nature-em-up", body, "../", url)
+
+
+def area_page(page: dict, data: dict, url: str) -> str:
+    pid = page["meta"]["id"]
+    p = data["pollution"][pid]
+    who = []
+    for cid, cls in data["classes"].items():
+        m = multiplier(cls, pid)
+        kind, word = strength(m)
+        who.append(f'<a class="match {kind}" href="../characters/{cid}.html">{sprite(cls["sprite"], 3, "mini")}'
+                   f'<div><b>{esc(cls["name"])}</b><span>x{m:g} {word}</span></div></a>')
+    body = f"""<header class="hero">
+  <div class="area-art"><img class="tile big-tile" src="../assets/tiles/{pid}.png" alt="">{sprite(p['enemy'], 8, 'big')}</div>
+  <div><p class="kicker">Area {status_badge(page)}</p>
+  <h1>{esc(p['name'])}</h1><p class="tagline">{esc(page['meta'].get('tagline', ''))}</p>
+  <p>{esc(p['lore'])}</p>
+  <p class="threat"><b>Signature threat:</b> {esc(page['meta'].get('threat', 'to be designed'))}</p>
+  {swatches(page)}</div>
+</header>
+<section><h2>Who's good here</h2><p class="note">Each character's multiplier for cleansing, damage and score on this ground.</p>
+<div class="matchups">{''.join(who)}</div></section>
+{prose_html(page)}
+{built_html(page, url)}"""
+    return page_html(f"{p['name']} · Nature-em-up", body, "../", url)
 
 
 def index_page(pages: list[dict], data: dict, url: str) -> str:
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     pitch = re.search(r"## Pitch\n(.*?)\n## ", design, re.S).group(1).strip()
-    cards = "".join(f"""<a class="card" href="characters/{p['meta']['id']}.html">
+    chars = "".join(f"""<a class="card" href="characters/{p['meta']['id']}.html">
   {sprite(data['classes'][p['meta']['id']]['sprite'], 8, 'big', '')}
   <h3>{esc(data['classes'][p['meta']['id']]['name'])}</h3><p class="kicker">{esc(data['classes'][p['meta']['id']]['theme'])}</p>
-  <p>{esc(p['meta'].get('tagline', ''))}</p></a>""" for p in pages)
-    enemies = "".join(f'<figure>{sprite(p["enemy"], 4, "mini", "")}'
-                      f'<figcaption>{esc(p["name"])}</figcaption></figure>' for p in data["pollution"].values())
+  <p>{esc(p['meta'].get('tagline', ''))}</p></a>""" for p in pages if p["meta"]["kind"] == "character")
+    areas = "".join(f"""<a class="card" href="areas/{p['meta']['id']}.html">
+  <div class="area-art"><img class="tile" src="assets/tiles/{p['meta']['id']}.png" alt="">{sprite(data['pollution'][p['meta']['id']]['enemy'], 4, 'mini', '')}</div>
+  <h3>{esc(data['pollution'][p['meta']['id']]['name'])}</h3>
+  <p class="kicker">{esc(p['meta'].get('threat', ''))}</p><p>{esc(p['meta'].get('tagline', ''))}</p></a>""" for p in pages if p["meta"]["kind"] == "area")
     body = f"""<header class="hero home-hero"><div>
   <p class="kicker">A co-op restoration roguelite · SNES-style</p><h1>Nature-em-up</h1>
   <p class="tagline">Restore the Earth.</p>{markdown.markdown(pitch)}
   <p><a class="button" href="{url}/releases/tag/dev-latest">Play the latest dev build</a></p></div></header>
-<section id="characters"><h2>Characters</h2><div class="cards">{cards}</div></section>
-<section><h2>What you're cleaning up</h2><p class="note">Vision pages for creatures, levels and secrets are next.</p>
-<div class="enemies">{enemies}</div></section>"""
+<section id="characters"><h2>Characters</h2><div class="cards">{chars}</div></section>
+<section id="areas"><h2>Areas to revitalize</h2><p class="note">Every area has a signature threat that warns before it hurts, and restoring the ground weakens it.</p>
+<div class="cards">{areas}</div></section>"""
     return page_html("Nature-em-up · Restore the Earth", body, "", url)
 
 
 # ------------------------------------------------------------------ build + self-check
 
+## kind -> (folder in docs/vision and on the site, game data each page must match, page renderer)
+KINDS = {"character": ("characters", "classes", character_page), "area": ("areas", "pollution", area_page)}
+
+
 def build(out: Path, data: dict, pages: list[dict], url: str) -> None:
     if out.exists():
         shutil.rmtree(out)
-    (out / "characters").mkdir(parents=True)
+    for folder, _, _ in KINDS.values():
+        (out / folder).mkdir(parents=True)
     (out / "assets" / "sprites").mkdir(parents=True)
     (out / "assets" / "tiles").mkdir(parents=True)
     palette = json.loads((ROOT / "art" / "palette.json").read_text(encoding="utf-8"))["colors"]
     (out / "assets" / "style.css").write_text(css(palette), encoding="utf-8")
-    for png in ART.glob("*.png"):
+    for png in [*ART.glob("*.png"), *CONCEPT_ART.glob("*.png")]:
         if png.name != "tiles.png":
             shutil.copy(png, out / "assets" / "sprites" / png.name)
     tiles = Image.open(ART / "tiles.png")
     for i, name in enumerate(TILE_ORDER):
         tiles.crop((i * 16, 0, i * 16 + 16, 16)).save(out / "assets" / "tiles" / f"{name}.png")
     for p in pages:
-        (out / "characters" / f"{p['meta']['id']}.html").write_text(character_page(p, data, p["commits"], url), encoding="utf-8")
+        folder, _, render = KINDS[p["meta"]["kind"]]
+        (out / folder / f"{p['meta']['id']}.html").write_text(render(p, data, url), encoding="utf-8")
     (out / "index.html").write_text(index_page(pages, data, url), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
 
 def check(out: Path, data: dict, pages: list[dict]) -> list[str]:
-    """Every character in the game has a page; every local link and image in the site resolves."""
+    """Every class and area type in the game has a page, every page names one, and every local link resolves."""
     problems = []
-    ids = {p["meta"]["id"] for p in pages}
-    problems += [f"class '{c}' has no docs/vision/characters/{c}.md" for c in data["classes"] if c not in ids]
-    problems += [f"vision page '{i}' names no class in scripts/roster.gd" for i in ids if i not in data["classes"]]
+    palette = json.loads((ROOT / "art" / "palette.json").read_text(encoding="utf-8"))["colors"]
+    for p in pages:
+        bad = [n.strip() for n in p["meta"].get("palette", "").split(",") if n.strip() and n.strip() not in palette]
+        problems += [f"{p['key']}: palette colour '{n}' isn't in art/palette.json" for n in bad]
+    for kind, (folder, key, _) in KINDS.items():
+        ids = {p["meta"]["id"] for p in pages if p["meta"]["kind"] == kind}
+        problems += [f"{key} '{i}' has no docs/vision/{folder}/{i}.md" for i in data[key] if i not in ids]
+        problems += [f"vision page {folder}/{i} names nothing in roster.gd {key}" for i in ids if i not in data[key]]
     for f in out.rglob("*.html"):
         text = f.read_text(encoding="utf-8")
         for ref in re.findall(r'(?:href|src)="([^"#]+)"', text) + re.findall(r"url\(([^)]+)\)", text):
@@ -281,8 +351,10 @@ def main() -> None:
     a = ap.parse_args()
     url = repo_url()
     data = export_data(a.data)
-    pages = [read_page(p) for p in sorted((VISION / "characters").glob("*.md"))]
+    pages = [read_page(p) for folder, _, _ in KINDS.values() for p in sorted((VISION / folder).glob("*.md"))]
     for p in pages:
+        if p["meta"].get("kind") not in KINDS:
+            sys.exit(f"{p['path']}: kind must be one of {', '.join(KINDS)}")
         p["commits"] = commits_for(p)
         if a.sync and sync(p, p["commits"], url):
             print(f"synced {p['path'].relative_to(ROOT)}")
@@ -291,7 +363,8 @@ def main() -> None:
     problems = check(out, data, pages)
     for msg in problems:
         print("SITE PROBLEM:", msg)
-    print(f"site: {len(pages)} character pages -> {out}" if not problems else f"site: {len(problems)} problem(s)")
+    counts = ", ".join(f"{sum(p['meta']['kind'] == k for p in pages)} {f}" for k, (f, _, _) in KINDS.items())
+    print(f"site: {counts} -> {out}" if not problems else f"site: {len(problems)} problem(s)")
     sys.exit(1 if problems else 0)
 
 

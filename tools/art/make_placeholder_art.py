@@ -3,7 +3,8 @@
     python tools/art/make_placeholder_art.py
 
 Writes art/generated/tiles.png (16x16 atlas, in the order tiles() returns them, which must match the tile
-enum in scripts/session/world.gd and TILE_COLORS in hud.gd) and one 2-frame 32x16 sheet per sprite.
+enum in scripts/session/world.gd and TILE_COLORS in hud.gd) and one 2-frame 32x16 sheet per sprite,
+plus concept sprites for designed-but-unbuilt enemies in art/concept/.
 Replace any file with a Forge-made one via tools/art/forge_generate.py; keep names and sizes.
 """
 import random
@@ -13,6 +14,7 @@ from PIL import Image
 from palette import ROOT, load_palette
 
 OUT = ROOT / "art" / "generated"
+CONCEPT = ROOT / "art" / "concept"  # vision-only enemies; Godot ignores this folder (.gdignore)
 P = load_palette()
 T = 16
 
@@ -21,6 +23,7 @@ KEY = {
     "k": "ink", "p": "fungus_purple", "m": "mauve", "w": "white", "f": "skin", "s": "soil_dark",
     "o": "orange", "y": "sun", "Y": "pale_sun", "r": "red", "g": "toxic", "l": "lime", "d": "sludge",
     "b": "blight", "P": "pink", "i": "ice", "c": "sky_blue", "a": "sand", "n": "soil", "G": "leaf",
+    "e": "grey", "E": "grey_dark", "t": "rad_teal", "h": "ash", "B": "bark", "L": "leaf_dark",
 }
 
 SPRITES = {
@@ -137,6 +140,157 @@ kbbbbbkrrkbbbbbk
 }
 
 
+## Concept art for designed-but-unbuilt enemies (docs/vision/areas/). Written to art/concept/, which Godot ignores;
+## the vision site shows them. When an enemy is built, move its art into SPRITES above.
+CONCEPT_SPRITES = {
+    # Chemical Sludge
+    "leaking_vat": """
+.....kkkkkk.
+....keeeeeek
+....kEEEEEEk
+....koEoEoEk
+....kEEEEEEk
+....kEeEgEEk
+....kEEEgEEk
+....koEoEgEk
+....kEEEEgEk
+....kkkkkgkk
+...dddddgddd
+..dddggddddd
+""",
+    "drum_slinger": """
+.....kkkkkk
+....keoeoeek
+....kEEEEEEk
+....kkkkkkkk
+.....kd..dk
+...kkddddddkk
+..kddgddddgddk
+..kdwkddddwkdk
+..kddddddddddk
+.kdddddggdddddk
+.kddgddddddgddk
+..kkkkkkkkkkkk
+.dddd.....dddd
+""",
+    # Nuclear Winter
+    "rad_tick": """
+....k.....k
+.....k...k
+....kkkkkkk
+...ktttttttk
+..kttwtttwttk
+..kttttttttttk
+...ktttttttk
+..k.k.k.k.k.k
+""",
+    "fallout_hulk": """
+....kkkkkkkk
+...khhhhhhhhk
+..khhkhhhhkhhk
+..khhwhhhhwhhk
+..khhhhhhhhhhk
+.kkkkkkkkkkkkkk
+kheeeeettteeeehk
+kheeeeetwteeeehk
+kheeeeettteeeehk
+kh.keeeeeeeek.hk
+kk.keeeeeeeek.kk
+...keeekkeeek
+...keeek.keeek
+...kEEk...kEEk
+...kkkk...kkkk
+""",
+    # Dust Wasteland
+    "mortar_pit": """
+.......kkk
+......kEEEk
+......kEkEk
+.......kEk
+.......kEk
+......kEEEk
+....kkkEEEkkk
+...kaaakEEkaaak
+..kaanaaaaaanaak
+..kaaaaaaaaaaaak
+..kkkkkkkkkkkkkk
+""",
+    "sweep_gun": """
+....kkkkkk
+...keeeeeek
+...keEEEEekkkkkk
+...keErEEeeeeeek
+...keEEEEekkkkkk
+...keeeeeek
+..kkkkkkkkkk
+..kEEEEEEEEk
+.kEEEEEEEEEEk
+.kkkkkkkkkkkk
+""",
+    "flame_tractor": """
+....kkkkkk
+....kBccBk
+....kBccBk
+..kkkkkkkkkkk.kk
+..kooooooooookyk
+..kooooooooookkk
+..kkkkkkkkkkkk
+.kEEEk....kEEEk
+kEkkkEk..kEkkkEk
+kEkkkEk..kEkkkEk
+.kEEEk....kEEEk
+""",
+    "mine": """
+.......kk
+......krk
+....kkkkkkk
+...keeeeeeek
+..kaaaaaaaaak
+""",
+    "spotter_drone": """
+.kkk.......kkk
+kEEEk.....kEEEk
+.kkk.......kkk
+...k.......k
+...kkkkkkkkk
+..keeeeeeeeek
+..keeEkrkEeek
+...keeeeeeek
+....kkkkkkk
+.......r
+......r.r
+""",
+    # Engineered Blight
+    "spore_bloater": """
+......kkkk
+....kkbbbbkk
+...kbbPbbbbbk
+..kbbbbbbPbbbk
+..kbPbwbbwbbbk
+.kbbbbkbbkbbbbk
+.kbbbbbbbbbbPbk
+.kbPbbbbbbbbbbk
+..kbbbbPbbbbbk
+...kbbbbbbbbk
+....kkkkkkkk
+....kbk..kbk
+....kkk..kkk
+""",
+    "hedge_crawler": """
+....k.k..k.k
+...kLkLkkLkLk
+..kLLLLLLLLLLk
+.kLLbLLLLLbLLLk
+.kLLwkLLLLwkLLk
+.kLLLLLLLLLLLLk
+..kLLbLLLLbLLk
+...kkLkkkkLkk
+...kLk....kLk
+.LLLk......kLLL
+""",
+}
+
+
 def parse(art: str) -> Image.Image:
     rows = art.strip("\n").split("\n")
     rows = [""] * (T - len(rows)) + rows  # bottom-align: feet on the ground
@@ -228,13 +382,15 @@ def main():
     for i, t in enumerate(tl):
         atlas.paste(t, (i * T, 0))
     atlas.save(OUT / "tiles.png")
-    for name, art in SPRITES.items():
-        f0 = parse(art)
-        sheet = Image.new("RGBA", (T * 2, T), (0, 0, 0, 0))
-        sheet.paste(f0, (0, 0))
-        sheet.paste(walk_frame(f0), (T, 0))
-        sheet.save(OUT / f"{name}.png")
-    print("wrote", len(SPRITES), "sprites + tiles.png to", OUT)
+    for out, sprites in ((OUT, SPRITES), (CONCEPT, CONCEPT_SPRITES)):
+        out.mkdir(parents=True, exist_ok=True)
+        for name, art in sprites.items():
+            f0 = parse(art)
+            sheet = Image.new("RGBA", (T * 2, T), (0, 0, 0, 0))
+            sheet.paste(f0, (0, 0))
+            sheet.paste(walk_frame(f0), (T, 0))
+            sheet.save(out / f"{name}.png")
+    print("wrote", len(SPRITES), "sprites + tiles.png to", OUT, "and", len(CONCEPT_SPRITES), "concept sprites to", CONCEPT)
 
 
 if __name__ == "__main__":
