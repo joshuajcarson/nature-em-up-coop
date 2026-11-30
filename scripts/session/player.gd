@@ -56,6 +56,7 @@ func _physics_process(delta: float) -> void:
 		position = position.lerp(_target_pos, minf(1.0, delta * 15.0))
 	_look.animate(facing, moving)
 	_look.charged = session.charge_of(peer_id) >= Roster.CHARGE_MAX
+	_look.dash_ready = _dash_cd <= 0.0  # only counts down on the owning peer, so others always look ready
 
 
 ## Every peer: this character just used a power (session.gd _fx).
