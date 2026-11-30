@@ -2,7 +2,7 @@
   "name": "Dust Husk",
   "area": "barren",
   "status": "prototype",
-  "notes": "Burlap scarecrow under a straw hat; the right leg is a rusted iron joint fitted backwards, so it limps: the straw leg pushes off, the iron leg drags and grinds (in game, half its footfalls). Hand-drawn, front view, 4 frames (tools/art/draw_creature.py). Also walk_right (flip for left) and walk_up (back), drawn from the same body rows.",
+  "notes": "Burlap scarecrow under a straw hat; the right leg is a rusted iron joint fitted backwards, so it limps: the straw leg pushes off, the iron leg drags and grinds. Hand-drawn, front view, 4 frames (tools/art/draw_creature.py). Also walk_right (flip for left) and walk_up (back), drawn from the same body rows.",
   "animations": {
     "front": {
       "sounds": {

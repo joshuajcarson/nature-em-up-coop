@@ -23,7 +23,7 @@ const RESPAWN_TIME := 3.0
 const COMBO_WINDOW := 2.5
 const COMBO_CAP := 30
 const COMBO_STEP := 0.1           # score multiplier = 1 + min(combo, COMBO_CAP) * COMBO_STEP
-const STEP_SOUND_CHANCE := 0.5    # share of a creature's footfalls that make its step sound (a pack of Husks gets loud)
+const STEP_SOUND_CHANCE := 1.0    # share of a creature's footfalls that make its step sound (a pack of Husks gets loud)
 
 ## Score, and the Seeds it turns into after a run
 const SCORE := {"cell": 10, "kill": 50, "elite_kill": 300, "site": 500, "event_site": 1500, "joint": 300}

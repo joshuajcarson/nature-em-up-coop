@@ -74,7 +74,7 @@ func _ready() -> void:
 		mix.random_pitch = 1.15
 		_step_sfx = AudioStreamPlayer2D.new()
 		_step_sfx.stream = mix
-		_step_sfx.volume_db = -6.0 if elite else -10.0
+		_step_sfx.volume_db = -10.0 if elite else -14.0
 		_step_sfx.pitch_scale = 0.8 if elite else 1.0  # elites are bigger: a deeper grind
 		_step_sfx.max_distance = 220.0
 		add_child(_step_sfx)
