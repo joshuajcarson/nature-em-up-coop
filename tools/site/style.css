@@ -105,3 +105,15 @@ span.sprite { display: inline-block; vertical-align: bottom; }
 .prose h3 { margin-top: 1.6rem; font-size: 1.2rem; }
 .swatches { display: flex; gap: 4px; margin-top: .8rem; }
 .swatches span { width: 28px; height: 28px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+
+/* creature lab */
+.creature { padding: 1rem; margin-top: 1.5rem; }
+.creature canvas { display: block; max-width: 100%; image-rendering: pixelated; border: 3px solid var(--ink); margin: .6rem 0; }
+.controls { display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; }
+.controls select, .controls button { font: inherit; background: var(--ink); color: var(--white); border: 2px solid var(--grey-dark); padding: .15rem .4rem; }
+.controls button:hover, .controls button:focus-visible { border-color: var(--pale-sun); }
+.strips { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .6rem; }
+.strips figure { margin: 0; }
+.strips img.strip { image-rendering: pixelated; background: var(--night-blue); }
+.strips figcaption { color: var(--grey-light); font-size: .85rem; }
+.badge.prototype { background: var(--orange); }
