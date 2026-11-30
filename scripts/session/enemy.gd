@@ -17,6 +17,15 @@ var _sprite := Sprite2D.new()
 var _anim := 0.0
 var _step_sfx: AudioStreamPlayer2D  # footstep sound, for kinds that have one (STEP_SOUNDS)
 var _last_pos := Vector2.ZERO
+var _body: AnimatedSprite2D  # directional animated sprite, for kinds with a creature folder (CREATURES)
+var _height := 16.0          # drawn height, for the health bar
+var _face_left := false
+
+const Sheet := preload("res://scripts/sheet.gd")
+## Kinds drawn from a creature prototype folder (art/creatures/<id>/, see the Creature Lab) instead of a placeholder.
+const CREATURES := {"dusthusk": "res://art/creatures/dust_husk"}
+const CREATURE_ANIMS := ["walk_right", "walk_down", "walk_up", "idle"]
+const STEP_FRAMES := [0, 2]  # the walk frames where a foot comes down
 
 ## Kinds whose walk makes a sound on every step: the Dust Husk's scrap-iron leg grinds (docs/vision/areas/barren.md).
 const STEP_SOUNDS := {"dusthusk": ["res://audio/sfx/husk_grind_1.wav", "res://audio/sfx/husk_grind_2.wav", "res://audio/sfx/husk_grind_3.wav"]}
@@ -36,13 +45,28 @@ func setup(enemy_id: int, spawn: Dictionary) -> void:
 
 
 func _ready() -> void:
-	_sprite.texture = load("res://art/generated/%s.png" % kind)
-	_sprite.hframes = 2
-	_sprite.offset = Vector2(0, -8)
-	if elite:
-		_sprite.scale = Vector2(2, 2)
-		_sprite.modulate = Game.col("pale_sun").lerp(Color.WHITE, 0.5)
-	add_child(_sprite)
+	var frames: SpriteFrames = Sheet.load_creature(CREATURES[kind], CREATURE_ANIMS) if CREATURES.has(kind) else null
+	if frames:
+		_body = AnimatedSprite2D.new()
+		_body.sprite_frames = frames
+		var h := float(frames.get_frame_texture("idle", 0).get_height())
+		_body.offset = Vector2(0, -h / 2 + 1)  # feet on the ground point
+		if elite:
+			_body.scale = Vector2(1.5, 1.5)
+			_body.modulate = Game.col("pale_sun").lerp(Color.WHITE, 0.5)
+		_height = h * _body.scale.y
+		_body.frame_changed.connect(_on_body_frame)
+		add_child(_body)
+		_body.play("idle")
+	else:  # placeholder: 2-frame 16x16 sheet
+		_sprite.texture = load("res://art/generated/%s.png" % kind)
+		_sprite.hframes = 2
+		_sprite.offset = Vector2(0, -8)
+		if elite:
+			_sprite.scale = Vector2(2, 2)
+			_sprite.modulate = Game.col("pale_sun").lerp(Color.WHITE, 0.5)
+		_height = 16.0 * _sprite.scale.y
+		add_child(_sprite)
 	if STEP_SOUNDS.has(kind):
 		var mix := AudioStreamRandomizer.new()  # a random variant and pitch per step, so it never loops audibly
 		for path in STEP_SOUNDS[kind]:
@@ -68,13 +92,35 @@ func flies() -> bool:
 func _process(delta: float) -> void:
 	if not multiplayer.is_server():
 		position = position.lerp(target_pos, minf(1.0, delta * 12.0))
-	var before := int(_anim) % 2
-	_anim += delta * 4.0
-	_sprite.frame = int(_anim) % 2
-	if _step_sfx and before == 1 and _sprite.frame == 0 and position.distance_to(_last_pos) > 0.5:
-		_step_sfx.play()  # the foot comes down, and only while actually walking
+	if _body:
+		_animate_body(position - _last_pos)
+	else:
+		var before := int(_anim) % 2
+		_anim += delta * 4.0
+		_sprite.frame = int(_anim) % 2
+		if _step_sfx and before == 1 and _sprite.frame == 0 and position.distance_to(_last_pos) > 0.5:
+			_step_sfx.play()  # the foot comes down, and only while actually walking
 	_last_pos = position
 	queue_redraw()
+
+
+## Picks the walk for the direction of travel (left mirrors right), or idle when standing still.
+func _animate_body(moved: Vector2) -> void:
+	var anim := "idle"
+	if moved.length() > 0.05:
+		if absf(moved.x) >= absf(moved.y):
+			anim = "walk_right"
+			_face_left = moved.x < 0
+		else:
+			anim = "walk_down" if moved.y > 0 else "walk_up"
+	_body.flip_h = _face_left and (anim == "walk_right" or anim == "idle")
+	if _body.animation != anim:
+		_body.play(anim)
+
+
+func _on_body_frame() -> void:
+	if _step_sfx and String(_body.animation).begins_with("walk") and _body.frame in STEP_FRAMES:
+		_step_sfx.play()
 
 
 func _draw() -> void:
@@ -84,6 +130,6 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if hp < max_hp:
 		var w := 20.0 if elite else 12.0
-		var top := -34.0 if elite else -19.0
+		var top := -_height - 3.0
 		draw_rect(Rect2(-w / 2, top, w, 2), Game.col("ink"))
 		draw_rect(Rect2(-w / 2, top, w * hp / max_hp, 2), Game.col("red"))
