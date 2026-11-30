@@ -45,7 +45,7 @@ func _ready() -> void:
 	_map.session = session
 	_map.anchor_left = 1.0
 	_map.anchor_right = 1.0
-	_map.offset_left = -session.world.W - 4
+	_map.offset_left = -session.world.W * Minimap.ZOOM - 4
 	_map.offset_top = 4
 	_root.add_child(_map)
 
@@ -120,6 +120,7 @@ func show_results(r: Dictionary, lines: Array) -> void:
 class Minimap extends Control:
 	const TILE_COLORS := [  # one per world.gd tile enum value, same order
 		"soil", "soil", "leaf", "leaf_light", "water", "leaf_dark", "grey", "toxic", "blight", "frost", "sand", "lime"]
+	const ZOOM := 2.0 / 3.0  # screen pixels per tile: keeps the 108x72 map as small as the old 72x48 one
 	var session
 	var _img: Image
 	var _tex: ImageTexture
@@ -131,7 +132,7 @@ class Minimap extends Control:
 		for i in w.cells.size():
 			_img.set_pixel(i % w.W, i / w.W, Game.col(TILE_COLORS[w.cells[i]]))
 		_tex = ImageTexture.create_from_image(_img)
-		custom_minimum_size = Vector2(w.W, w.H)
+		custom_minimum_size = Vector2(w.W, w.H) * ZOOM
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func refresh(idx: PackedInt32Array) -> void:
@@ -146,9 +147,9 @@ class Minimap extends Control:
 
 	func _draw() -> void:
 		var w = session.world
-		draw_rect(Rect2(-1, -1, w.W + 2, w.H + 2), Game.col("ink"))
-		draw_texture(_tex, Vector2.ZERO)
-		var s: float = 1.0 / w.T
+		draw_rect(Rect2(-1, -1, w.W * ZOOM + 2, w.H * ZOOM + 2), Game.col("ink"))
+		draw_texture_rect(_tex, Rect2(Vector2.ZERO, Vector2(w.W, w.H) * ZOOM), false)
+		var s: float = ZOOM / w.T
 		for site in w.sites:
 			if site.event and not site.done and fmod(_blink, 0.8) < 0.5:
 				draw_rect(Rect2(site.center * s - Vector2(3, 3), Vector2(6, 6)), Game.col("pale_sun"), false, 1.0)

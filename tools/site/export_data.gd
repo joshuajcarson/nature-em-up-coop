@@ -15,7 +15,8 @@ func _init() -> void:
 	var data := {
 		"slots": R.SLOTS, "classes": R.CLASSES, "abilities": R.ABILITIES, "pollution": R.POLLUTION,
 		"joints": R.JOINTS, "default_joint": R.DEFAULT_JOINT, "charge_max": R.CHARGE_MAX,
-		"elite": R.ELITE, "sites_to_open_grove": R.SITES_TO_OPEN_GROVE,
+		"elite": R.ELITE, "site_count": [R.SITE_COUNT_MIN, R.SITE_COUNT_MAX],
+		"grove_site_fraction": R.GROVE_SITE_FRACTION,
 	}
 	var f := FileAccess.open(args[0], FileAccess.WRITE)
 	if f == null:
