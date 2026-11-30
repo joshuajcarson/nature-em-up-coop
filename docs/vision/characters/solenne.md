@@ -44,4 +44,5 @@ Ideas, not yet built. Each would get its own commit trailer when it lands.
 - [`d66abff`](https://github.com/joshuajcarson/nature-em-up-coop/commit/d66abff0e5cc3cc9dafc8beec444f2ae769e97dd) Loadout screen, two options per power slot, charged special with co-op joint sync, auto-aim, loadout looks
 - [`c4842e0`](https://github.com/joshuajcarson/nature-em-up-coop/commit/c4842e0486473e9515af2dc8b8c75b30c90267bb) Auto-aim every directional ability, not just basic attacks
 - [`bcac712`](https://github.com/joshuajcarson/nature-em-up-coop/commit/bcac7122977a892e316749f1e6d54c5dfff217eb) Vision site: character pages on GitHub Pages, generated from docs/vision and the game's data
+- [`b683c12`](https://github.com/joshuajcarson/nature-em-up-coop/commit/b683c1276a69d57310dcb7c6e32563fa9f4f9380) Characters face four ways and animate their powers
 <!-- built-in:end -->
