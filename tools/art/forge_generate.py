@@ -129,8 +129,15 @@ def main():
     ap.add_argument("--tile", action="store_true", help="make the texture seamless (ground tiles)")
     ap.add_argument("--outline", action="store_true", help="give sprites a 1px ink outline")
     ap.add_argument("--out-dir", default="art/generated")
+    ap.add_argument("--negative", default="", help="extra things to keep out of this asset, e.g. 'person, soldier, floor'")
+    ap.add_argument("--style", help="try another style file instead of the locked art/forge_style.json")
     ap.add_argument("--url", default="http://127.0.0.1:7860")
     a = ap.parse_args()
+    if a.style:  # evaluate a style change before adopting it; the log records which style file was used
+        STYLE.clear()
+        STYLE.update(json.loads(Path(a.style).read_text(encoding="utf-8")))
+    if a.negative:
+        STYLE["negative"] = f"{STYLE['negative']}, {a.negative}"
     w, h = (int(v) for v in a.size.lower().split("x"))
     out_dir = ROOT / a.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -162,7 +169,8 @@ def main():
             log.write(json.dumps({"asset": f"{a.out_dir}/{stem}.png", "subject": a.subject, "seed": used, "size": a.size,
                                   "mode": "img2img" if init else "txt2img", "init": a.init, "strength": a.strength if init else None,
                                   "sheet": a.sheet, "tile": a.tile, "pose": a.pose, "ref": a.ref,
-                                  "style": {k: STYLE[k] for k in ("checkpoint", "lora", "prompt_prefix")}}) + "\n")
+                                  "style_file": a.style or "art/forge_style.json",
+                                  "style": {k: STYLE.get(k) for k in ("checkpoint", "lora", "lora_weight", "vae", "prompt_prefix")}}) + "\n")
         print(f"{a.out_dir}/{stem}.png  ({len(frames)} frame(s), seed {used})")
 
 
