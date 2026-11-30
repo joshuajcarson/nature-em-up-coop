@@ -64,6 +64,7 @@ func _ready() -> void:
 		if elite:
 			_body.scale = Vector2(1.5, 1.5)
 			_body.modulate = Game.col("pale_sun").lerp(Color.WHITE, 0.5)
+		_body.scale *= Roster.MOVES.get(kind, {}).get("scale", 1.0)  # bosses drawn as a bigger regular creature
 		_height = h * _body.scale.y
 		_body.frame_changed.connect(_on_body_frame)
 		add_child(_body)

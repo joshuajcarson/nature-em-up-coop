@@ -13,7 +13,7 @@ Update this file when a theme starts, finishes, or changes order (a one-line edi
    1. Bigger maps with 6–12 sites, at least one of each pollution type; half of them (rounded up) wake the Rebirth Grove.
    2. Out-of-bounds regions: maps stop being squares.
    3. Site goals: every area has a default goal and a special mission (`docs/vision/areas/`), at least one special
-      per map, so a site is more than "kill everything". In: Cap the Leaks, Spill Colossus (Chemical Sludge's boss special), King of the Hill (Nuclear Winter's special,
+      per map, so a site is more than "kill everything". In: Cap the Leaks, Spill Colossus (Chemical Sludge's boss special), Great Spore Bloater (Engineered Blight's), King of the Hill (Nuclear Winter's special,
       replacing the planned king-of-the-hill site), 5% elites. The other goals are issues; the specials replace the boss site.
    4. Map clock: cleansing a site adds time, a special site more; at zero the map ends with what you cleansed (still a win).
    5. Multi-map session: the Rebirth Grove leads to the next map, score carries over.
