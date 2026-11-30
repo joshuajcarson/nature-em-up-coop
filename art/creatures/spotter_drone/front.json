@@ -1,56 +1,56 @@
 {
  "frames": [
   {
-   "filename": "walk_right 0",
+   "filename": "front 0",
    "frame": {
     "x": 0,
     "y": 0,
     "w": 16,
-    "h": 36
+    "h": 15
    },
-   "duration": 167
+   "duration": 125
   },
   {
-   "filename": "walk_right 1",
+   "filename": "front 1",
    "frame": {
     "x": 16,
     "y": 0,
     "w": 16,
-    "h": 36
+    "h": 15
    },
-   "duration": 167
+   "duration": 125
   },
   {
-   "filename": "walk_right 2",
+   "filename": "front 2",
    "frame": {
     "x": 32,
     "y": 0,
     "w": 16,
-    "h": 36
+    "h": 15
    },
-   "duration": 167
+   "duration": 125
   },
   {
-   "filename": "walk_right 3",
+   "filename": "front 3",
    "frame": {
     "x": 48,
     "y": 0,
     "w": 16,
-    "h": 36
+    "h": 15
    },
-   "duration": 167
+   "duration": 125
   }
  ],
  "meta": {
-  "app": "tools/art/forge_generate.py",
-  "image": "walk_right.png",
+  "app": "tools/art/draw_creature.py",
+  "image": "front.png",
   "size": {
    "w": 64,
-   "h": 36
+   "h": 15
   },
   "frameTags": [
    {
-    "name": "walk_right",
+    "name": "front",
     "from": 0,
     "to": 3,
     "direction": "forward"

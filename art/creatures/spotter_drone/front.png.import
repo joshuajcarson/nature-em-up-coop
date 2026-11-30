@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://g7lgyc4enjon"
-path="res://.godot/imported/walk_up.png-adfb17012661693ee678e74ab63aa3ee.ctex"
+uid="uid://cd52psvk5vtkf"
+path="res://.godot/imported/front.png-e06f616b2c982f9a6ae2bdab394a523e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/creatures/dust_husk/walk_up.png"
-dest_files=["res://.godot/imported/walk_up.png-adfb17012661693ee678e74ab63aa3ee.ctex"]
+source_file="res://art/creatures/spotter_drone/front.png"
+dest_files=["res://.godot/imported/front.png-e06f616b2c982f9a6ae2bdab394a523e.ctex"]
 
 [params]
 

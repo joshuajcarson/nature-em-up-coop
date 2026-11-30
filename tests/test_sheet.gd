@@ -33,12 +33,12 @@ func _init() -> void:
 
 
 func _husk_ok() -> bool:
-	var tags := ["walk_right", "walk_down", "walk_up", "idle"]
+	var tags := ["front"]
 	var husk: SpriteFrames = Sheet.load_creature("res://art/creatures/dust_husk", tags)
 	if husk == null:
 		return false
 	for t in tags:
 		if not husk.has_animation(t) or husk.get_frame_count(t) != 4:
 			return false
-	var h := husk.get_frame_texture("idle", 0).get_height()
+	var h := husk.get_frame_texture("front", 0).get_height()
 	return h > 20 and h < 48 and Sheet.load_creature("res://art/creatures/dust_husk", ["nope"]) == null

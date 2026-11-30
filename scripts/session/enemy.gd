@@ -17,17 +17,16 @@ var _sprite := Sprite2D.new()
 var _anim := 0.0
 var _step_sfx: AudioStreamPlayer2D  # footstep sound, for kinds that have one (STEP_SOUNDS)
 var _last_pos := Vector2.ZERO
-var _body: AnimatedSprite2D  # directional animated sprite, for kinds with a creature folder (CREATURES)
+var _body: AnimatedSprite2D  # front-facing animated sprite, for kinds with a creature folder (CREATURES)
 var _height := 16.0          # drawn height, for the health bar
-var _face_left := false
 
 const Sheet := preload("res://scripts/sheet.gd")
 ## Kinds drawn from a creature prototype folder (art/creatures/<id>/, see the Creature Lab) instead of a placeholder.
 const CREATURES := {"dusthusk": "res://art/creatures/dust_husk"}
-const CREATURE_ANIMS := ["walk_right", "walk_down", "walk_up", "idle"]
-const STEP_FRAMES := [0, 2]  # the walk frames where a foot comes down
+const CREATURE_ANIMS := ["front"]  # creatures face the camera only, 4 frames (docs/FORGE_SETUP.md §5)
+const STEP_FRAMES := [0]  # the frame where the iron leg comes down
 
-## Kinds whose walk makes a sound on every step: the Dust Husk's scrap-iron leg grinds (docs/vision/areas/barren.md).
+## Kinds whose walk makes a sound on some steps (Roster.STEP_SOUND_CHANCE): the Dust Husk's scrap-iron leg grinds (docs/vision/areas/barren.md).
 const STEP_SOUNDS := {"dusthusk": ["res://audio/sfx/husk_grind_1.wav", "res://audio/sfx/husk_grind_2.wav", "res://audio/sfx/husk_grind_3.wav"]}
 
 
@@ -49,7 +48,7 @@ func _ready() -> void:
 	if frames:
 		_body = AnimatedSprite2D.new()
 		_body.sprite_frames = frames
-		var h := float(frames.get_frame_texture("idle", 0).get_height())
+		var h := float(frames.get_frame_texture("front", 0).get_height())
 		_body.offset = Vector2(0, -h / 2 + 1)  # feet on the ground point
 		if elite:
 			_body.scale = Vector2(1.5, 1.5)
@@ -57,7 +56,7 @@ func _ready() -> void:
 		_height = h * _body.scale.y
 		_body.frame_changed.connect(_on_body_frame)
 		add_child(_body)
-		_body.play("idle")
+		_body.play("front")
 	else:  # placeholder: 2-frame 16x16 sheet
 		_sprite.texture = load("res://art/generated/%s.png" % kind)
 		_sprite.hframes = 2
@@ -98,28 +97,23 @@ func _process(delta: float) -> void:
 		var before := int(_anim) % 2
 		_anim += delta * 4.0
 		_sprite.frame = int(_anim) % 2
-		if _step_sfx and before == 1 and _sprite.frame == 0 and position.distance_to(_last_pos) > 0.5:
+		if _step_sfx and before == 1 and _sprite.frame == 0 and position.distance_to(_last_pos) > 0.5 and randf() < Roster.STEP_SOUND_CHANCE:
 			_step_sfx.play()  # the foot comes down, and only while actually walking
 	_last_pos = position
 	queue_redraw()
 
 
-## Picks the walk for the direction of travel (left mirrors right), or idle when standing still.
+## Walks while moving; stands on the first frame when still.
 func _animate_body(moved: Vector2) -> void:
-	var anim := "idle"
 	if moved.length() > 0.05:
-		if absf(moved.x) >= absf(moved.y):
-			anim = "walk_right"
-			_face_left = moved.x < 0
-		else:
-			anim = "walk_down" if moved.y > 0 else "walk_up"
-	_body.flip_h = _face_left and (anim == "walk_right" or anim == "idle")
-	if _body.animation != anim:
-		_body.play(anim)
+		_body.play("front")
+	elif _body.is_playing():
+		_body.stop()
+		_body.frame = 0
 
 
 func _on_body_frame() -> void:
-	if _step_sfx and String(_body.animation).begins_with("walk") and _body.frame in STEP_FRAMES:
+	if _step_sfx and _body.is_playing() and _body.frame in STEP_FRAMES and randf() < Roster.STEP_SOUND_CHANCE:
 		_step_sfx.play()
 
 

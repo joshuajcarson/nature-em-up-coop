@@ -2,13 +2,12 @@
   "name": "Dust Husk",
   "area": "barren",
   "status": "prototype",
-  "notes": "Broken-down scarecrow patched with farm scrap; the rusted iron leg is fitted backwards, so it limps and grinds on every step. Four directions: right (mirror for left), down, up. Generated with Forge (Pixel Art XL, pose ControlNet, IP-Adapter), 8x native then halved, every frame locked to 12 colours from one reference; needs a hand clean-up pass.",
+  "notes": "Burlap scarecrow under a straw hat; the right leg is a rusted iron joint fitted backwards, so it limps: the straw leg pushes off, the iron leg drags and grinds (in game, half its footfalls). Hand-drawn, front view, 4 frames (tools/art/draw_creature.py).",
   "animations": {
-    "walk_right": {
+    "front": {
       "sounds": {
         "frames": [
-          0,
-          2
+          0
         ],
         "files": [
           "audio/sfx/husk_grind_1.wav",
@@ -16,33 +15,6 @@
           "audio/sfx/husk_grind_3.wav"
         ]
       }
-    },
-    "walk_down": {
-      "sounds": {
-        "frames": [
-          0,
-          2
-        ],
-        "files": [
-          "audio/sfx/husk_grind_1.wav",
-          "audio/sfx/husk_grind_2.wav",
-          "audio/sfx/husk_grind_3.wav"
-        ]
-      }
-    },
-    "walk_up": {
-      "sounds": {
-        "frames": [
-          0,
-          2
-        ],
-        "files": [
-          "audio/sfx/husk_grind_1.wav",
-          "audio/sfx/husk_grind_2.wav",
-          "audio/sfx/husk_grind_3.wav"
-        ]
-      }
-    },
-    "idle": {}
+    }
   }
 }

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2htiwrpvxvt"
-path="res://.godot/imported/idle.png-d49d9a9f70eed82abb074317aa738e7d.ctex"
+uid="uid://pg8c8xo3twoy"
+path="res://.godot/imported/front.png-257b5d79d4a2d0904eafa32e6deb645e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/creatures/dust_husk/idle.png"
-dest_files=["res://.godot/imported/idle.png-d49d9a9f70eed82abb074317aa738e7d.ctex"]
+source_file="res://art/creatures/dust_husk/front.png"
+dest_files=["res://.godot/imported/front.png-257b5d79d4a2d0904eafa32e6deb645e.ctex"]
 
 [params]
 
