@@ -18,16 +18,16 @@
     "semantic_hash": "20f072a132c3273532eede428dba5297"
   },
   "tools/art/check_palette.py": {
-    "mtime": 1795969578.2233179,
-    "seen": 1795972637.6699722,
-    "ast_hash": "0a78fc085a2e2ddf0404b92d308f59dd",
-    "semantic_hash": "0a78fc085a2e2ddf0404b92d308f59dd"
+    "mtime": 1796005544.379465,
+    "seen": 1796016745.697858,
+    "ast_hash": "4570a8dbaaaf501c277937508cbcb280",
+    "semantic_hash": "4570a8dbaaaf501c277937508cbcb280"
   },
   "tools/art/forge_generate.py": {
-    "mtime": 1795971943.029842,
-    "seen": 1795972637.6699736,
-    "ast_hash": "8a14a082cbb09bd6084c21329cf1737a",
-    "semantic_hash": "8a14a082cbb09bd6084c21329cf1737a"
+    "mtime": 1796010892.035735,
+    "seen": 1796016745.6978602,
+    "ast_hash": "e217b06fe58bd99b408d9eb82d84344a",
+    "semantic_hash": "e217b06fe58bd99b408d9eb82d84344a"
   },
   "tools/art/make_placeholder_art.py": {
     "mtime": 1796001462.4561834,
@@ -42,10 +42,10 @@
     "semantic_hash": "7d05130c1c93d11cb7918d2ce230c9d3"
   },
   "tools/art/quantize.py": {
-    "mtime": 1795971968.7825382,
-    "seen": 1795972637.6699765,
-    "ast_hash": "3512cee5ff3d8805606b35fb41e2241d",
-    "semantic_hash": "3512cee5ff3d8805606b35fb41e2241d"
+    "mtime": 1796008985.5318146,
+    "seen": 1796016745.6978652,
+    "ast_hash": "844c5058f53035de1a430bb81d6d9776",
+    "semantic_hash": "844c5058f53035de1a430bb81d6d9776"
   },
   "tools/check.sh": {
     "mtime": 1796000775.9522345,
@@ -72,10 +72,10 @@
     "semantic_hash": "5281434fd2715b5b175e3a551683e503"
   },
   "CLAUDE.md": {
-    "mtime": 1796000775.9522345,
-    "seen": 1796002045.4662542,
-    "ast_hash": "9c1d3fa4b3a5f45d86abf7114e364476",
-    "semantic_hash": "9c1d3fa4b3a5f45d86abf7114e364476"
+    "mtime": 1796004881.0667553,
+    "seen": 1796016745.697882,
+    "ast_hash": "3a1868ae1faa043a2b2121e86f750cc1",
+    "semantic_hash": "3a1868ae1faa043a2b2121e86f750cc1"
   },
   "README.md": {
     "mtime": 1795997769.684107,
@@ -90,10 +90,10 @@
     "semantic_hash": "6f5e4eb309c010b0adef4c49093f6842"
   },
   "docs/FORGE_SETUP.md": {
-    "mtime": 1795972054.0239263,
-    "seen": 1795972637.669985,
-    "ast_hash": "842f8ea894db4d14b1276a3b6c50f47e",
-    "semantic_hash": "842f8ea894db4d14b1276a3b6c50f47e"
+    "mtime": 1796010527.4924226,
+    "seen": 1796016745.6978831,
+    "ast_hash": "620b8bfd78777e91fe9c18763e8a457c",
+    "semantic_hash": "620b8bfd78777e91fe9c18763e8a457c"
   },
   "docs/PLATFORMS.md": {
     "mtime": 1795991459.730388,
@@ -132,10 +132,10 @@
     "semantic_hash": "4b192b867484d3eca356757336e49e2c"
   },
   "scripts/session/enemy.gd": {
-    "mtime": 1795984285.9393544,
-    "seen": 1795990271.9057567,
-    "ast_hash": "250fec1f9d7b7d8f998e63974791ad17",
-    "semantic_hash": "250fec1f9d7b7d8f998e63974791ad17"
+    "mtime": 1796011944.5653565,
+    "seen": 1796016745.6978855,
+    "ast_hash": "7ba66a85ecaa6920c820b8a1bdce8479",
+    "semantic_hash": "7ba66a85ecaa6920c820b8a1bdce8479"
   },
   "scripts/session/fx.gd": {
     "mtime": 1795969849.421866,
@@ -168,10 +168,10 @@
     "semantic_hash": "cdc8dc6efb33d3603f6ba0e5500150b8"
   },
   ".github/workflows/build.yml": {
-    "mtime": 1795997769.684107,
-    "seen": 1795998120.2178733,
-    "ast_hash": "5b4ae219a4825e9f8479004b32b7b1ae",
-    "semantic_hash": "5b4ae219a4825e9f8479004b32b7b1ae"
+    "mtime": 1796005515.814335,
+    "seen": 1796016745.69784,
+    "ast_hash": "8e8c1b841dccc750a697dc140bf9ee04",
+    "semantic_hash": "8e8c1b841dccc750a697dc140bf9ee04"
   },
   "tools/ci/export.sh": {
     "mtime": 1795986311.1571844,
@@ -204,10 +204,10 @@
     "semantic_hash": "509a0cd15b90c5c77e183bfe13b09c5b"
   },
   "tools/site/build.py": {
-    "mtime": 1796001605.7242997,
-    "seen": 1796002045.4662519,
-    "ast_hash": "1e9f823a3ae93a2c93b8f07f364fb937",
-    "semantic_hash": "1e9f823a3ae93a2c93b8f07f364fb937"
+    "mtime": 1796010675.303128,
+    "seen": 1796016745.6978772,
+    "ast_hash": "92022a5d6151b54081462c9ec4bdaa7a",
+    "semantic_hash": "92022a5d6151b54081462c9ec4bdaa7a"
   },
   "docs/vision/README.md": {
     "mtime": 1796000660.785699,
@@ -252,10 +252,10 @@
     "semantic_hash": "dcc8b63427505661c0e375ff27c5ea4f"
   },
   "docs/vision/areas/barren.md": {
-    "mtime": 1796001650.82451,
-    "seen": 1796002045.4662578,
-    "ast_hash": "24c30d5014b89d41f208d37a1b5defdd",
-    "semantic_hash": "24c30d5014b89d41f208d37a1b5defdd"
+    "mtime": 1796009632.3577034,
+    "seen": 1796016745.6978843,
+    "ast_hash": "8fa3911e57f5670f2891aac58b440032",
+    "semantic_hash": "8fa3911e57f5670f2891aac58b440032"
   },
   "docs/vision/areas/blight.md": {
     "mtime": 1796001650.921445,
@@ -274,5 +274,71 @@
     "seen": 1796002045.4662619,
     "ast_hash": "fd8a01e300f289a3d2004c438e966009",
     "semantic_hash": "fd8a01e300f289a3d2004c438e966009"
+  },
+  "art/creatures/dust_husk/creature.json": {
+    "mtime": 1796010900.6688468,
+    "seen": 1796016745.6978495,
+    "ast_hash": "9cd79c0084c59d50d48640bb2e0e3b4a",
+    "semantic_hash": "9cd79c0084c59d50d48640bb2e0e3b4a"
+  },
+  "tests/test_art_cleanup.py": {
+    "mtime": 1796005272.7129023,
+    "seen": 1796016745.6978552,
+    "ast_hash": "be41d48a25235535052c8da65e3b944e",
+    "semantic_hash": "be41d48a25235535052c8da65e3b944e"
+  },
+  "tools/art/cleanup.py": {
+    "mtime": 1796010892.035735,
+    "seen": 1796016745.697859,
+    "ast_hash": "984c7a013195a836e6c82dd6d0161792",
+    "semantic_hash": "984c7a013195a836e6c82dd6d0161792"
+  },
+  "tools/art/pose.py": {
+    "mtime": 1796010892.035735,
+    "seen": 1796016745.6978643,
+    "ast_hash": "b6c55d794004c62a4185f166e963ba6b",
+    "semantic_hash": "b6c55d794004c62a4185f166e963ba6b"
+  },
+  "tools/audio/make_sfx.py": {
+    "mtime": 1796009485.3598373,
+    "seen": 1796016745.6978662,
+    "ast_hash": "f85c2a3580fb28c1c10dfa21588ddf1b",
+    "semantic_hash": "f85c2a3580fb28c1c10dfa21588ddf1b"
+  },
+  "tools/forge.py": {
+    "mtime": 1796009981.9347289,
+    "seen": 1796016745.6978726,
+    "ast_hash": "6da57c29f908c8b0d85f00c22ffeff00",
+    "semantic_hash": "6da57c29f908c8b0d85f00c22ffeff00"
+  },
+  "tools/lab.py": {
+    "mtime": 1796010527.4939833,
+    "seen": 1796016745.6978736,
+    "ast_hash": "0e959db09edb6feab695e857bbb8bd4c",
+    "semantic_hash": "0e959db09edb6feab695e857bbb8bd4c"
+  },
+  "tools/site/lab.js": {
+    "mtime": 1796010527.494983,
+    "seen": 1796016745.6978786,
+    "ast_hash": "e72dca569ac59242ae67d66835a8f200",
+    "semantic_hash": "e72dca569ac59242ae67d66835a8f200"
+  },
+  ".claude/skills/forge/SKILL.md": {
+    "mtime": 1796006663.049774,
+    "seen": 1796016745.6978807,
+    "ast_hash": "2fad450c108b521acf86c22e837aee86",
+    "semantic_hash": "2fad450c108b521acf86c22e837aee86"
+  },
+  "scripts/sheet.gd": {
+    "mtime": 1796011900.4677906,
+    "seen": 1796016745.6978865,
+    "ast_hash": "0a0e922ebdba4b04cc0c46d06691190c",
+    "semantic_hash": "0a0e922ebdba4b04cc0c46d06691190c"
+  },
+  "tests/test_sheet.gd": {
+    "mtime": 1796011912.6396563,
+    "seen": 1796016745.6978874,
+    "ast_hash": "45b58c34ca4e241e3b514bad9e009292",
+    "semantic_hash": "45b58c34ca4e241e3b514bad9e009292"
   }
 }
