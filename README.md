@@ -56,7 +56,7 @@ the others type the host's IP and pick *Join*. To try it alone, run two copies:
 | UI end-to-end tests only | `godot --headless --path . --fixed-fps 60 -- --e2e=input` (or `--e2e=visible`, add `--verbose` to list what was checked) |
 | Quick check (skip co-op) | `tools/check.sh --quick` |
 | Regenerate placeholder art | `python tools/art/make_placeholder_art.py` |
-| Generate art with Forge | see [docs/FORGE_SETUP.md](docs/FORGE_SETUP.md) |
+| Regenerate character sheets (four facings, walk, cast) | `python tools/art/pixel_character.py` |
 | Art pipeline self-test | `python tests/test_art_pipeline.py` |
 | Reproduce a map | add `-- --seed=1234` to any run |
 

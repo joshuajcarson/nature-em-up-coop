@@ -42,7 +42,7 @@
   }
  ],
  "meta": {
-  "app": "tools/art/forge_generate.py",
+  "app": "tools/art/pixel_character.py",
   "image": "cast_up.png",
   "size": {
    "w": 80,

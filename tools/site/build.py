@@ -314,7 +314,7 @@ def lab_page(creatures: list[dict], url: str) -> str:
                          for tag, a in c["anims"].items())
         cards.append(f"""<article class="creature panel">
   <h2>{esc(c['name'])} <span class="badge {esc(c.get('status', 'prototype'))}">{esc(c.get('status', 'prototype'))}</span></h2>
-  <p class="note">Area: <a href="../areas/{esc(c.get('area', ''))}.html">{esc(c.get('area', ''))}</a> · {esc(c.get('notes', ''))}</p>
+  <p class="note">{f'Area: <a href="../areas/{esc(c["area"])}.html">{esc(c["area"])}</a> · ' if c.get('area') else ''}{esc(c.get('notes', ''))}</p>
   <canvas></canvas>
   <div class="controls">
     <label>Animation <select data-ui="anim"></select></label>
@@ -330,7 +330,7 @@ def lab_page(creatures: list[dict], url: str) -> str:
 </article>""")
     body = f"""<header class="hero"><div><p class="kicker">Prototypes</p><h1>Creature Lab</h1>
 <p class="tagline">Creatures as they're being made: real sprites, real animation timing, real sounds.</p>
-<p>Each creature lives in <code>art/creatures/&lt;id&gt;/</code>. Generate a sheet with <code>tools/art/forge_generate.py --out-dir art/creatures/&lt;id&gt;</code>,
+<p>Each creature lives in <code>art/creatures/&lt;id&gt;/</code>. Sheets are hand-drawn ASCII pixel art (<code>tools/art/pixel_character.py</code>);
 then rebuild the site to see it here. Turn on Sound and click Play once (browsers need a click before audio).</p></div></header>
 {''.join(cards) or '<p>No creature prototypes yet.</p>'}
 <script src="../assets/lab.js"></script>"""

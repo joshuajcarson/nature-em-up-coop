@@ -1,4 +1,6 @@
-"""Generate a game asset with a local Stable Diffusion WebUI Forge (started with --api; see tools/forge.py),
+"""ON HOLD (2026-11-30): the maintainer chose hand-drawn ASCII pixel art; do not use until they say otherwise.
+
+Generate a game asset with a local Stable Diffusion WebUI Forge (started with --api; see tools/forge.py),
 then snap it to the game's pixel grid and palette.
 
     python tools/art/forge_generate.py mycelia "small mushroom-capped druid child, purple cap" --size 16x16

@@ -5,7 +5,7 @@
 Writes art/generated/tiles.png (16x16 atlas, in the order tiles() returns them, which must match the tile
 enum in scripts/session/world.gd and TILE_COLORS in hud.gd) and one 2-frame 32x16 sheet per sprite,
 plus concept sprites for designed-but-unbuilt enemies in art/concept/.
-Replace any file with a Forge-made one via tools/art/forge_generate.py; keep names and sizes.
+Animated characters (four facings, walk, cast) live in tools/art/pixel_character.py.
 """
 import random
 

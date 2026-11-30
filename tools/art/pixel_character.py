@@ -237,7 +237,9 @@ def main():
                 for i, fr in enumerate(frames):
                     sheet.paste(fr, (i * W, 0))
                 sheet.save(out / f"{tag}.png")
-                (out / f"{tag}.json").write_text(json.dumps(sheet_json(f"{tag}.png", frames, fps, tag), indent=1), encoding="utf-8")
+                data = sheet_json(f"{tag}.png", frames, fps, tag)
+                data["meta"]["app"] = "tools/art/pixel_character.py"
+                (out / f"{tag}.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
         tags = [f"{k}_{d}" for k in ("walk", "cast") for d in ("right", "down", "up")]
         (out / "creature.json").write_text(json.dumps({
             "name": cid.title(), "kind": "character", "status": "built",

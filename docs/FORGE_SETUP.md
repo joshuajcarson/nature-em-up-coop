@@ -1,7 +1,8 @@
 # Generating art with Forge
 
 > **On hold (2026-11-30).** The game's art is hand-authored ASCII pixel art (`tools/art/pixel_character.py`,
-> `tools/art/make_placeholder_art.py`): much faster than Forge and gives one unified look. Kept for reference.
+> `tools/art/make_placeholder_art.py`, see `.claude/skills/pixel-art/`): much faster than Forge and one unified look.
+> Don't use Forge until the maintainer says otherwise; this page is kept for reference.
 
 The game's art can be generated locally with **Stable Diffusion WebUI Forge**, then forced
 into the game's look by a script: fixed style prompt, fixed model, pixel-grid downscale and
