@@ -347,6 +347,8 @@ func _host_tick(delta: float) -> void:
 	for i in world.sites.size():
 		if world.sites[i].goal == "hold" and not world.sites[i].done:
 			_hold_tick(i, delta)
+		elif world.sites[i].goal == "shelter" and not world.sites[i].done:
+			_shelter_tick(i, delta)
 
 	_site_check_t -= delta
 	if _site_check_t <= 0.0:
@@ -357,6 +359,8 @@ func _host_tick(delta: float) -> void:
 				continue
 			if s.goal == "hold":
 				_hold_sync.rpc(i, s.hold)
+			if s.goal == "shelter":
+				_shelter_sync.rpc(i, s.lit, s.left, PackedByteArray(s.beacons.map(func(b): return int(b.done))))
 			if not _goal_met(i, s):
 				continue
 			score += Roster.SCORE["special_site" if s.special else "site"]
@@ -397,6 +401,10 @@ func _goal_met(i: int, s: Dictionary) -> bool:
 			return s.hold >= Roster.HOLD.time
 		"colossus":  # the boss is down; the rest of the spill can wait
 			return not mine.any(func(e): return e.kind == "spill_colossus")
+		"nests":  # the nests are broken; the moths still flying go with the site
+			return not mine.any(func(e): return e.kind == "moth_nest")
+		"shelter":
+			return s.beacons.all(func(b): return b.done)
 		"great_bloater":  # it and every bloater it split into are gone
 			return not mine.any(func(e): return e.kind in ["great_bloater", "spore_bloater"])
 		"cap_leaks":  # the sources are gone and the ground is clean; stray Sludgelings don't matter
@@ -433,6 +441,64 @@ func _hold_tick(i: int, delta: float) -> void:
 		_next_enemy += 1
 
 
+## Host: Shelter Run. Once someone is in the site, one beacon at a time lights and drops fallout on its patch;
+## cleanse the patch before its timer runs out. Cleansed or dark, the next unfinished beacon lights (so a missed one comes back).
+func _shelter_tick(i: int, delta: float) -> void:
+	var s: Dictionary = world.sites[i]
+	if s.lit >= 0:
+		var b: Dictionary = s.beacons[s.lit]
+		var patch := _patch(i, b.pos)
+		if patch.filter(world.is_polluted).size() <= patch.size() * Roster.SHELTER.left:
+			b.done = true
+		else:
+			s.left -= delta
+			if s.left > 0.0:
+				return
+	elif not players.values().any(func(p): return not p.dead and world.site_of[maxi(world.cell_at(p.position), 0)] == i):
+		return  # nobody here yet: the sequence waits
+	var n: int = s.beacons.size()
+	var start: int = s.lit + 1
+	s.lit = -1
+	for k in n:
+		if not s.beacons[(start + k) % n].done:
+			s.lit = (start + k) % n
+			break
+	if s.lit < 0:
+		return
+	s.left = Roster.SHELTER.time
+	for c in _patch(i, s.beacons[s.lit].pos):  # fallout: the beacon's patch goes back under
+		if not world.is_polluted(c) and world.cells[c] != World.HEDGE:
+			_repolluted.rpc(c)
+
+
+## Cells of site `i` within the Shelter Run beacon radius of `pos`.
+func _patch(i: int, pos: Vector2) -> Array:
+	var out := []
+	var r := ceili(Roster.SHELTER.radius / World.T)
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var p := pos + Vector2(dx, dy) * World.T
+			var c := world.cell_at(p)
+			if c >= 0 and world.site_of[c] == i and pos.distance_to(p) <= Roster.SHELTER.radius:
+				out.append(c)
+	return out
+
+
+## Host: a Moth Nest hatches a pack of its site's moths while someone is near, up to the site's cap.
+func _hatch(e, m: Dictionary) -> void:
+	if e.hit_cd > 0.0 or _nearest(e.position, m.range) == null:
+		return
+	e.hit_cd = m.cooldown
+	var moth: String = Roster.POLLUTION[e.type].enemy
+	if enemies.values().filter(func(o): return o.site == e.site and o.kind == moth).size() >= m.max_alive:
+		return
+	var pack: int = Roster.MOVES.get(moth, {}).get("pack", 1)
+	for n in pack:
+		var pos: Vector2 = e.position + Vector2.from_angle(TAU * n / pack) * 8.0
+		_spawn_enemy.rpc(_next_enemy, {"site": e.site, "type": e.type, "pos": pos, "elite": randf() < Roster.ELITE_CHANCE})
+		_next_enemy += 1
+
+
 @rpc("authority", "call_local", "reliable")
 func _spawn_enemy(id: int, spawn: Dictionary) -> void:
 	var e := Enemy.new()
@@ -446,6 +512,15 @@ func _spawn_enemy(id: int, spawn: Dictionary) -> void:
 @rpc("authority", "call_local", "unreliable_ordered")
 func _hold_sync(i: int, v: float) -> void:
 	world.sites[i].hold = v
+
+
+@rpc("authority", "call_local", "unreliable_ordered")
+func _shelter_sync(i: int, lit: int, left: float, done: PackedByteArray) -> void:
+	var s: Dictionary = world.sites[i]
+	s.lit = lit
+	s.left = left
+	for j in mini(done.size(), s.beacons.size()):
+		s.beacons[j].done = done[j] == 1
 
 
 func _enemy_ai(delta: float) -> void:
@@ -619,6 +694,9 @@ func _latch(e, m: Dictionary, delta: float) -> void:
 
 ## Vats and war machines never move. Machines sink once the tile under them is cleansed.
 func _still(e, m: Dictionary) -> void:
+	if e.kind == "moth_nest":
+		_hatch(e, m)
+		return
 	if m.get("sinks", false) and not world.is_polluted(world.cell_at(e.position)):
 		_enemy_dead.rpc(e.id)
 		return
@@ -812,12 +890,22 @@ func _add_portal(i: int) -> void:
 	_portals.append(portal)
 
 
-## King of the Hill beacons, on the ground under everyone: the ring to stand in, filling as it's held.
+## King of the Hill and Shelter Run beacons, on the ground under everyone.
 func _draw() -> void:
+	var pulse := 0.6 + 0.4 * sin(elapsed * 4.0)
 	for s in world.sites:
+		if s.goal == "shelter" and not s.done:  # lit: a pulsing ring whose teal arc drains; done: lit for good; waiting: dim
+			for j in s.beacons.size():
+				var b: Dictionary = s.beacons[j]
+				if b.done:
+					draw_circle(b.pos, 4.0, Game.col("rad_teal"))
+				elif j == s.lit:
+					draw_arc(b.pos, Roster.SHELTER.radius, 0.0, TAU, 40, Game.col("pale_sun") * Color(1, 1, 1, pulse), 1.5)
+					draw_arc(b.pos, Roster.SHELTER.radius - 3.0, -PI / 2, -PI / 2 + TAU * s.left / Roster.SHELTER.time, 40, Game.col("rad_teal"), 3.0)
+				else:
+					draw_arc(b.pos, 5.0, 0.0, TAU, 16, Game.col("grey"), 1.5)
 		if s.goal != "hold" or s.done:
 			continue
-		var pulse := 0.6 + 0.4 * sin(elapsed * 4.0)
 		draw_arc(s.center, Roster.HOLD.radius, 0.0, TAU, 48, Game.col("pale_sun") * Color(1, 1, 1, pulse), 1.5)
 		if s.hold > 0.0:
 			draw_arc(s.center, Roster.HOLD.radius - 3.0, -PI / 2, -PI / 2 + TAU * s.hold / Roster.HOLD.time, 48, Game.col("rad_teal"), 3.0)
@@ -908,6 +996,10 @@ func bot_goal(from: Vector2) -> Vector2:
 	for s in world.sites:  # holding a beacon: stay in it (attacks auto-aim at the waves)
 		if s.goal == "hold" and not s.done and from.distance_to(s.center) <= Roster.HOLD.radius * 1.5:
 			return s.center
+		if s.goal == "shelter" and not s.done and s.lit >= 0 and from.distance_to(s.beacons[s.lit].pos) <= 120.0:
+			var b: Vector2 = s.beacons[s.lit].pos  # Shelter Run: cleanse the lit beacon's patch first
+			var c := world.nearest_polluted_within(b, Roster.SHELTER.radius)
+			return b if c == Vector2.INF else c
 	var best := Vector2.INF
 	for e in enemies.values():
 		if e.position.distance_to(from) < 90.0 and from.distance_to(e.position) < from.distance_to(best):
@@ -918,8 +1010,8 @@ func bot_goal(from: Vector2) -> Vector2:
 	for s in world.sites:  # King of the Hill: stand in the beacon (cleansing doesn't finish it)
 		if s.goal == "hold" and not s.done and from.distance_to(s.center) < from.distance_to(best):
 			best = s.center
-	for e in enemies.values():  # Spill Colossus, Great Spore Bloater: cleansing doesn't finish it either; hunt it
-		if e.kind in ["spill_colossus", "great_bloater"] and from.distance_to(e.position) < from.distance_to(best):
+	for e in enemies.values():  # Spill Colossus, Great Spore Bloater, Moth Nests: cleansing doesn't finish it either; hunt it
+		if e.kind in ["spill_colossus", "great_bloater", "moth_nest"] and from.distance_to(e.position) < from.distance_to(best):
 			best = e.position
 	if best == Vector2.INF:
 		for e in enemies.values():

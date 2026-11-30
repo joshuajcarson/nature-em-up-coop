@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 		var info: Dictionary = Roster.GOAL_INFO[s.goal]
 		_objective.text = "%s%s%s
 %s" % ["SPECIAL: " if s.special else "", info.name,
-			"  ·  %d%%" % int(s.hold / Roster.HOLD.time * 100.0) if s.goal == "hold" else "", info.desc]
+			_progress(s), info.desc]
 	if me:
 		var hp: float = session.hps.get(me.peer_id, 0.0)
 		var lines := ["HP %d/%d%s" % [hp, Roster.CLASSES[me.class_id].hp, "   DOWN - regrowing..." if me.dead else ""]]
@@ -198,3 +198,13 @@ class Arrows extends Control:
 			var scale := minf((view.x / 2 - 12) / maxf(absf(d.x), 0.001), (view.y / 2 - 12) / maxf(absf(d.y), 0.001))
 			var tip := view / 2 + d * scale
 			draw_colored_polygon([tip + d * 6, tip + d.orthogonal() * 4, tip - d.orthogonal() * 4], Game.col(t[1]))
+
+
+## The site goal's progress shown after its name: King of the Hill's timer, Shelter Run's beacons.
+func _progress(s: Dictionary) -> String:
+	if s.goal == "hold":
+		return "  ·  %d%%" % int(s.hold / Roster.HOLD.time * 100.0)
+	if s.goal == "shelter":
+		var lit := "  ·  %ds" % ceili(s.left) if s.lit >= 0 else ""
+		return "  ·  beacons %d/%d%s" % [s.beacons.filter(func(b): return b.done).size(), s.beacons.size(), lit]
+	return ""

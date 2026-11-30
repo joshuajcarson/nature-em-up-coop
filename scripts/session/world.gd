@@ -12,7 +12,7 @@ const BLOCKING := [WATER, TREE, ROCK, HEDGE, CLIFF, JUNK]
 var cells := PackedByteArray()
 var toxicity := PackedFloat32Array()  # remaining pollution per cell; only the host's copy matters
 var site_of := PackedInt32Array()     # site index per cell, -1 if none
-var sites := []                       # {type, center: Vector2, cells, remaining, goal, special, done, hold}
+var sites := []                       # {type, center: Vector2, cells, remaining, goal, special, done, hold, beacons, lit, left}
 var spawns := []                      # {site, type, pos, elite}
 var grove_center: Vector2
 var layer := TileMapLayer.new()
@@ -97,7 +97,7 @@ func generate(seed_value: int, showcase := false) -> void:
 					count += 1
 		sites.append({"type": type, "center": (Vector2(c) + Vector2(0.5, 0.5)) * T,
 			"cells": count, "remaining": count, "special": special[i], "done": false, "hold": 0.0,
-			"goal": Roster.GOALS[type]["special" if special[i] else "default"]})
+			"goal": Roster.GOALS[type]["special" if special[i] else "default"], "beacons": [], "lit": -1, "left": 0.0})
 		var enemy_count := 3 + rng.randi_range(0, 2)
 		var pack: int = Roster.MOVES.get(Roster.POLLUTION[type].enemy, {}).get("pack", 1)
 		var lead := Vector2.ZERO
@@ -112,6 +112,13 @@ func generate(seed_value: int, showcase := false) -> void:
 			spawns.append({"site": i, "type": type, "pos": sites[i].center + Vector2(0, T * 2), "elite": false, "kind": "spill_colossus"})
 		if sites[i].goal == "great_bloater":
 			spawns.append({"site": i, "type": type, "pos": sites[i].center + Vector2(0, T * 2), "elite": false, "kind": "great_bloater"})
+		if sites[i].goal == "nests":  # a ring of nests halfway out, so the swarm comes from every side
+			for k in Roster.NESTS:
+				spawns.append({"site": i, "type": type, "pos": sites[i].center + Vector2.from_angle(TAU * k / Roster.NESTS + 0.4) * radius * 0.5 * T,
+					"elite": false, "kind": "moth_nest"})
+		if sites[i].goal == "shelter":  # beacons ringed halfway out, inside the site (its cells overwrite walls)
+			for k in Roster.SHELTER.beacons:
+				sites[i].beacons.append({"pos": sites[i].center + Vector2.from_angle(TAU * k / Roster.SHELTER.beacons) * radius * 0.5 * T, "done": false})
 		var slot := 0
 		for kind in Roster.POLLUTION[type].get("extras", {}):
 			var kpack: int = Roster.MOVES.get(kind, {}).get("pack", 1)

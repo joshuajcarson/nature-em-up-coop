@@ -64,8 +64,10 @@ before it reaches your zone, or move to the next zone early and make it walk.
 ## Goals
 
 **Default: Shelter Run.** Beacons light up one after another; cleanse each beacon's patch before it
-goes dark. A first taste of the moving safe zones. **Not built yet** (the site still uses the plain
-cleanse-and-clear goal).
+goes dark. A first taste of the moving safe zones. **Built:** once you're in the site, beacons ringed
+halfway out light one at a time; lighting one drops fallout back on its patch, and a teal arc drains while you
+cleanse it. A beacon that goes dark relights later in the cycle; the site is done when every beacon was cleansed in
+time. When the moving safe zones (the signature threat) arrive, they should reuse these beacons rather than add a second marker.
 
 **Special: King of the Hill.** A beacon at the site's heart. Standing in it fills its timer, leaving
 drains it, and while it's held Frost Wraiths pour in from the dark. Hold it to the end.
@@ -110,4 +112,5 @@ clutch size, leap range and radiation per tick; Hulk aura radius, zone-shrink ra
 - [`64834f2`](https://github.com/joshuajcarson/nature-em-up-coop/commit/64834f2f3529ec3c6f20fe0619fc60866fbeca9d) Creatures wind up, strike and each have a move of their own; Mortar Pit joins the Wasteland
 - [`51c2a37`](https://github.com/joshuajcarson/nature-em-up-coop/commit/51c2a379c74635c862130e764503a172a5ff7e10) feat: nine planned enemies drawn and spawning, three or more per area
 - [`aeb177a`](https://github.com/joshuajcarson/nature-em-up-coop/commit/aeb177a8891df3267b7c8f9957747cec58767c5f) feat: every site has its area's goal, a special mission per map, 5% elites
+- [`a9c77d3`](https://github.com/joshuajcarson/nature-em-up-coop/commit/a9c77d3c89a9dbabb33094da5e2b1fbeeb5fe6de) feat: Burn the Nests and Shelter Run area goals
 <!-- built-in:end -->
