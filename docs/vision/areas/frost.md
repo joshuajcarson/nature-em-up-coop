@@ -61,6 +61,17 @@ any safe zone it walks into. It telegraphs a ground stomp with a widening teal r
 before it reaches your zone, or move to the next zone early and make it walk.
 **Built (before safe zones):** it plods toward you and stomps: its armour flushes teal while a teal ring widens around it, then the stomp lands and shoves you away. No aura yet.
 
+## Goals
+
+**Default: Shelter Run.** Beacons light up one after another; cleanse each beacon's patch before it
+goes dark. A first taste of the moving safe zones. **Not built yet** (the site still uses the plain
+cleanse-and-clear goal).
+
+**Special: King of the Hill.** A beacon at the site's heart. Standing in it fills its timer, leaving
+drains it, and while it's held Frost Wraiths pour in from the dark. Hold it to the end.
+**Built:** a pale ring marks the beacon and a teal arc fills as it's held; waves come from outside
+the ring while anyone stands in it.
+
 ## Obstacles
 
 - **Ash drifts** slow you down, which matters when you're sprinting between zones.

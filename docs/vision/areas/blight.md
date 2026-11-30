@@ -62,6 +62,16 @@ glows pink for a moment before it hardens. **Counter:** kill it before it closes
 through soft hedge while it is still glowing.
 **Built:** it grows thorn hedge on cleansed ground of its own site behind it; the hedge blocks movement and withers after a few seconds. You can't cut through it yet.
 
+## Goals
+
+**Default: Burn the Nests.** Moth nests keep spawning swooping packs, fast enough that you can't
+clear the swarm first. Choose between fighting what's on you and breaking the nests that make more.
+**Not built yet** (the site still uses the plain cleanse-and-clear goal).
+
+**Special: Great Spore Bloater.** A bloater three times the size that splits into normal bloaters
+when it dies, each bursting into an infection cloud. Herd it onto fresh growth before you pop it.
+**Not built yet.**
+
 ## Obstacles
 
 - **Spore pods** burst into a small cloud when touched or hit.

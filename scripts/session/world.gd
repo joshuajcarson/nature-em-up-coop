@@ -12,16 +12,18 @@ const BLOCKING := [WATER, TREE, ROCK, HEDGE, CLIFF, JUNK]
 var cells := PackedByteArray()
 var toxicity := PackedFloat32Array()  # remaining pollution per cell; only the host's copy matters
 var site_of := PackedInt32Array()     # site index per cell, -1 if none
-var sites := []                       # {type, center: Vector2, cells, remaining, event, done}
+var sites := []                       # {type, center: Vector2, cells, remaining, goal, special, done, hold}
 var spawns := []                      # {site, type, pos, elite}
 var grove_center: Vector2
 var layer := TileMapLayer.new()
 var astar := AStarGrid2D.new()  # used by test bots
 
 
-func generate(seed_value: int) -> void:
+func generate(seed_value: int, showcase := false) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
+	var roll := RandomNumberGenerator.new()  # goals and elites: own stream, so they don't reshape the map
+	roll.seed = seed_value + 3
 	var noise := FastNoiseLite.new()
 	noise.seed = seed_value
 	noise.frequency = 0.08
@@ -60,6 +62,8 @@ func generate(seed_value: int) -> void:
 	# sites: every pollution type at least once, spread apart, away from the grove
 	var types: Array = Roster.POLLUTION.keys()
 	var site_count := rng.randi_range(maxi(Roster.SITE_COUNT_MIN, types.size()), Roster.SITE_COUNT_MAX)
+	if showcase:
+		site_count = types.size() * Roster.SHOWCASE_SITES_PER_TYPE
 	var centers: Array[Vector2i] = []
 	var tries := 0
 	while centers.size() < site_count and tries < 4000:
@@ -69,12 +73,12 @@ func generate(seed_value: int) -> void:
 			continue
 		centers.append(c)
 	var bag := types.duplicate()  # sized to the sites actually placed, so every type is in
-	while bag.size() < centers.size():  # extra sites are random types
-		bag.append(types[rng.randi_range(0, types.size() - 1)])
+	while bag.size() < centers.size():  # extra sites are random types (showcase: every type again)
+		bag.append(types[bag.size() % types.size()] if showcase else types[rng.randi_range(0, types.size() - 1)])
 	for i in range(bag.size() - 1, 0, -1):  # seeded shuffle (Array.shuffle uses the global RNG)
 		var j := rng.randi_range(0, i)
 		var tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp
-	var event_site := rng.randi_range(0, centers.size() - 1)
+	var special := _pick_specials(bag, roll, showcase)
 	for i in centers.size():
 		var c := centers[i]
 		var type: String = bag[i]
@@ -92,7 +96,8 @@ func generate(seed_value: int) -> void:
 					site_of[idx] = i
 					count += 1
 		sites.append({"type": type, "center": (Vector2(c) + Vector2(0.5, 0.5)) * T,
-			"cells": count, "remaining": count, "event": i == event_site, "done": false})
+			"cells": count, "remaining": count, "special": special[i], "done": false, "hold": 0.0,
+			"goal": Roster.GOALS[type]["special" if special[i] else "default"]})
 		var enemy_count := 3 + rng.randi_range(0, 2)
 		var pack: int = Roster.MOVES.get(Roster.POLLUTION[type].enemy, {}).get("pack", 1)
 		var lead := Vector2.ZERO
@@ -102,7 +107,7 @@ func generate(seed_value: int) -> void:
 				lead = off
 			else:  # packs (Blight Moths) start bunched around their leader
 				off = lead + Vector2.from_angle(TAU * e / pack) * 8.0
-			spawns.append({"site": i, "type": type, "pos": sites[i].center + off, "elite": false})
+			spawns.append({"site": i, "type": type, "pos": sites[i].center + off, "elite": roll.randf() < Roster.ELITE_CHANCE})
 		var slot := 0
 		for kind in Roster.POLLUTION[type].get("extras", {}):
 			var kpack: int = Roster.MOVES.get(kind, {}).get("pack", 1)
@@ -116,9 +121,8 @@ func generate(seed_value: int) -> void:
 					lead = off
 				else:  # packs (Rad Ticks) start bunched around their leader
 					off = lead + Vector2.from_angle(TAU * j / kpack) * 8.0
-				spawns.append({"site": i, "type": type, "pos": sites[i].center + off, "elite": false, "kind": kind})
-		if i == event_site:
-			spawns.append({"site": i, "type": type, "pos": sites[i].center, "elite": true})
+				spawns.append({"site": i, "type": type, "pos": sites[i].center + off,
+					"elite": roll.randf() < Roster.ELITE_CHANCE, "kind": kind})
 	_ensure_reachable(gc)
 	_build_layer()
 	astar.region = Rect2i(0, 0, W, H)
@@ -127,6 +131,23 @@ func generate(seed_value: int) -> void:
 	astar.update()
 	for i in cells.size():
 		astar.set_point_solid(Vector2i(i % W, i / W), cells[i] in BLOCKING)
+
+
+## Which sites (by index into `bag`, their types) run their area's special mission instead of the default goal:
+## each one with SPECIAL_CHANCE, and at least one per map. Showcase: the first site of each type with a special.
+static func _pick_specials(bag: Array, roll: RandomNumberGenerator, showcase: bool) -> Array:
+	var out := []
+	var able := []  # sites whose type has a special mission
+	var seen := {}
+	for i in bag.size():
+		var has: bool = Roster.GOALS[bag[i]].special != ""
+		if has:
+			able.append(i)
+		out.append(has and (not seen.has(bag[i]) if showcase else roll.randf() < Roster.SPECIAL_CHANCE))
+		seen[bag[i]] = true
+	if not out.has(true) and not able.is_empty():
+		out[able[roll.randi_range(0, able.size() - 1)]] = true
+	return out
 
 
 ## Impassable region tile at (x, y), or -1. Thicker near the map edge so the map stops being a rectangle,
@@ -241,6 +262,20 @@ func nearest_polluted(from: Vector2) -> Vector2:
 	for i in cells.size():
 		if is_polluted(i):
 			var p := (Vector2(i % W, i / W) + Vector2(0.5, 0.5)) * T
+			if from.distance_squared_to(p) < from.distance_squared_to(best):
+				best = p
+	return best
+
+
+## Centre of the nearest cleansed, walkable cell of `site` within `reach`, or Vector2.INF (a Drum Slinger's next mess).
+func nearest_clean_of_site(from: Vector2, site: int, reach: float) -> Vector2:
+	var best := Vector2.INF
+	for y in range(maxi(0, floori((from.y - reach) / T)), mini(H, ceili((from.y + reach) / T))):
+		for x in range(maxi(0, floori((from.x - reach) / T)), mini(W, ceili((from.x + reach) / T))):
+			var i := y * W + x
+			if site_of[i] != site or is_polluted(i) or cells[i] in BLOCKING:
+				continue
+			var p := (Vector2(x, y) + Vector2(0.5, 0.5)) * T
 			if from.distance_squared_to(p) < from.distance_squared_to(best):
 				best = p
 	return best

@@ -59,6 +59,7 @@ the others type the host's IP and pick *Join*. To try it alone, run two copies:
 | Regenerate character sheets (four facings, walk, cast) | `python tools/art/pixel_character.py` |
 | Art pipeline self-test | `python tests/test_art_pipeline.py` |
 | Reproduce a map | add `-- --seed=1234` to any run |
+| See every area's default goal and special mission | add `-- --showcase` (host only; two sites per area) |
 
 Layout: `scripts/roster.gd` holds every tunable (classes, abilities, pollution, joint attacks),
 `scripts/session/` holds the run (world gen, host-authoritative netcode, players, enemies, HUD),

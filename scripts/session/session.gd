@@ -15,6 +15,7 @@ const COOLDOWN_SLACK := 0.1   # network jitter allowed on a client's cooldown
 const POS_SLACK := 48.0       # how far a client's cast position may be from the host's copy
 
 var run_seed := 0
+var showcase := false  # --showcase on the host: two sites per area, one default goal and one special each
 var party := {}    # peer -> loadout {class, basic, skill, special}
 var world: World
 var players := {}  # peer -> Player
@@ -49,10 +50,13 @@ var _shells := []    # {pos, dir, left, kind, site, id}: area attacks warning on
 var _hedges := []    # {i, left}: Hedge Crawler thorn cells still standing
 var _marked := {}    # peer -> seconds left on a Spotter Drone mark
 var _portals: Array[Sprite2D] = []  # one per cleansed site once the grove is open
+var _next_enemy := 0  # id for creatures spawned mid-run (King of the Hill waves)
+var _wave_t := {}     # site -> seconds to its next King of the Hill wave
 
 
-func setup(seed_value: int, loadouts: Dictionary) -> void:
+func setup(seed_value: int, loadouts: Dictionary, showcase_map := false) -> void:
 	run_seed = seed_value
+	showcase = showcase_map
 	party = loadouts
 
 
@@ -61,7 +65,7 @@ func _ready() -> void:
 	world = World.new()
 	world.z_index = -10
 	add_child(world)
-	world.generate(run_seed)
+	world.generate(run_seed, showcase)
 	sites_needed = ceili(world.sites.size() * Roster.GROVE_SITE_FRACTION)
 
 	var ids := party.keys()
@@ -95,6 +99,7 @@ func _ready() -> void:
 		e.name = "E%d" % n
 		add_child(e)
 		enemies[n] = e
+	_next_enemy = world.spawns.size()
 
 	hud = Hud.new()
 	hud.session = self
@@ -148,6 +153,7 @@ func _physics_process(delta: float) -> void:
 		return
 	elapsed += delta
 	_portal_tick()
+	queue_redraw()
 	if multiplayer.is_server():
 		_host_tick(delta)
 	if _bot_deadline > 0.0 and elapsed >= _bot_deadline:
@@ -336,18 +342,25 @@ func _host_tick(delta: float) -> void:
 			if players.has(id) and not players[id].dead:
 				_fire_special(players[id], d)
 	_enemy_ai(delta)
+	for i in world.sites.size():
+		if world.sites[i].goal == "hold" and not world.sites[i].done:
+			_hold_tick(i, delta)
 
 	_site_check_t -= delta
 	if _site_check_t <= 0.0:
 		_site_check_t = 0.25
 		for i in world.sites.size():
 			var s: Dictionary = world.sites[i]
-			if s.done or s.remaining > s.cells * Roster.SITE_DONE_FRACTION:
+			if s.done:
 				continue
-			if enemies.values().any(func(e): return e.site == i):
+			if s.goal == "hold":
+				_hold_sync.rpc(i, s.hold)
+			if not _goal_met(i, s):
 				continue
-			score += Roster.SCORE["event_site" if s.event else "site"]
+			score += Roster.SCORE["special_site" if s.special else "site"]
 			_cleared_types[s.type] = true
+			for e in enemies.values().filter(func(e): return e.site == i):  # life returns: the site's leftovers go
+				_enemy_dead.rpc(e.id)
 			_site_done.rpc(i, world.remaining_cells(i))
 
 	if grove_open():
@@ -356,7 +369,7 @@ func _host_tick(delta: float) -> void:
 			_grove_t += delta
 			if _grove_t >= Roster.GROVE_GATHER_TIME:
 				_end.rpc({"score": score, "time": elapsed, "sites": sites_done, "of": world.sites.size(),
-					"types": _cleared_types.keys(), "event": world.sites.any(func(s): return s.event and s.done)})
+					"types": _cleared_types.keys(), "event": world.sites.any(func(s): return s.special and s.done)})
 				return
 		else:
 			_grove_t = 0.0
@@ -372,6 +385,50 @@ func _host_tick(delta: float) -> void:
 			pos.append(e.position)
 			hp.append(e.hp)
 		_snap.rpc(ids, pos, hp, score, charges, combos, hps, elapsed)
+
+
+## Host: has site `i` met its goal (Roster.GOALS)?
+func _goal_met(i: int, s: Dictionary) -> bool:
+	var mine := enemies.values().filter(func(e): return e.site == i)
+	match s.goal:
+		"hold":
+			return s.hold >= Roster.HOLD.time
+		"cap_leaks":  # the sources are gone and the ground is clean; stray Sludgelings don't matter
+			return s.remaining <= s.cells * Roster.SITE_DONE_FRACTION 				and not mine.any(func(e): return Roster.MOVES.get(e.kind, {}).get("repollute", false))
+	return s.remaining <= s.cells * Roster.SITE_DONE_FRACTION and mine.is_empty()
+
+
+## Host: King of the Hill. Anyone standing in the beacon fills its timer, an empty beacon drains it,
+## and while it's held the area's creatures pour in from the site's edge.
+func _hold_tick(i: int, delta: float) -> void:
+	var s: Dictionary = world.sites[i]
+	var held := players.values().any(func(p): return not p.dead and p.position.distance_to(s.center) <= Roster.HOLD.radius)
+	s.hold = clampf(s.hold + (delta if held else -delta * Roster.HOLD.drain), 0.0, Roster.HOLD.time)
+	if not held:
+		return
+	_wave_t[i] = _wave_t.get(i, 0.0) - delta
+	if _wave_t[i] > 0.0 or enemies.values().filter(func(e): return e.site == i).size() >= Roster.HOLD.max_alive:
+		return
+	_wave_t[i] = Roster.HOLD.wave
+	for n in Roster.HOLD.wave_size:
+		var pos: Vector2 = s.center + Vector2.from_angle(randf() * TAU) * Roster.HOLD.radius * 2.5
+		_spawn_enemy.rpc(_next_enemy, {"site": i, "type": s.type, "pos": pos, "elite": randf() < Roster.ELITE_CHANCE})
+		_next_enemy += 1
+
+
+@rpc("authority", "call_local", "reliable")
+func _spawn_enemy(id: int, spawn: Dictionary) -> void:
+	var e := Enemy.new()
+	e.setup(id, spawn)
+	e.name = "E%d" % id
+	add_child(e)
+	enemies[id] = e
+	_next_enemy = maxi(_next_enemy, id + 1)
+
+
+@rpc("authority", "call_local", "unreliable_ordered")
+func _hold_sync(i: int, v: float) -> void:
+	world.sites[i].hold = v
 
 
 func _enemy_ai(delta: float) -> void:
@@ -426,7 +483,15 @@ func _enemy_ai(delta: float) -> void:
 				reach = d
 				target = p
 		var dir := Vector2.ZERO
-		if target:
+		if m.has("flee"):  # Drum Slinger: backs off from you and heads for clean ground of its site to soil it again
+			var mess := world.nearest_clean_of_site(e.position, e.site, Roster.ENEMY_AGGRO)
+			if mess != Vector2.INF:
+				dir = (mess - e.position).normalized()
+			if target and target.position.distance_to(e.position) < m.flee:
+				dir = (dir + (e.position - target.position).normalized() * 2.0).normalized()
+			elif dir == Vector2.ZERO and target:
+				dir = (target.position - e.position).normalized()
+		elif target:
 			dir = (target.position - e.position).normalized()
 		else:
 			e.wander_t -= delta
@@ -701,7 +766,7 @@ func _site_done(i: int, leftover: PackedInt32Array) -> void:
 	world.sites[i].done = true
 	sites_done += 1
 	var s: Dictionary = world.sites[i]
-	hud.toast("%s cleansed!%s" % [Roster.POLLUTION[s.type].name, "  Seed Vault recovered!" if s.event else ""])
+	hud.toast("%s cleansed!%s" % [Roster.POLLUTION[s.type].name, "  Seed Vault recovered!" if s.special else ""])
 	if grove_open() and sites_done == sites_needed:
 		hud.toast("The Rebirth Grove has awakened. Gather there to finish, or keep cleansing for score. Portals at cleansed sites lead home.")
 		for j in world.sites.size():
@@ -720,6 +785,17 @@ func _add_portal(i: int) -> void:
 	portal.z_index = -5  # on the ground, under players and creatures
 	add_child(portal)
 	_portals.append(portal)
+
+
+## King of the Hill beacons, on the ground under everyone: the ring to stand in, filling as it's held.
+func _draw() -> void:
+	for s in world.sites:
+		if s.goal != "hold" or s.done:
+			continue
+		var pulse := 0.6 + 0.4 * sin(elapsed * 4.0)
+		draw_arc(s.center, Roster.HOLD.radius, 0.0, TAU, 48, Game.col("pale_sun") * Color(1, 1, 1, pulse), 1.5)
+		if s.hold > 0.0:
+			draw_arc(s.center, Roster.HOLD.radius - 3.0, -PI / 2, -PI / 2 + TAU * s.hold / Roster.HOLD.time, 48, Game.col("rad_teal"), 3.0)
 
 
 ## Every peer animates the portals; each peer moves only its own player (positions are owner-driven, like respawn).
@@ -804,6 +880,9 @@ func enemy_near(pos: Vector2, r: float) -> bool:
 func bot_goal(from: Vector2) -> Vector2:
 	if grove_open():
 		return world.grove_center
+	for s in world.sites:  # holding a beacon: stay in it (attacks auto-aim at the waves)
+		if s.goal == "hold" and not s.done and from.distance_to(s.center) <= Roster.HOLD.radius * 1.5:
+			return s.center
 	var best := Vector2.INF
 	for e in enemies.values():
 		if e.position.distance_to(from) < 90.0 and from.distance_to(e.position) < from.distance_to(best):
@@ -811,6 +890,9 @@ func bot_goal(from: Vector2) -> Vector2:
 	if best != Vector2.INF:
 		return best
 	best = world.nearest_polluted(from)
+	for s in world.sites:  # King of the Hill: stand in the beacon (cleansing doesn't finish it)
+		if s.goal == "hold" and not s.done and from.distance_to(s.center) < from.distance_to(best):
+			best = s.center
 	if best == Vector2.INF:
 		for e in enemies.values():
 			if from.distance_to(e.position) < from.distance_to(best):

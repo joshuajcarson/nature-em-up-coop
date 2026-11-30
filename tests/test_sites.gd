@@ -21,6 +21,19 @@ func _init() -> void:
 			failed.append("seed %d: %d sites" % [seed_value, n])
 		elif types.size() < R.POLLUTION.size():
 			failed.append("seed %d: only %s" % [seed_value, types.keys()])
+		elif not w.sites.any(func(s): return s.special):
+			failed.append("seed %d: no special mission" % seed_value)
+		elif w.sites.any(func(s): return s.goal != R.GOALS[s.type]["special" if s.special else "default"]):
+			failed.append("seed %d: a site's goal doesn't match its area" % seed_value)
+		w.free()
+	for seed_value in 20:  # --showcase: two sites per area, one default goal and one special (where built)
+		var w := World.new()
+		w.generate(seed_value, true)
+		for t in R.POLLUTION:
+			var of_type := w.sites.filter(func(s): return s.type == t)
+			var specials := of_type.filter(func(s): return s.special).size()
+			if of_type.size() != R.SHOWCASE_SITES_PER_TYPE or specials != (1 if R.GOALS[t].special != "" else 0):
+				failed.append("showcase seed %d: %s has %d sites, %d special" % [seed_value, t, of_type.size(), specials])
 		w.free()
 	print("test_sites: ", "ok " + str(counts) if failed.is_empty() else "FAILED: " + ", ".join(failed.slice(0, 5)))
 	quit(0 if failed.is_empty() else 1)

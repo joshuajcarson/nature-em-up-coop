@@ -62,6 +62,19 @@ spot about a second before it splashes and leaves a puddle. It also **drags a sl
 walks. **Counter:** keep moving to make it miss, and close in; it is slow and weak up close.
 **Built:** it trails sludge and lobs a glob at where you stand (a lime circle fills, then it splashes); the splash re-pollutes cleansed ground. It doesn't lead its throw yet.
 
+## Goals
+
+**Default: Cap the Leaks.** Break every vat and drum, then cleanse what's left. Sludgelings can be
+left alive; the sources can't. Cleansing near a live source is wasted work, so the goal teaches the
+threat.
+**Built:** a site is done once its vats and Drum Slingers are gone and its ground is clean; stray
+Sludgelings melt away. Drum Slingers **back away from you** and head for the clean ground of their
+site to foul it again, so you have to chase them down.
+
+**Special: Spill Colossus.** A boss fight, not just a bigger enemy: a giant sludgeling whose trail is
+three tiles wide, slamming out rings of sludge with a gap you dash through. Kill it before it floods
+the site. **Not built yet.**
+
 ## Obstacles
 
 - **Chemical barrels** burst when hit, splashing sludge but also hurting creatures nearby.

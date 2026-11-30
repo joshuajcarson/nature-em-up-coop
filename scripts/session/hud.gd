@@ -59,6 +59,14 @@ func _process(delta: float) -> void:
 		_objective.add_theme_color_override("font_color", Game.col("lime"))
 	else:
 		_objective.text = "Cleanse polluted sites %d/%d to wake the Grove" % [session.sites_done, session.sites_needed]
+	var here: int = session.world.cell_at(me.position) if me else -1
+	var site_i: int = session.world.site_of[here] if here >= 0 else -1
+	if site_i >= 0 and not session.world.sites[site_i].done:  # standing in a site: its goal is what matters now
+		var s: Dictionary = session.world.sites[site_i]
+		var info: Dictionary = Roster.GOAL_INFO[s.goal]
+		_objective.text = "%s%s%s
+%s" % ["SPECIAL: " if s.special else "", info.name,
+			"  ·  %d%%" % int(s.hold / Roster.HOLD.time * 100.0) if s.goal == "hold" else "", info.desc]
 	if me:
 		var hp: float = session.hps.get(me.peer_id, 0.0)
 		var lines := ["HP %d/%d%s" % [hp, Roster.CLASSES[me.class_id].hp, "   DOWN - regrowing..." if me.dead else ""]]
@@ -152,7 +160,7 @@ class Minimap extends Control:
 		draw_texture_rect(_tex, Rect2(Vector2.ZERO, Vector2(w.W, w.H) * ZOOM), false)
 		var s: float = ZOOM / w.T
 		for site in w.sites:
-			if site.event and not site.done and fmod(_blink, 0.8) < 0.5:
+			if site.special and not site.done and fmod(_blink, 0.8) < 0.5:
 				draw_rect(Rect2(site.center * s - Vector2(3, 3), Vector2(6, 6)), Game.col("pale_sun"), false, 1.0)
 		if session.grove_open():
 			draw_arc(w.grove_center * s, 4, 0, TAU, 12, Game.col("lime"), 1.0)
@@ -176,7 +184,7 @@ class Arrows extends Control:
 			return
 		var targets := []
 		for site in session.world.sites:
-			if site.event and not site.done:
+			if site.special and not site.done:
 				targets.append([site.center, "pale_sun"])
 		if session.grove_open():
 			targets.append([session.world.grove_center, "lime"])
