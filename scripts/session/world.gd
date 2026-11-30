@@ -110,6 +110,8 @@ func generate(seed_value: int, showcase := false) -> void:
 			spawns.append({"site": i, "type": type, "pos": sites[i].center + off, "elite": roll.randf() < Roster.ELITE_CHANCE})
 		if sites[i].goal == "colossus":  # the boss rises at the heart of the spill
 			spawns.append({"site": i, "type": type, "pos": sites[i].center + Vector2(0, T * 2), "elite": false, "kind": "spill_colossus"})
+		if sites[i].goal == "great_bloater":
+			spawns.append({"site": i, "type": type, "pos": sites[i].center + Vector2(0, T * 2), "elite": false, "kind": "great_bloater"})
 		var slot := 0
 		for kind in Roster.POLLUTION[type].get("extras", {}):
 			var kpack: int = Roster.MOVES.get(kind, {}).get("pack", 1)

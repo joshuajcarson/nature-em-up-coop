@@ -70,7 +70,11 @@ clear the swarm first. Choose between fighting what's on you and breaking the ne
 
 **Special: Great Spore Bloater.** A bloater three times the size that splits into normal bloaters
 when it dies, each bursting into an infection cloud. Herd it onto fresh growth before you pop it.
-**Not built yet.**
+
+**Built:** a Spore Bloater three times the size waits at the heart of the site and slams out a wide
+pink spore ring when you get close. Kill it and it splits into a ring of Spore Bloaters that burst one
+after another, a chain reaction; get clear or dash through the gaps between the clouds. The site is
+done when it and every bloater in it are gone.
 
 ## Obstacles
 

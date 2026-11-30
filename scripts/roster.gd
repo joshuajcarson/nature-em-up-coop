@@ -35,7 +35,7 @@ const SHOWCASE_SITES_PER_TYPE := 2  # --showcase: this many sites of every type,
 ## Each area's default goal and special mission (session.gd _goal_met). "" = no special built yet.
 const GOALS := {
 	"toxic": {"default": "cap_leaks", "special": "colossus"},
-	"blight": {"default": "clear", "special": ""},
+	"blight": {"default": "clear", "special": "great_bloater"},
 	"frost": {"default": "clear", "special": "hold"},
 	"barren": {"default": "clear", "special": ""},
 }
@@ -44,6 +44,7 @@ const GOAL_INFO := {
 	"clear": {"name": "Cleanse", "desc": "cleanse it and drive out every creature"},
 	"cap_leaks": {"name": "Cap the Leaks", "desc": "break every vat and drum, then cleanse"},
 	"colossus": {"name": "Spill Colossus", "desc": "kill the Colossus before it floods the site"},
+	"great_bloater": {"name": "Great Spore Bloater", "desc": "pop the Great Bloater and every bloater it splits into"},
 	"hold": {"name": "King of the Hill", "desc": "stand in the beacon while waves pour in"},
 }
 ## King of the Hill: standing in the beacon fills the timer, leaving it drains it; creatures pour in while it's held.
@@ -81,7 +82,8 @@ const CREATURES := {"dusthusk": "res://art/creatures/dust_husk", "sludgeling": "
 		"rad_tick": "res://art/creatures/rad_tick", "fallout_hulk": "res://art/creatures/fallout_hulk",
 		"sweep_gun": "res://art/creatures/sweep_gun", "flame_tractor": "res://art/creatures/flame_tractor",
 		"mine": "res://art/creatures/mine",
-		"spill_colossus": "res://art/creatures/spill_colossus"}
+		"spill_colossus": "res://art/creatures/spill_colossus",
+		"great_bloater": "res://art/creatures/spore_bloater"}  # a Spore Bloater drawn `scale` times bigger
 ## 4 frames each; left mirrors right. Walkers also wind up and strike (attack_*).
 const WALKER_ANIMS := ["front", "walk_right", "walk_up", "attack_right", "attack_down", "attack_up"]
 const ANIMS := {"mortar_pit": ["front"], "spotter_drone": ["front"], "leaking_vat": ["front"], "sweep_gun": ["front"],
@@ -122,6 +124,11 @@ const MOVES := {
 		"damage": 8.0, "blast": "circle", "aim": true, "color": "lime", "repollute": true},
 	"spore_bloater": {"hp": 26.0, "speed": 26.0, "flies": false, "range": 18.0, "windup": 0.9, "cooldown": 1.0, "burst": 0.5,
 		"radius": 30.0, "damage": 14.0, "blast": "ring", "color": "pink", "pops": true},  # also bursts (after `burst` s) when killed
+	# Engineered Blight boss (the "great_bloater" special): slams a wide spore ring and doesn't pop itself; killed, it splits
+	# into `splits` Spore Bloaters that each burst in turn (`split_fuse` s apart), a chain reaction.
+	"great_bloater": {"hp": 180.0, "speed": 20.0, "flies": false, "size": 3.0, "scale": 3.0, "reach": 20.0, "range": 34.0,
+		"windup": 1.2, "cooldown": 2.5, "radius": 60.0, "damage": 18.0, "blast": "ring", "color": "pink",
+		"splits": 4, "split_fuse": 0.4},
 	"fallout_hulk": {"hp": 130.0, "speed": 20.0, "flies": false, "range": 30.0, "windup": 1.0, "cooldown": 3.0, "radius": 36.0,
 		"damage": 14.0, "shove": 40.0, "blast": "ring", "color": "rad_teal"},
 	"hedge_crawler": {"hp": 36.0, "speed": 30.0, "flies": false, "hedge": 0.9, "hedge_life": 7.0},  # thorn walls behind it

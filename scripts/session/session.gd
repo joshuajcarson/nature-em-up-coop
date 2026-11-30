@@ -306,6 +306,8 @@ func _resolve(classes: Array, ab: Dictionary, pos: Vector2, dir: Vector2, scorer
 				_enemy_dead.rpc(e.id)
 				if Roster.MOVES.get(e.kind, {}).has("burst") and not _shells.any(func(sh): return sh.id == e.id):
 					_telegraph(e, Roster.MOVES[e.kind], null, Roster.MOVES[e.kind].burst)  # a Spore Bloater pops even when killed
+				if Roster.MOVES.get(e.kind, {}).has("splits"):
+					_split(e)
 	var gained := enemy_hits + (1 if res.hits > 0 else 0)
 	if gained > 0:
 		for id in scorers:
@@ -395,9 +397,22 @@ func _goal_met(i: int, s: Dictionary) -> bool:
 			return s.hold >= Roster.HOLD.time
 		"colossus":  # the boss is down; the rest of the spill can wait
 			return not mine.any(func(e): return e.kind == "spill_colossus")
+		"great_bloater":  # it and every bloater it split into are gone
+			return not mine.any(func(e): return e.kind in ["great_bloater", "spore_bloater"])
 		"cap_leaks":  # the sources are gone and the ground is clean; stray Sludgelings don't matter
 			return s.remaining <= s.cells * Roster.SITE_DONE_FRACTION 				and not mine.any(func(e): return Roster.MOVES.get(e.kind, {}).get("repollute", false))
 	return s.remaining <= s.cells * Roster.SITE_DONE_FRACTION and mine.is_empty()
+
+
+## Host: the Great Spore Bloater dies into Spore Bloaters ringed around it, each already fused to burst, one after another.
+func _split(e) -> void:
+	var m: Dictionary = Roster.MOVES[e.kind]
+	for n in m.splits:
+		var id := _next_enemy
+		var pos: Vector2 = e.position + Vector2.from_angle(TAU * n / m.splits) * 14.0
+		_spawn_enemy.rpc(id, {"site": e.site, "type": e.type, "pos": pos, "elite": false, "kind": "spore_bloater"})
+		var b: Dictionary = Roster.MOVES.spore_bloater
+		_telegraph(enemies[id], b, null, b.burst + m.split_fuse * (n + 1))
 
 
 ## Host: King of the Hill. Anyone standing in the beacon fills its timer, an empty beacon drains it,
@@ -903,8 +918,8 @@ func bot_goal(from: Vector2) -> Vector2:
 	for s in world.sites:  # King of the Hill: stand in the beacon (cleansing doesn't finish it)
 		if s.goal == "hold" and not s.done and from.distance_to(s.center) < from.distance_to(best):
 			best = s.center
-	for e in enemies.values():  # Spill Colossus: cleansing doesn't finish it either; hunt it
-		if e.kind == "spill_colossus" and from.distance_to(e.position) < from.distance_to(best):
+	for e in enemies.values():  # Spill Colossus, Great Spore Bloater: cleansing doesn't finish it either; hunt it
+		if e.kind in ["spill_colossus", "great_bloater"] and from.distance_to(e.position) < from.distance_to(best):
 			best = e.position
 	if best == Vector2.INF:
 		for e in enemies.values():
