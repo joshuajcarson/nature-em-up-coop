@@ -30,10 +30,10 @@
     "semantic_hash": "8a14a082cbb09bd6084c21329cf1737a"
   },
   "tools/art/make_placeholder_art.py": {
-    "mtime": 1795984364.1457412,
-    "seen": 1795990271.9057333,
-    "ast_hash": "31e86bb282a14f4c5162a5b8d3e8476b",
-    "semantic_hash": "31e86bb282a14f4c5162a5b8d3e8476b"
+    "mtime": 1796001462.4561834,
+    "seen": 1796002045.4662392,
+    "ast_hash": "0114b2e4ca2b33eaaa42a708e3c32d7c",
+    "semantic_hash": "0114b2e4ca2b33eaaa42a708e3c32d7c"
   },
   "tools/art/palette.py": {
     "mtime": 1795972054.4137032,
@@ -48,10 +48,10 @@
     "semantic_hash": "3512cee5ff3d8805606b35fb41e2241d"
   },
   "tools/check.sh": {
-    "mtime": 1795997769.667982,
-    "seen": 1795998120.2178962,
-    "ast_hash": "66050210198860feb1988a8789de955e",
-    "semantic_hash": "66050210198860feb1988a8789de955e"
+    "mtime": 1796000775.9522345,
+    "seen": 1796002045.4662437,
+    "ast_hash": "76248c1f5989228b63d0f684b5316fe8",
+    "semantic_hash": "76248c1f5989228b63d0f684b5316fe8"
   },
   "tools/run_coop_local.ps1": {
     "mtime": 1795972019.1038985,
@@ -72,10 +72,10 @@
     "semantic_hash": "5281434fd2715b5b175e3a551683e503"
   },
   "CLAUDE.md": {
-    "mtime": 1795997818.1597161,
-    "seen": 1795998120.2179065,
-    "ast_hash": "322666b912d41649426d9e9236352678",
-    "semantic_hash": "322666b912d41649426d9e9236352678"
+    "mtime": 1796000775.9522345,
+    "seen": 1796002045.4662542,
+    "ast_hash": "9c1d3fa4b3a5f45d86abf7114e364476",
+    "semantic_hash": "9c1d3fa4b3a5f45d86abf7114e364476"
   },
   "README.md": {
     "mtime": 1795997769.684107,
@@ -84,10 +84,10 @@
     "semantic_hash": "b86aaa9ec4ca578ae41fd75c17957f1e"
   },
   "docs/DESIGN.md": {
-    "mtime": 1795996026.9651144,
-    "seen": 1795998120.2179086,
-    "ast_hash": "13213cf9e2bb067c964cca66d8648614",
-    "semantic_hash": "13213cf9e2bb067c964cca66d8648614"
+    "mtime": 1796000660.7871983,
+    "seen": 1796002045.4662554,
+    "ast_hash": "6f5e4eb309c010b0adef4c49093f6842",
+    "semantic_hash": "6f5e4eb309c010b0adef4c49093f6842"
   },
   "docs/FORGE_SETUP.md": {
     "mtime": 1795972054.0239263,
@@ -204,16 +204,16 @@
     "semantic_hash": "509a0cd15b90c5c77e183bfe13b09c5b"
   },
   "tools/site/build.py": {
-    "mtime": 1795997716.3073003,
-    "seen": 1795998120.2179039,
-    "ast_hash": "bb4bcdd01578301af7fc59e54e8d60b3",
-    "semantic_hash": "bb4bcdd01578301af7fc59e54e8d60b3"
+    "mtime": 1796001605.7242997,
+    "seen": 1796002045.4662519,
+    "ast_hash": "1e9f823a3ae93a2c93b8f07f364fb937",
+    "semantic_hash": "1e9f823a3ae93a2c93b8f07f364fb937"
   },
   "docs/vision/README.md": {
-    "mtime": 1795997829.3329594,
-    "seen": 1795998120.2179108,
-    "ast_hash": "23f6c8387aaef97bc1139e42f222132d",
-    "semantic_hash": "23f6c8387aaef97bc1139e42f222132d"
+    "mtime": 1796000660.785699,
+    "seen": 1796002045.4662564,
+    "ast_hash": "6d17ecd1a6fe2448aeafe67c0aa07fa9",
+    "semantic_hash": "6d17ecd1a6fe2448aeafe67c0aa07fa9"
   },
   "docs/vision/characters/mycelia.md": {
     "mtime": 1795997818.7351232,
@@ -250,5 +250,29 @@
     "seen": 1795998120.2179265,
     "ast_hash": "dcc8b63427505661c0e375ff27c5ea4f",
     "semantic_hash": "dcc8b63427505661c0e375ff27c5ea4f"
+  },
+  "docs/vision/areas/barren.md": {
+    "mtime": 1796001650.82451,
+    "seen": 1796002045.4662578,
+    "ast_hash": "24c30d5014b89d41f208d37a1b5defdd",
+    "semantic_hash": "24c30d5014b89d41f208d37a1b5defdd"
+  },
+  "docs/vision/areas/blight.md": {
+    "mtime": 1796001650.921445,
+    "seen": 1796002045.4662597,
+    "ast_hash": "566c2b95c2fa2be8bb1658ee195329c5",
+    "semantic_hash": "566c2b95c2fa2be8bb1658ee195329c5"
+  },
+  "docs/vision/areas/frost.md": {
+    "mtime": 1796001651.0199938,
+    "seen": 1796002045.4662607,
+    "ast_hash": "f3b3512b42ab95a380f2452089d70e6f",
+    "semantic_hash": "f3b3512b42ab95a380f2452089d70e6f"
+  },
+  "docs/vision/areas/toxic.md": {
+    "mtime": 1796001651.1168892,
+    "seen": 1796002045.4662619,
+    "ast_hash": "fd8a01e300f289a3d2004c438e966009",
+    "semantic_hash": "fd8a01e300f289a3d2004c438e966009"
   }
 }
