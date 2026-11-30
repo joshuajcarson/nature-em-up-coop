@@ -1,0 +1,60 @@
+{
+ "frames": [
+  {
+   "filename": "attack_down 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 13
+   },
+   "duration": 100
+  },
+  {
+   "filename": "attack_down 1",
+   "frame": {
+    "x": 20,
+    "y": 0,
+    "w": 20,
+    "h": 13
+   },
+   "duration": 100
+  },
+  {
+   "filename": "attack_down 2",
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 20,
+    "h": 13
+   },
+   "duration": 100
+  },
+  {
+   "filename": "attack_down 3",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 20,
+    "h": 13
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "tools/art/draw_creature.py",
+  "image": "attack_down.png",
+  "size": {
+   "w": 80,
+   "h": 13
+  },
+  "frameTags": [
+   {
+    "name": "attack_down",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ]
+ }
+}

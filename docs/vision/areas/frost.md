@@ -49,6 +49,7 @@ in shelter and fleeing into the open. **Counter:** fight it inside the zone, or 
 **Role:** the swarm. **Look:** fingernail-sized teal bugs that glow brighter just before they jump.
 **Pattern:** they come in clutches of five or six, **leap onto you and latch on**, and each one adds
 radiation even inside a safe zone. **Counter:** dash to shake them off, then sweep them with an area attack.
+**Built:** a clutch of five per site. A tick glows pale, leaps a short line, and latches on, hurting you every second; a dash outruns its grip and shakes it off.
 
 ### Fallout Hulk
 
@@ -58,6 +59,7 @@ radiation even inside a safe zone. **Counter:** dash to shake them off, then swe
 its chest. **Pattern:** slow and heavily armoured, it carries a **visible radiation aura** that shrinks
 any safe zone it walks into. It telegraphs a ground stomp with a widening teal ring. **Counter:** meet it
 before it reaches your zone, or move to the next zone early and make it walk.
+**Built (before safe zones):** it plods toward you and stomps: its armour flushes teal while a teal ring widens around it, then the stomp lands and shoves you away. No aura yet.
 
 ## Obstacles
 

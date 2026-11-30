@@ -1,0 +1,60 @@
+{
+ "frames": [
+  {
+   "filename": "walk_up 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 13
+   },
+   "duration": 125
+  },
+  {
+   "filename": "walk_up 1",
+   "frame": {
+    "x": 20,
+    "y": 0,
+    "w": 20,
+    "h": 13
+   },
+   "duration": 125
+  },
+  {
+   "filename": "walk_up 2",
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 20,
+    "h": 13
+   },
+   "duration": 125
+  },
+  {
+   "filename": "walk_up 3",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 20,
+    "h": 13
+   },
+   "duration": 125
+  }
+ ],
+ "meta": {
+  "app": "tools/art/draw_creature.py",
+  "image": "walk_up.png",
+  "size": {
+   "w": 80,
+   "h": 13
+  },
+  "frameTags": [
+   {
+    "name": "walk_up",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ]
+ }
+}

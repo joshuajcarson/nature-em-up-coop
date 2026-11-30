@@ -45,6 +45,7 @@ Restoring the soil around a machine's base makes it **sink into the new earth** 
 
 **Counter:** treat every red patch as a wall that hasn't arrived yet, and restore the soil around a
 machine to sink it.
+**Built:** all four. The sweep gun's lane points where you stood (it doesn't rotate yet); the flame tractor drives toward you and its cone points where you are; mines show as faint dots until you're close, then blink and burst. The pit, the gun and the mines sink when the tile under them is cleansed; the tractor has to be destroyed.
 
 ### Dust Husk
 
@@ -109,4 +110,5 @@ Spotter mark range and how much faster machines charge while you're marked; mach
 - [`4ba86be`](https://github.com/joshuajcarson/nature-em-up-coop/commit/4ba86bec363e051a6b34705be07c50236db01654) Creature Lab: rapid creature prototyping with real sprites, animation timing and sounds; Dust Husk walk and idle
 - [`3b6feef`](https://github.com/joshuajcarson/nature-em-up-coop/commit/3b6feef5828c590a17a3dccfddcb86ed716a598f) Dust Husk: broken-down scrap-iron leg design with a grinding step sound; 36 px sprite tools
 - [`64834f2`](https://github.com/joshuajcarson/nature-em-up-coop/commit/64834f2f3529ec3c6f20fe0619fc60866fbeca9d) Creatures wind up, strike and each have a move of their own; Mortar Pit joins the Wasteland
+- [`f76f820`](https://github.com/joshuajcarson/nature-em-up-coop/commit/f76f820a96b436b66f9706b0cf8d597d6799cb11) feat: Spotter Drone hovers over Dust Wasteland sites and marks players for the Mortar Pits
 <!-- built-in:end -->

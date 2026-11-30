@@ -50,6 +50,7 @@ line and overshoots. Sidestep the line when it pulses.
 toward you and, when killed, **bursts into an infection cloud**. It swells and pulses pink just before
 it pops. **Counter:** kill it from range, or while you're standing on fresh growth so the cloud can't
 take hold.
+**Built:** two waddle around every site. Close to you it swells pink while a pink ring widens around it, then pops; killing it sets off the same ring a moment later. Fresh growth doesn't stop the cloud yet.
 
 ### Hedge Crawler
 
@@ -59,6 +60,7 @@ take hold.
 it **grows thorn hedges behind it**, sealing paths and cutting you off from your fresh growth. New hedge
 glows pink for a moment before it hardens. **Counter:** kill it before it closes a route, and cut back
 through soft hedge while it is still glowing.
+**Built:** it grows thorn hedge on cleansed ground of its own site behind it; the hedge blocks movement and withers after a few seconds. You can't cut through it yet.
 
 ## Obstacles
 

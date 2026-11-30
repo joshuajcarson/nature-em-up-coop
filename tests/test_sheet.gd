@@ -35,7 +35,10 @@ func _init() -> void:
 
 func _creatures_ok() -> bool:
 	var folders: Dictionary = Roster.CREATURES
-	for kind in Roster.POLLUTION.values().map(func(p): return p.enemy) + ["mortar_pit", "spotter_drone"]:
+	var kinds := []
+	for p in Roster.POLLUTION.values():
+		kinds += [p.enemy] + p.get("extras", {}).keys()
+	for kind in kinds:
 		if not folders.has(kind):
 			return false
 	for kind in folders:

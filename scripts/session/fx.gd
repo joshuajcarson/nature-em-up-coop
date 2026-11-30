@@ -59,9 +59,25 @@ func _draw() -> void:
 			var pulse := 0.85 + 0.15 * sin(_t * 8.0)
 			draw_circle(Vector2.ZERO, data.radius * pulse, Color(color, 0.18))
 			draw_arc(Vector2.ZERO, data.radius * pulse, 0, TAU, 32, Color(color, 0.6), 1)
-		"telegraph":  # a heavy hit lands here when it fills: outline to solid (docs/vision/areas/barren.md)
-			draw_circle(Vector2.ZERO, data.radius * k, Color(color, 0.25 + 0.35 * k))
-			draw_arc(Vector2.ZERO, data.radius, 0, TAU, 32, color, 1)
+		"telegraph":  # a heavy hit lands here when it fills (docs/vision/areas/barren.md); each attack has its own shape
+			match data.get("style", "circle"):
+				"ring":  # a shockwave widening out from the creature
+					draw_arc(Vector2.ZERO, data.radius * k, 0, TAU, 32, Color(color, 0.4 + 0.6 * k), 2)
+					draw_arc(Vector2.ZERO, data.radius, 0, TAU, 32, Color(color, 0.35), 1)
+				"line":  # a lane that fills up its width
+					var end: Vector2 = dir * data.length
+					draw_line(Vector2.ZERO, end, Color(color, 0.2 + 0.4 * k), maxf(1.0, data.width * 2.0 * k))
+					draw_line(Vector2.ZERO, end, color, 1)
+				"cone":
+					var half := deg_to_rad(data.angle / 2)
+					var pts := PackedVector2Array([Vector2.ZERO])
+					for i in 9:
+						pts.append(dir.rotated(lerpf(-half, half, i / 8.0)) * data.radius)
+					draw_colored_polygon(pts, Color(color, 0.15 + 0.4 * k))
+					draw_polyline(pts + PackedVector2Array([Vector2.ZERO]), color, 1)
+				_:  # outline to solid
+					draw_circle(Vector2.ZERO, data.radius * k, Color(color, 0.25 + 0.35 * k))
+					draw_arc(Vector2.ZERO, data.radius, 0, TAU, 32, color, 1)
 		"joint":
 			for r in 3:
 				draw_arc(Vector2.ZERO, data.radius * clampf(k * 1.4 - r * 0.15, 0, 1), 0, TAU, 48, c, 3)

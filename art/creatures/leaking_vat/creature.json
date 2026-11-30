@@ -1,0 +1,9 @@
+{
+  "name": "Leaking vat",
+  "area": "toxic",
+  "status": "prototype",
+  "notes": "Squat grey vat with orange hazard bands and a green dribble. Loop: idle, dribble, bubbles boil out of the lid (the warning), surge (bands glow lime). Hand-drawn (tools/art/draw_creature.py), front view, 4 frames; front is also its attack cycle.",
+  "animations": {
+    "front": {}
+  }
+}

@@ -40,6 +40,7 @@ ground, including ground you just cleaned.
 running down one side. **Pattern:** every few seconds a vat pulses: a bubbling ring shows the area
 about to be re-polluted, then the sludge surges out. Drums are small and leak in a tight ring; vats are
 armoured and leak wide. **Counter:** break drums on the way past; commit to vats as a team.
+**Built (vats only, no drums yet):** one vat stands at every site. It boils bubbles out of its lid while a green circle fills around its base, then the surge hurts and turns cleansed ground in the circle back to sludge.
 
 ### Sludgeling
 
@@ -59,6 +60,7 @@ loop so its trail stays small.
 **Pattern:** it **lobs globs of sludge** at where you are standing: a bubbling ring marks the landing
 spot about a second before it splashes and leaves a puddle. It also **drags a sludge trail** as it
 walks. **Counter:** keep moving to make it miss, and close in; it is slow and weak up close.
+**Built:** it trails sludge and lobs a glob at where you stand (a lime circle fills, then it splashes); the splash re-pollutes cleansed ground. It doesn't lead its throw yet.
 
 ## Obstacles
 

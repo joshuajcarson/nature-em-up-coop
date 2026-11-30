@@ -2,12 +2,12 @@ extends Node2D
 ## One area of the ruined Earth. Generated deterministically from a seed so every peer
 ## builds the identical map locally; only changes (cleared cells) travel over the network.
 
-enum { DORMANT, DORMANT2, GRASS, FLOWERS, WATER, TREE, ROCK, TOXIC, BLIGHT, FROST, BARREN, GROVE }
+enum { DORMANT, DORMANT2, GRASS, FLOWERS, WATER, TREE, ROCK, TOXIC, BLIGHT, FROST, BARREN, GROVE, HEDGE }
 const T := 16
 const W := 108
 const H := 72
 const GROVE_RADIUS := 3
-const BLOCKING := [WATER, TREE, ROCK]
+const BLOCKING := [WATER, TREE, ROCK, HEDGE]
 
 var cells := PackedByteArray()
 var toxicity := PackedFloat32Array()  # remaining pollution per cell; only the host's copy matters
@@ -94,9 +94,20 @@ func generate(seed_value: int) -> void:
 			else:  # packs (Blight Moths) start bunched around their leader
 				off = lead + Vector2.from_angle(TAU * e / pack) * 8.0
 			spawns.append({"site": i, "type": type, "pos": sites[i].center + off, "elite": false})
-		if type == "barren":  # one tile off the centre, which is always polluted, so it doesn't sink at once
-			spawns.append({"site": i, "type": type, "pos": sites[i].center + Vector2(T, 0), "elite": false, "kind": "mortar_pit"})
-			spawns.append({"site": i, "type": type, "pos": sites[i].center + Vector2(-T, -T), "elite": false, "kind": "spotter_drone"})
+		var slot := 0
+		for kind in Roster.POLLUTION[type].get("extras", {}):
+			var kpack: int = Roster.MOVES.get(kind, {}).get("pack", 1)
+			for j in Roster.POLLUTION[type].extras[kind]:
+				var off: Vector2
+				if kind in Roster.STILL:  # in a ring near the centre, which is always polluted, so machines don't sink at once
+					off = Vector2.from_angle(TAU * slot / 6.0) * T * 1.5
+					slot += 1
+				elif j % kpack == 0:
+					off = Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * radius * 0.7 * T
+					lead = off
+				else:  # packs (Rad Ticks) start bunched around their leader
+					off = lead + Vector2.from_angle(TAU * j / kpack) * 8.0
+				spawns.append({"site": i, "type": type, "pos": sites[i].center + off, "elite": false, "kind": kind})
 		if i == event_site:
 			spawns.append({"site": i, "type": type, "pos": sites[i].center, "elite": true})
 	_ensure_reachable(gc)
@@ -115,7 +126,7 @@ func _build_layer() -> void:
 	var src := TileSetAtlasSource.new()
 	src.texture = load("res://art/generated/tiles.png")
 	src.texture_region_size = Vector2i(T, T)
-	for i in GROVE + 1:
+	for i in HEDGE + 1:
 		src.create_tile(Vector2i(i, 0))
 	ts.add_source(src, 0)
 	layer.tile_set = ts
@@ -177,6 +188,15 @@ func apply_cleared(idx: PackedInt32Array) -> void:
 
 
 ## All peers: a creature re-polluted a cleansed tile of its site (the Sludgeling's trail).
+## A Hedge Crawler's thorn wall grows (blocks movement) or withers back to grass.
+func apply_hedge(i: int, on: bool) -> void:
+	if not on and cells[i] != HEDGE:
+		return
+	cells[i] = HEDGE if on else GRASS
+	layer.set_cell(Vector2i(i % W, i / W), 0, Vector2i(cells[i], 0))
+	astar.set_point_solid(Vector2i(i % W, i / W), on)
+
+
 func apply_repolluted(i: int) -> void:
 	if is_polluted(i) or site_of[i] < 0:
 		return

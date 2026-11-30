@@ -68,8 +68,9 @@ func struck(kind: String, push: Vector2) -> void:
 	match kind:
 		"frostwraith":
 			_chill_t = Roster.MOVES.frostwraith.chill_time
-		"dusthusk":
-			_knock = push * Roster.MOVES.dusthusk.shove * KNOCK_DECAY
+		_:
+			if Roster.MOVES.get(kind, {}).has("shove"):  # Dust Husk, Fallout Hulk
+				_knock = push * Roster.MOVES[kind].shove * KNOCK_DECAY
 
 
 func remote_update(pos: Vector2, dir: Vector2, is_moving: bool) -> void:

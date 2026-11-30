@@ -4,12 +4,16 @@ class_name Roster
 
 const POLLUTION := {
 	"toxic": {"name": "Chemical Sludge", "enemy": "sludgeling", "tile": 7, "speed": 30.0, "hp": 30.0, "flies": false,
+		"extras": {"leaking_vat": 1, "drum_slinger": 1},
 		"lore": "Spilled agro-chemicals and nerve-agent stockpiles soaked the lowlands."},
 	"blight": {"name": "Engineered Blight", "enemy": "blightmoth", "tile": 8, "speed": 46.0, "hp": 22.0, "flies": true,
+		"extras": {"spore_bloater": 2, "hedge_crawler": 1},
 		"lore": "A crop-killing bioweapon that still drifts on the wind as spores."},
 	"frost": {"name": "Nuclear Winter", "enemy": "frostwraith", "tile": 9, "speed": 38.0, "hp": 34.0, "flies": true,
+		"extras": {"rad_tick": 5, "fallout_hulk": 1},
 		"lore": "Ash-choked skies froze the uplands; the cold remembers the bombs."},
 	"barren": {"name": "Dust Wasteland", "enemy": "dusthusk", "tile": 10, "speed": 34.0, "hp": 40.0, "flies": false,
+		"extras": {"mortar_pit": 1, "spotter_drone": 1, "sweep_gun": 1, "flame_tractor": 1, "mine": 3},
 		"lore": "Farmland stripped of soil by runaway heat and endless monoculture."},
 }
 
@@ -45,11 +49,17 @@ const ENEMY_REACH := 11.0         # contact distance
 ## Kinds drawn from a creature prototype folder (art/creatures/<id>/, see the Creature Lab) instead of a placeholder.
 const CREATURES := {"dusthusk": "res://art/creatures/dust_husk", "sludgeling": "res://art/creatures/sludgeling",
 		"blightmoth": "res://art/creatures/blightmoth", "frostwraith": "res://art/creatures/frostwraith",
-		"mortar_pit": "res://art/creatures/mortar_pit", "spotter_drone": "res://art/creatures/spotter_drone"}
+		"mortar_pit": "res://art/creatures/mortar_pit", "spotter_drone": "res://art/creatures/spotter_drone",
+		"leaking_vat": "res://art/creatures/leaking_vat", "drum_slinger": "res://art/creatures/drum_slinger",
+		"spore_bloater": "res://art/creatures/spore_bloater", "hedge_crawler": "res://art/creatures/hedge_crawler",
+		"rad_tick": "res://art/creatures/rad_tick", "fallout_hulk": "res://art/creatures/fallout_hulk",
+		"sweep_gun": "res://art/creatures/sweep_gun", "flame_tractor": "res://art/creatures/flame_tractor",
+		"mine": "res://art/creatures/mine"}
 ## 4 frames each; left mirrors right. Walkers also wind up and strike (attack_*).
 const WALKER_ANIMS := ["front", "walk_right", "walk_up", "attack_right", "attack_down", "attack_up"]
-const ANIMS := {"mortar_pit": ["front"], "spotter_drone": ["front"]}  # front-only kinds; front is also their attack cycle
-const STILL := ["mortar_pit"]     # stationary kinds (session.gd _mortar)
+const ANIMS := {"mortar_pit": ["front"], "spotter_drone": ["front"], "leaking_vat": ["front"], "sweep_gun": ["front"],
+		"mine": ["front"]}  # front-only kinds; front is also their attack cycle
+const STILL := ["mortar_pit", "leaking_vat", "sweep_gun", "mine"]  # stationary kinds (session.gd _still)
 
 const ELITE := {"hp": 4.0, "speed": 0.8, "damage": 2.0, "aggro": 160.0, "reach": 18.0}
 const ATTACK_WINDUP := 0.4        # a creature winds up (its attack_* animation) before the hit lands; out of reach by then = dodged
@@ -58,13 +68,34 @@ const DODGE_SLACK := 1.3          # reach multiplier when the wind-up ends
 ## Each creature's own move (session.gd _enemy_ai), so creatures are more than skins over one chase-and-touch core.
 const MOVES := {
 	"sludgeling": {"trail": 0.5},  # seconds between re-polluting the cleansed tile of its own site it crawls over
-	"blightmoth": {"pack": 3, "range": 72.0, "windup": 0.6, "speed": 170.0, "time": 0.45, "cooldown": 2.5},  # swoop: hover, pulse pink, dash in a line
+	"blightmoth": {"pack": 3, "range": 72.0, "windup": 0.6, "dash": 170.0, "time": 0.45, "cooldown": 2.5},  # swoop: hover, pulse pink, dash in a line
 	"frostwraith": {"chill_time": 2.0, "chill_speed": 0.5},  # its touch slows you to this share of your speed
 	"dusthusk": {"shove": 48.0},   # px its hit knocks you back
 	# hovers out of reach and marks you with a red beam; marked players get shorter Mortar Pit telegraphs and cooldowns
 	"spotter_drone": {"hp": 18.0, "speed": 44.0, "flies": true, "hover": 60.0, "range": 110.0,
 		"mark_time": 3.0, "cooldown": 4.5, "charge": 0.5},
-	"mortar_pit": {"hp": 60.0, "range": 150.0, "windup": 1.2, "cooldown": 3.5, "radius": 18.0, "damage": 16.0},  # stationary; sinks when its tile is cleansed
+	# Area attackers ("blast"): the ground warns in the attack's shape for `windup` s, then it lands (session.gd _telegraph).
+	# Shapes: circle (filled; "aim" puts it under you, else round the creature), ring (widening shockwave), line, cone.
+	"mortar_pit": {"hp": 60.0, "range": 150.0, "windup": 1.2, "cooldown": 3.5, "radius": 18.0, "damage": 16.0,
+		"blast": "circle", "aim": true, "color": "red", "sinks": true},
+	"sweep_gun": {"hp": 60.0, "range": 140.0, "windup": 1.3, "cooldown": 4.0, "length": 140.0, "width": 7.0, "damage": 16.0,
+		"blast": "line", "color": "red", "sinks": true},
+	"mine": {"hp": 10.0, "range": 14.0, "reveal": 56.0, "windup": 0.6, "cooldown": 99.0, "radius": 22.0, "damage": 18.0,
+		"blast": "circle", "color": "red", "sinks": true, "pops": true},
+	"flame_tractor": {"hp": 70.0, "speed": 18.0, "range": 40.0, "windup": 0.7, "cooldown": 2.6, "radius": 48.0, "angle": 70.0,
+		"damage": 12.0, "blast": "cone", "color": "orange"},
+	"leaking_vat": {"hp": 90.0, "range": 90.0, "windup": 1.4, "cooldown": 5.0, "radius": 36.0, "damage": 6.0,
+		"blast": "circle", "color": "toxic", "repollute": true},
+	"drum_slinger": {"hp": 44.0, "speed": 22.0, "trail": 0.8, "range": 110.0, "windup": 1.0, "cooldown": 3.0, "radius": 14.0,
+		"damage": 8.0, "blast": "circle", "aim": true, "color": "lime", "repollute": true},
+	"spore_bloater": {"hp": 26.0, "speed": 26.0, "flies": false, "range": 18.0, "windup": 0.9, "cooldown": 1.0, "burst": 0.5,
+		"radius": 30.0, "damage": 14.0, "blast": "ring", "color": "pink", "pops": true},  # also bursts (after `burst` s) when killed
+	"fallout_hulk": {"hp": 130.0, "speed": 20.0, "flies": false, "range": 30.0, "windup": 1.0, "cooldown": 3.0, "radius": 36.0,
+		"damage": 14.0, "shove": 40.0, "blast": "ring", "color": "rad_teal"},
+	"hedge_crawler": {"hp": 36.0, "speed": 30.0, "flies": false, "hedge": 0.9, "hedge_life": 7.0},  # thorn walls behind it
+	# leaps (a short dash) and latches on: latch_damage every second until latch_time ends or a dash outruns `cling`
+	"rad_tick": {"hp": 6.0, "speed": 56.0, "flies": false, "pack": 5, "range": 40.0, "windup": 0.35, "dash": 150.0, "time": 0.3,
+		"cooldown": 2.5, "latch_time": 3.0, "latch_damage": 2.0, "cling": 100.0, "shake": 14.0},  # stationary; sinks when its tile is cleansed
 }
 
 ## strong/weak multiply both cleansing and damage against that pollution type.

@@ -372,7 +372,10 @@ def tiles() -> list[Image.Image]:
     for x, y in [(2, 3), (3, 4), (4, 4), (5, 5), (9, 9), (10, 10), (10, 11), (11, 12), (12, 12)]:
         barren.putpixel((x, y), P["soil_dark"] + (255,))
     grove = speckle("leaf", [("leaf_light", 0.2), ("lime", 0.08), ("pale_sun", 0.04)], 13)
-    return [dormant, dormant2, grass, flowers, water, tree, rock, toxic, blight, frost, barren, grove]
+    hedge = speckle("leaf_dark", [("bark", 0.18), ("leaf", 0.08)], 14)  # a Hedge Crawler's thorn wall
+    for x, y in [(3, 3), (10, 2), (6, 8), (13, 9), (2, 12), (9, 13), (14, 4)]:
+        hedge.putpixel((x, y), P["pink"] + (255,))
+    return [dormant, dormant2, grass, flowers, water, tree, rock, toxic, blight, frost, barren, grove, hedge]
 
 
 def main():
