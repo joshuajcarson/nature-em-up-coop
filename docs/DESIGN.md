@@ -64,11 +64,4 @@ In: one procedural area (6 sites, 4 pollution types), 2 classes, each with 2 opt
 class matchups, event site with elite, Rebirth Grove win, 1–4 player online co-op (host-authoritative),
 joint attacks, minimap and edge arrows, results screen, Seeds and first clears saved locally, bots for automated tests.
 
-Next, in order of what tests the concept most:
-1. **Run length:** bot runs finish in ~1 min of game time. Bigger maps, more and harder sites, a mid-run escalation (pollution spreads back over time) and a boss site to reach 15–45 min.
-2. **Juice:** hit-stop, screen shake, cleanse particles, SFX and music (SNES-style chiptune).
-3. **Loadout depth:** 3–4 slots (basic, skill, passive, movement), unlocked with Seeds.
-4. **Events:** 3–4 event kinds on the map (escort a seed carrier, defend a sapling, timed purge).
-5. **Third class** to test pair-joint combinatorics.
-6. **Steam layer:** GodotSteam lobbies and invites.
-7. **macOS playtest builds:** needs Apple signing and notarization; see docs/PLATFORMS.md "To do: macOS builds".
+Next: see [ROADMAP.md](ROADMAP.md) for the order and GitHub issues for the tasks.
