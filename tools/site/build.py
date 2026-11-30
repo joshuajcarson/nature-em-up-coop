@@ -118,10 +118,31 @@ def css(palette: dict) -> str:
     return f":root {{\n{vars_}\n}}\n" + (Path(__file__).parent / "style.css").read_text(encoding="utf-8")
 
 
-def sprite(name: str, scale: int, cls: str = "", prefix: str = "../") -> str:
-    """Animated 2-frame sprite sheet (32x16) scaled crisply."""
-    return (f'<div class="sprite {cls}" style="--s:{scale};background-image:url({prefix}assets/sprites/{name}.png)" '
-            f'role="img" aria-label="{esc(name)}"></div>')
+def current_sheet(name: str) -> Path | None:
+    """The sheet the game draws now: art/creatures/<id>/front (creatures) or walk_down (characters), else None."""
+    for d in CREATURES.glob("*/"):
+        if d.name.replace("_", "") == name.replace("_", ""):
+            for tag in ("front", "walk_down"):
+                if (d / f"{tag}.json").exists():
+                    return d / f"{tag}.png"
+    return None
+
+
+def sheet_style(name: str) -> str:
+    """CSS vars for a sprite's frame size, frame count and loop time (old 2-frame 16x16 placeholders by default)."""
+    sheet = current_sheet(name)
+    if not sheet:
+        return ""
+    frames = json.loads(sheet.with_suffix(".json").read_text(encoding="utf-8"))["frames"]
+    frames = list(frames.values()) if isinstance(frames, dict) else frames
+    f = frames[0]["frame"]
+    return f";--w:{f['w']};--h:{f['h']};--n:{len(frames)};--d:{sum(x['duration'] for x in frames)}ms"
+
+
+def sprite(name: str, scale: int, cls: str = "", prefix: str = "../", tag: str = "div") -> str:
+    """Animated sprite sheet scaled crisply: the game's current sheet when there is one."""
+    return (f'<{tag} class="sprite {cls}" style="--s:{scale}{sheet_style(name)};background-image:url({prefix}assets/sprites/{name}.png)" '
+            f'role="img" aria-label="{esc(name)}"></{tag}>')
 
 
 def shape_svg(ab: dict, color: str) -> str:
@@ -209,8 +230,8 @@ def prose_html(page: dict) -> str:
     prose = re.sub(r"\n## Built in\s*$", "", prose.strip())
     prose = re.sub(r"^# .*\n", "", prose)
     # ![Name](sprite:file) shows an animated sprite from art/generated or art/concept
-    prose = SPRITE_REF.sub(lambda m: f'<span class="sprite enemy-art" style="--s:5;background-image:url(../assets/sprites/'
-                                     f'{m.group(2)}.png)" role="img" aria-label="{esc(m.group(1))}"></span>', prose)
+    prose = SPRITE_REF.sub(lambda m: sprite(m.group(2), 5, "enemy-art", tag="span").replace(
+        f'aria-label="{esc(m.group(2))}"', f'aria-label="{esc(m.group(1))}"'), prose)
     return f'<section class="prose">{markdown.markdown(prose, extensions=["extra"])}</section>'
 
 
@@ -376,7 +397,7 @@ def build(out: Path, data: dict, pages: list[dict], url: str) -> None:
     (out / "assets" / "style.css").write_text(css(palette), encoding="utf-8")
     for png in [*ART.glob("*.png"), *CONCEPT_ART.glob("*.png")]:
         if png.name != "tiles.png":
-            shutil.copy(png, out / "assets" / "sprites" / png.name)
+            shutil.copy(current_sheet(png.stem) or png, out / "assets" / "sprites" / png.name)
     tiles = Image.open(ART / "tiles.png")
     for i, name in enumerate(TILE_ORDER):
         tiles.crop((i * 16, 0, i * 16 + 16, 16)).save(out / "assets" / "tiles" / f"{name}.png")

@@ -10,7 +10,7 @@ Update this file when a theme starts, finishes, or changes order (a one-line edi
 
 1. **Run length** (`theme:run-length`): maps of 5–15 min, sessions of several maps for 15–45 min.
    Map first, then the session, in this order:
-   1. Bigger maps with 6–12 sites, at least one of each pollution type.
+   1. Bigger maps with 6–12 sites, at least one of each pollution type; half of them (rounded up) wake the Rebirth Grove.
    2. Out-of-bounds regions: maps stop being squares.
    3. King-of-the-hill site: hold it while creatures keep spawning.
    4. Boss site: one big creature (scaled-up elite for now).

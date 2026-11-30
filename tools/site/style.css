@@ -21,13 +21,14 @@ nav a:hover, nav a:focus-visible { color: var(--pale-sun); }
 nav .home { color: var(--lime); margin-right: auto; letter-spacing: .08em; text-transform: uppercase; }
 footer { text-align: center; color: var(--grey); font-size: .85rem; padding: 2rem 1rem; border-top: 3px solid var(--night-blue); }
 
-/* sprites: 2-frame 32x16 sheets, scaled by --s, stepping between frames */
+/* sprites: one-row sheets of --n frames, each --w x --h px, scaled by --s, looping every --d */
 .sprite {
-  width: calc(16px * var(--s)); height: calc(16px * var(--s)); flex: none;
-  background-size: calc(32px * var(--s)) calc(16px * var(--s)); background-repeat: no-repeat;
-  image-rendering: pixelated; animation: walk .7s steps(2) infinite;
+  --w: 16; --h: 16; --n: 2; --d: .7s;
+  width: calc(var(--w) * var(--s) * 1px); height: calc(var(--h) * var(--s) * 1px); flex: none;
+  background-size: calc(var(--w) * var(--n) * var(--s) * 1px) calc(var(--h) * var(--s) * 1px); background-repeat: no-repeat;
+  image-rendering: pixelated; animation: walk var(--d) steps(var(--n)) infinite;
 }
-@keyframes walk { to { background-position: calc(-32px * var(--s)) 0; } }
+@keyframes walk { to { background-position: calc(var(--w) * var(--n) * var(--s) * -1px) 0; } }
 @media (prefers-reduced-motion: reduce) { .sprite { animation: none; } }
 img.tile { image-rendering: pixelated; width: 48px; height: 48px; }
 
