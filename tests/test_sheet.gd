@@ -34,13 +34,14 @@ func _init() -> void:
 
 
 func _creatures_ok() -> bool:
-	var tags := ["front", "walk_right", "walk_up"]
-	var folders: Dictionary = preload("res://scripts/session/enemy.gd").CREATURES
-	for kind in Roster.POLLUTION.values().map(func(p): return p.enemy):
+	var enemy := preload("res://scripts/session/enemy.gd")
+	var folders: Dictionary = enemy.CREATURES
+	for kind in Roster.POLLUTION.values().map(func(p): return p.enemy) + ["mortar_pit"]:
 		if not folders.has(kind):
 			return false
-	for path in folders.values():
-		var sf: SpriteFrames = Sheet.load_creature(path, tags)
+	for kind in folders:
+		var tags: Array = enemy.STILL_ANIMS.get(kind, enemy.WALKER_ANIMS)  # enemy.anims(), which needs the Game autoload
+		var sf: SpriteFrames = Sheet.load_creature(folders[kind], tags)
 		if sf == null:
 			return false
 		for t in tags:

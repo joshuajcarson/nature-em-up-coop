@@ -45,6 +45,7 @@ var _site_check_t := 0.0
 var _cleared_types := {}
 var _bot_deadline := 0.0
 var _pending := {}   # peer -> {at, dir}: special waiting for a charged partner
+var _shells := []    # {pos, left}: mortar shells in the air
 
 
 func setup(seed_value: int, loadouts: Dictionary) -> void:
@@ -363,8 +364,33 @@ func _host_tick(delta: float) -> void:
 
 
 func _enemy_ai(delta: float) -> void:
+	for sh in _shells.duplicate():
+		sh.left -= delta
+		if sh.left <= 0.0:
+			_shells.erase(sh)
+			for p in players.values():
+				if not p.dead and p.position.distance_to(sh.pos) <= Roster.MOVES.mortar_pit.radius:
+					_damage_player(p.peer_id, Roster.MOVES.mortar_pit.damage)
 	for e in enemies.values():
 		e.hit_cd -= delta
+		e.move_cd -= delta
+		if e.still():
+			_mortar(e)
+			continue
+		var m: Dictionary = Roster.MOVES.get(e.kind, {})
+		if e.swoop_t > 0.0:  # Blight Moth mid-dash: a straight line, hitting whoever is in it
+			e.swoop_t -= delta
+			e.position += e.swoop_dir * m.speed * delta
+			for p in players.values():
+				if e.hit_cd <= 0.0 and not p.dead and p.position.distance_to(e.position) < _reach(e):
+					e.hit_cd = Roster.ENEMY_HIT_COOLDOWN
+					_damage_player(p.peer_id, _damage(e))
+			continue
+		if e.windup > 0.0:  # stands still while the attack animation warns
+			e.windup -= delta
+			if e.windup <= 0.0:
+				_strike(e)
+			continue
 		var target = null
 		var reach: float = Roster.ELITE.aggro if e.elite else Roster.ENEMY_AGGRO
 		for p in players.values():
@@ -388,9 +414,75 @@ func _enemy_ai(delta: float) -> void:
 			e.position.x += step.x
 		if e.flies() or world.is_walkable(e.position + Vector2(0, step.y)):
 			e.position.y += step.y
-		if target and e.hit_cd <= 0.0 and e.position.distance_to(target.position) < (Roster.ELITE.reach if e.elite else Roster.ENEMY_REACH):
-			e.hit_cd = Roster.ENEMY_HIT_COOLDOWN
-			_damage_player(target.peer_id, Roster.CONTACT_DAMAGE * (Roster.ELITE.damage if e.elite else 1.0))
+		if m.has("trail"):
+			_trail(e, delta, m.trail)
+		if not target:
+			continue
+		var dist: float = e.position.distance_to(target.position)
+		if e.kind == "blightmoth":
+			if e.move_cd <= 0.0 and dist < m.range:
+				e.windup = m.windup
+				e.swoop_dir = dir
+				_enemy_attack.rpc(e.id, dir, m.windup)
+		elif e.hit_cd <= 0.0 and dist < _reach(e):
+			e.windup = Roster.ATTACK_WINDUP
+			e.strike_at = target.peer_id
+			e.hit_cd = Roster.ENEMY_HIT_COOLDOWN + Roster.ATTACK_WINDUP
+			_enemy_attack.rpc(e.id, dir, Roster.ATTACK_WINDUP)
+
+
+func _reach(e) -> float:
+	return Roster.ELITE.reach if e.elite else Roster.ENEMY_REACH
+
+
+func _damage(e) -> float:
+	return Roster.CONTACT_DAMAGE * (Roster.ELITE.damage if e.elite else 1.0)
+
+
+## The wind-up ended: the Blight Moth dashes; the rest hit if the target stayed close, each with its own effect.
+func _strike(e) -> void:
+	if e.kind == "blightmoth":
+		e.swoop_t = Roster.MOVES.blightmoth.time
+		e.move_cd = Roster.MOVES.blightmoth.cooldown
+		return
+	var p = players.get(e.strike_at)
+	if p == null or p.dead or p.position.distance_to(e.position) > _reach(e) * Roster.DODGE_SLACK:
+		return  # dodged
+	_damage_player(p.peer_id, _damage(e))
+	if e.kind in ["frostwraith", "dusthusk"]:
+		_struck.rpc(p.peer_id, e.kind, (p.position - e.position).normalized())
+
+
+## Sludgeling: re-pollutes the cleansed ground of its own site that it crawls over.
+func _trail(e, delta: float, every: float) -> void:
+	e.trail_t -= delta
+	if e.trail_t > 0.0:
+		return
+	e.trail_t = every
+	var i := world.cell_at(e.position)
+	if i >= 0 and world.site_of[i] == e.site and not world.sites[e.site].done and not world.is_polluted(i):
+		_repolluted.rpc(i)
+
+
+## Mortar Pit: lobs a shell at the nearest player in range (red circle where they stand); sinks once its tile is cleansed.
+func _mortar(e) -> void:
+	var m: Dictionary = Roster.MOVES[e.kind]
+	if not world.is_polluted(world.cell_at(e.position)):
+		_enemy_dead.rpc(e.id)
+		return
+	if e.hit_cd > 0.0:
+		return
+	var target = null
+	var reach: float = m.range
+	for p in players.values():
+		var d: float = p.position.distance_to(e.position)
+		if not p.dead and d < reach:
+			reach = d
+			target = p
+	if target:
+		e.hit_cd = m.cooldown
+		_shells.append({"pos": target.position, "left": m.windup})
+		_shell.rpc(e.id, target.position, m.windup)
 
 
 func _damage_player(id: int, dmg: float) -> void:
@@ -410,6 +502,34 @@ func _fx(ab: Dictionary, pos: Vector2, dir: Vector2, caster: int) -> void:
 	var f := Fx.new()
 	f.setup(ab, pos, dir)
 	add_child(f)
+
+
+@rpc("authority", "call_local", "reliable")
+func _enemy_attack(id: int, dir: Vector2, time: float) -> void:
+	if enemies.has(id):
+		enemies[id].attack(dir, time)
+
+
+@rpc("authority", "call_local", "reliable")
+func _shell(id: int, pos: Vector2, time: float) -> void:
+	if enemies.has(id):
+		enemies[id].attack(Vector2.DOWN, time)
+	var f := Fx.new()
+	f.setup({"shape": "telegraph", "color": "red", "radius": Roster.MOVES.mortar_pit.radius, "duration": time}, pos, Vector2.DOWN)
+	add_child(f)
+	f.z_index = -5  # on the ground: over the world, under everyone
+
+
+## A creature's hit with an effect: the owning peer moves its character (shove), everyone sees it (chill).
+@rpc("authority", "call_local", "reliable")
+func _struck(id: int, kind: String, push: Vector2) -> void:
+	if players.has(id):
+		players[id].struck(kind, push)
+
+
+@rpc("authority", "call_local", "reliable")
+func _repolluted(i: int) -> void:
+	world.apply_repolluted(i)
 
 
 @rpc("authority", "call_local", "reliable")

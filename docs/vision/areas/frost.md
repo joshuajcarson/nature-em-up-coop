@@ -39,6 +39,8 @@ The whole site is hot. Outside a **safe zone** you take a steady trickle of radi
 **Role:** the chaser. **Look:** a pale, hooded wisp of frozen breath with dark eyes. **Pattern:** drifts
 straight through radiation unharmed and **pushes into your safe zone**, so you choose between fighting
 in shelter and fleeing into the open. **Counter:** fight it inside the zone, or lure it out and lose it.
+**Built (before safe zones):** it drifts through walls, frosts white as it winds up, and its touch **chills** you
+(slowed, tinted ice), so outrunning it isn't an option: you turn and fight.
 
 ### Rad Ticks
 
@@ -92,4 +94,5 @@ clutch size, leap range and radiation per tick; Hulk aura radius, zone-shrink ra
 - [`42b2a09`](https://github.com/joshuajcarson/nature-em-up-coop/commit/42b2a09fce24fcc588c25d387a1528d58bb60c78) Area vision: a signature threat for each area type, with pages on the site
 - [`68f9b8c`](https://github.com/joshuajcarson/nature-em-up-coop/commit/68f9b8c886956c4222e94f692080dcd5454d6728) Area vision: three enemies per area, look and feel, future elites and bosses, concept sprites
 - [`1de2a54`](https://github.com/joshuajcarson/nature-em-up-coop/commit/1de2a54fe6c177c0208e453432d51b0895991b90) art: Sludgeling, Blight Moth and Frost Wraith walk in four directions in game
+- [`64834f2`](https://github.com/joshuajcarson/nature-em-up-coop/commit/64834f2f3529ec3c6f20fe0619fc60866fbeca9d) Creatures wind up, strike and each have a move of their own; Mortar Pit joins the Wasteland
 <!-- built-in:end -->

@@ -22,6 +22,9 @@ var _dash_cd := 0.0
 var _send_timer := 0.0
 var _look := Look.new()
 var _bot_goal := Vector2.INF
+var _chill_t := 0.0             # Frost Wraith's touch: slowed, tinted ice (every peer)
+var _knock := Vector2.ZERO      # Dust Husk's shove, px/s, decaying (owning peer)
+const KNOCK_DECAY := 8.0        # the shove covers about its speed / KNOCK_DECAY px
 
 
 func _ready() -> void:
@@ -40,6 +43,8 @@ func _physics_process(delta: float) -> void:
 	for k in _cooldowns:
 		_cooldowns[k] = maxf(0.0, _cooldowns[k] - delta)
 	_dash_cd = maxf(0.0, _dash_cd - delta)
+	_chill_t = maxf(0.0, _chill_t - delta)
+	_look.modulate = Game.col("ice") if _chill_t > 0.0 else Color.WHITE
 	if is_local:
 		if not dead:
 			_local_control(delta)
@@ -56,6 +61,15 @@ func _physics_process(delta: float) -> void:
 ## Every peer: this character just used a power (session.gd _fx).
 func cast(dir: Vector2) -> void:
 	_look.cast(dir)
+
+
+## Every peer: a creature's hit with an effect (session.gd _struck).
+func struck(kind: String, push: Vector2) -> void:
+	match kind:
+		"frostwraith":
+			_chill_t = Roster.MOVES.frostwraith.chill_time
+		"dusthusk":
+			_knock = push * Roster.MOVES.dusthusk.shove * KNOCK_DECAY
 
 
 func remote_update(pos: Vector2, dir: Vector2, is_moving: bool) -> void:
@@ -82,7 +96,10 @@ func _local_control(delta: float) -> void:
 	elif (Input.is_action_just_pressed("dash") and not bot) and _dash_cd <= 0.0:
 		_dash_time = Roster.DASH_TIME
 		_dash_cd = Roster.DASH_COOLDOWN
-	var step := dir.limit_length(1.0) * speed * delta
+	if _chill_t > 0.0:
+		speed *= Roster.MOVES.frostwraith.chill_speed
+	var step := dir.limit_length(1.0) * speed * delta + _knock * delta
+	_knock = _knock.lerp(Vector2.ZERO, minf(1.0, delta * KNOCK_DECAY))
 	# axis-separated so you slide along walls
 	if session.world.is_walkable(position + Vector2(step.x, 0)):
 		position.x += step.x

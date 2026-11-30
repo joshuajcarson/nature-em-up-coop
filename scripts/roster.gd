@@ -42,6 +42,17 @@ const ENEMY_AGGRO := 120.0
 const ENEMY_LEASH := 48.0         # wanders back home past this distance
 const ENEMY_REACH := 11.0         # contact distance
 const ELITE := {"hp": 4.0, "speed": 0.8, "damage": 2.0, "aggro": 160.0, "reach": 18.0}
+const ATTACK_WINDUP := 0.4        # a creature winds up (its attack_* animation) before the hit lands; out of reach by then = dodged
+const DODGE_SLACK := 1.3          # reach multiplier when the wind-up ends
+
+## Each creature's own move (session.gd _enemy_ai), so creatures are more than skins over one chase-and-touch core.
+const MOVES := {
+	"sludgeling": {"trail": 0.5},  # seconds between re-polluting the cleansed tile of its own site it crawls over
+	"blightmoth": {"pack": 3, "range": 72.0, "windup": 0.6, "speed": 170.0, "time": 0.45, "cooldown": 2.5},  # swoop: hover, pulse pink, dash in a line
+	"frostwraith": {"chill_time": 2.0, "chill_speed": 0.5},  # its touch slows you to this share of your speed
+	"dusthusk": {"shove": 48.0},   # px its hit knocks you back
+	"mortar_pit": {"hp": 60.0, "range": 150.0, "windup": 1.2, "cooldown": 3.5, "radius": 18.0, "damage": 16.0},  # stationary; sinks when its tile is cleansed
+}
 
 ## strong/weak multiply both cleansing and damage against that pollution type.
 const CLASSES := {
