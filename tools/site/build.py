@@ -398,6 +398,10 @@ def build(out: Path, data: dict, pages: list[dict], url: str) -> None:
     for png in [*ART.glob("*.png"), *CONCEPT_ART.glob("*.png")]:
         if png.name != "tiles.png":
             shutil.copy(current_sheet(png.stem) or png, out / "assets" / "sprites" / png.name)
+    for d in CREATURES.glob("*/"):  # creatures drawn only in art/creatures, with no placeholder sprite (bosses)
+        sprites = out / "assets" / "sprites"
+        if current_sheet(d.name) and not (sprites / f"{d.name}.png").exists() and not (sprites / f"{d.name.replace('_', '')}.png").exists():
+            shutil.copy(current_sheet(d.name), sprites / f"{d.name}.png")
     tiles = Image.open(ART / "tiles.png")
     for i, name in enumerate(TILE_ORDER):
         tiles.crop((i * 16, 0, i * 16 + 16, 16)).save(out / "assets" / "tiles" / f"{name}.png")

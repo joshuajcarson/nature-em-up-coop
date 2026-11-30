@@ -216,9 +216,10 @@ func _visible_screens(tag: String) -> void:
 	await _frames(3)
 	_audit(tag + " hud", 5)
 
-	var hill: Dictionary = s.world.sites.filter(func(x): return x.goal == "hold")[0]  # every map has a special
-	p.teleport(hill.center)  # the longest site goal: a special mission with its progress
+	var hill: Dictionary = s.world.sites.filter(func(x): return x.special)[0]  # every map has a special
+	hill.goal = "hold"  # the longest site goal: a special mission with its progress
 	hill.hold = Roster.HOLD.time * 0.99
+	p.teleport(hill.center)
 	await _frames(3)
 	_audit(tag + " hud special goal", 5)
 

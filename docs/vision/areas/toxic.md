@@ -73,7 +73,14 @@ site to foul it again, so you have to chase them down.
 
 **Special: Spill Colossus.** A boss fight, not just a bigger enemy: a giant sludgeling whose trail is
 three tiles wide, slamming out rings of sludge with a gap you dash through. Kill it before it floods
-the site. **Not built yet.**
+the site.
+
+![Spill Colossus](sprite:spill_colossus)
+
+**Built:** it heaves across the site re-polluting a three-tile swath behind it. Get close and its whole
+body glows lime while a sludge ring widens around it, open on one side; stand in the gap or outside
+the ring when it lands, or take the hit and see the ground under the ring turn back to sludge. The site
+is done when it dies.
 
 ## Obstacles
 
@@ -91,8 +98,6 @@ Concepts for later, not part of the current three-enemy lineup.
 
 - **Elite, Vat Tender:** hauls a cracked vat on its back and **re-opens drums you destroyed**, so it is
   always the first target.
-- **Elite, Spill Colossus:** a giant Sludgeling whose trail is three tiles wide. Every so often it
-  slams the ground and sends out a ring wave of sludge with a gap in it; dash through the gap.
 - **Boss, The Reservoir:** a tank farm at the bottom of the lowlands. Its valves open in a telegraphed
   sequence, flooding lanes of the arena one after another, while drums bob in the tide. Cap its outflow
   pipes one by one to drain it.
@@ -112,4 +117,5 @@ Drum Slinger throw interval, warning time, splash radius and puddle lifetime; so
 - [`64834f2`](https://github.com/joshuajcarson/nature-em-up-coop/commit/64834f2f3529ec3c6f20fe0619fc60866fbeca9d) Creatures wind up, strike and each have a move of their own; Mortar Pit joins the Wasteland
 - [`51c2a37`](https://github.com/joshuajcarson/nature-em-up-coop/commit/51c2a379c74635c862130e764503a172a5ff7e10) feat: nine planned enemies drawn and spawning, three or more per area
 - [`aeb177a`](https://github.com/joshuajcarson/nature-em-up-coop/commit/aeb177a8891df3267b7c8f9957747cec58767c5f) feat: every site has its area's goal, a special mission per map, 5% elites
+- [`01f5530`](https://github.com/joshuajcarson/nature-em-up-coop/commit/01f55305215233de03d2aedfb76db430d0669725) feat: Spill Colossus, Chemical Sludge's boss special
 <!-- built-in:end -->
