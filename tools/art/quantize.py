@@ -33,7 +33,7 @@ def remove_white_bg(img: Image.Image) -> Image.Image:
     seen = set()
     for y in range(0, img.height, 2):
         for x in range(0, img.width, 2):
-            if (x, y) in seen or px[x, y] == hole or sum(abs(a - b) for a, b in zip(px[x, y], key)) > 30:
+            if (x, y) in seen or px[x, y] == hole or sum(abs(a - b) for a, b in zip(px[x, y], key)) > 45:
                 continue
             region, stack = [], [(x, y)]
             seen.add((x, y))
