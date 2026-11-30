@@ -93,7 +93,7 @@ func _local_control(delta: float) -> void:
 		_use(choice.skill)
 	if _wants("special") and session.charge_of(peer_id) >= Roster.CHARGE_MAX and _cooldowns.get("special", 0.0) <= 0.0:
 		_cooldowns["special"] = Roster.SPECIAL_SYNC_WINDOW + 0.4  # no resend while the host decides
-		session.request_special(session.aim(position, facing, Roster.SPECIAL_AIM_REACH))
+		session.request_special(_aim(Roster.ABILITIES[choice.special]))
 
 
 func _wants(action: String) -> bool:
@@ -107,11 +107,14 @@ func _use(ability: String) -> void:
 		return
 	var ab: Dictionary = Roster.ABILITIES[ability]
 	_cooldowns[ability] = ab.cooldown
-	var dir := facing
-	if ability == choice.basic and ab.shape in ["line", "cone", "projectile"]:
-		dir = session.aim(position, facing, ab.get("length", ab.get("range", ab.get("radius", 40.0))) + Roster.AUTO_AIM_SLACK)
-		facing = dir
-	session.request_ability(ability, position, dir)
+	session.request_ability(ability, position, _aim(ab))
+
+
+## Direction to cast `ab`: auto-aimed for directional abilities (and the character turns to face it).
+func _aim(ab: Dictionary) -> Vector2:
+	if ab.shape in Roster.AIMED_SHAPES:
+		facing = session.aim(position, facing, Roster.reach(ab) + Roster.AUTO_AIM_SLACK)
+	return facing
 
 
 func cooldown_left(ability: String) -> float:

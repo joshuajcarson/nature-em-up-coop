@@ -116,14 +116,18 @@ func partner_charged(id: int) -> bool:
 	return players.values().any(func(q): return q.peer_id != id and not q.dead and charge_of(q.peer_id) >= Roster.CHARGE_MAX)
 
 
-## Auto-aim: toward the nearest live creature within reach, else keep the given facing.
+## Auto-aim, in priority order: the nearest live creature within reach (every creature can hurt you),
+## then the nearest polluted ground within reach, else keep the given facing.
 func aim(from: Vector2, facing: Vector2, reach: float) -> Vector2:
 	var best = null
 	for e in enemies.values():
 		var d: float = e.position.distance_to(from)
 		if e.hp > 0.0 and d <= reach and d > 1.0 and (best == null or d < best.position.distance_to(from)):
 			best = e
-	return (best.position - from).normalized() if best else facing
+	if best:
+		return (best.position - from).normalized()
+	var ground := world.nearest_polluted_within(from, reach)
+	return (ground - from).normalized() if ground != Vector2.INF else facing
 
 
 func combo_mult(id: int) -> float:

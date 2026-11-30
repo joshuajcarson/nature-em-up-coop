@@ -38,9 +38,10 @@ func _ready() -> void:
 	_toast.anchor_right = 1.0
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.add_theme_color_override("font_color", Game.col("pale_sun"))
-	_toast.offset_top = 40
+	_toast.offset_top = 56  # below the minimap (top-right, 4..52) so long messages never cross it
 	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_map = Minimap.new()
+	_map.name = "Minimap"
 	_map.session = session
 	_map.anchor_left = 1.0
 	_map.anchor_right = 1.0
@@ -91,6 +92,8 @@ func on_cleared(idx: PackedInt32Array) -> void:
 
 
 func show_results(r: Dictionary, lines: Array) -> void:
+	for n in [_score, _objective, _status, _toast, _map, _arrows]:  # the results panel replaces the HUD
+		n.hide()
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH

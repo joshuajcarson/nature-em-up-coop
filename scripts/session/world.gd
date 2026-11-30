@@ -184,6 +184,22 @@ func nearest_polluted(from: Vector2) -> Vector2:
 	return best
 
 
+## Centre of the nearest polluted cell within `reach` of `from`, not counting the cell `from` is in
+## (attacks already hit that one). Vector2.INF if none. Works on every peer: cells are replicated.
+func nearest_polluted_within(from: Vector2, reach: float) -> Vector2:
+	var best := Vector2.INF
+	var here := cell_at(from)
+	for y in range(maxi(0, floori((from.y - reach) / T)), mini(H, ceili((from.y + reach) / T))):
+		for x in range(maxi(0, floori((from.x - reach) / T)), mini(W, ceili((from.x + reach) / T))):
+			var i := y * W + x
+			if i == here or not is_polluted(i):
+				continue
+			var p := (Vector2(x, y) + Vector2(0.5, 0.5)) * T
+			if from.distance_to(p) <= reach and from.distance_squared_to(p) < from.distance_squared_to(best):
+				best = p
+	return best
+
+
 ## Next waypoint (world position) on a walkable path from `from` toward `to`.
 func path_next(from: Vector2, to: Vector2) -> Vector2:
 	var a := Vector2i(clampi(floori(from.x / T), 0, W - 1), clampi(floori(from.y / T), 0, H - 1))

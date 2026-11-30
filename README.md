@@ -42,7 +42,7 @@ the others type the host's IP and pick *Join*. To try it alone, run two copies:
 - Cleanse tiles and defeat pollution creatures. Hits chain a **combo** (up to x4 score).
   Sites your class is **strong** against cleanse faster and score double, so choosing where to go matters.
 - Your hits charge a **Special**. In co-op, if a partner is charged too, pressing Special waits a moment for them; both pressing together fires your pair's **joint attack** instead.
-- Aimed basic attacks (lines, cones, bolts) auto-aim at the nearest creature in reach.
+- Every aimed attack (lines, cones, bolts: basic, skill or special) auto-aims: at the nearest creature in reach first (they can hurt you), otherwise at the nearest polluted ground in reach.
 - Cleanse 3 sites to wake the **Rebirth Grove** in the centre. Gather everyone there to win, or keep cleansing first for a higher score.
 - Score converts to **Seeds** (meta currency). The first clear of each pollution type per class gives a bonus.
 
@@ -50,7 +50,8 @@ the others type the host's IP and pick *Join*. To try it alone, run two copies:
 
 | Task | Command |
 |---|---|
-| Full check (palette, parse, solo bot win, 2-peer co-op) | `GODOT=<path-to-godot> tools/check.sh` |
+| Full check (palette, parse, UI e2e, solo bot win, 2-peer co-op) | `GODOT=<path-to-godot> tools/check.sh` |
+| UI end-to-end tests only | `godot --headless --path . --fixed-fps 60 -- --e2e=input` (or `--e2e=visible`, add `--verbose` to list what was checked) |
 | Quick check (skip co-op) | `tools/check.sh --quick` |
 | Regenerate placeholder art | `python tools/art/make_placeholder_art.py` |
 | Generate art with Forge | see [docs/FORGE_SETUP.md](docs/FORGE_SETUP.md) |

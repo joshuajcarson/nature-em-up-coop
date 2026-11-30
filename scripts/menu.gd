@@ -75,6 +75,12 @@ func _ready() -> void:
 		_power_lines[slot] = _label("", 6, "white", HORIZONTAL_ALIGNMENT_LEFT)
 		right.add_child(_power_lines[slot])
 	right.add_child(_label("Co-op: press Special together for a joint attack", 6, "grey", HORIZONTAL_ALIGNMENT_LEFT))
+	# party and network messages use the right column's spare space, so the screen never grows taller
+	_lobby_label = _label("", 6, "white", HORIZONTAL_ALIGNMENT_LEFT)
+	_msg = _label(message, 6, "pink", HORIZONTAL_ALIGNMENT_LEFT)
+	for l in [_lobby_label, _msg]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		right.add_child(l)
 
 	var p := Game.profile
 	root.add_child(_label("Seeds %d   ·   Best score %d   ·   First clears %d/%d" % [p.seeds, p.best_score, p.first_clears.size(), Roster.CLASSES.size() * Roster.POLLUTION.size()], 6, "straw"))
@@ -82,21 +88,18 @@ func _ready() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	root.add_child(buttons)
+	_start_btn = _button(buttons, "Start session", Game.start_session)
+	_start_btn.hide()
 	_button(buttons, "Play solo", func(): Game.solo(); Game.start_session())
 	_button(buttons, "Host co-op", _host)
-	_addr = LineEdit.new()
+	_button(buttons, "Quit", get_tree().quit)
+	_button(buttons, "Join", _join)
+	_addr = LineEdit.new()  # last in the row: a text field keeps left/right for its cursor
 	_addr.text = "127.0.0.1"
 	_addr.custom_minimum_size.x = 80
 	buttons.add_child(_addr)
-	_button(buttons, "Join", _join)
-	_button(buttons, "Quit", get_tree().quit)
 
-	_lobby_label = _label("", 6, "white")
-	root.add_child(_lobby_label)
-	_start_btn = _button(root, "Start session", Game.start_session)
-	_start_btn.hide()
-	_msg = _label(message, 6, "pink")
-	root.add_child(_msg)
+	root.add_child(_label("Menus: arrows/D-pad to move · Enter/A to select", 6, "grey_light"))
 	root.add_child(_label("Move WASD/stick · Attack J/A · Skill K/X · Dash Shift/B · Special E/Y", 6, "grey"))
 
 	Game.lobby_changed.connect(_refresh_lobby)

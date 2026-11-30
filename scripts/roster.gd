@@ -70,9 +70,9 @@ const CHARGE_MAX := 100.0
 const CHARGE_PER_HIT := 1.5
 ## In co-op, a special waits this long for a charged partner to press too; both pressing = joint attack.
 const SPECIAL_SYNC_WINDOW := 0.6
-## Basic attacks that aim (line, cone, projectile) lock onto the nearest creature within reach + this.
+## Every ability with a direction (basic, skill or special) auto-aims at a target within its reach + this.
+const AIMED_SHAPES := ["line", "cone", "projectile"]
 const AUTO_AIM_SLACK := 24.0
-const SPECIAL_AIM_REACH := 200.0
 
 ## shape: circle (around caster), line, cone, projectile, zone (lingering circle).
 ## color is the ability's effect colour and its mild mark on the character (see look.gd).
@@ -110,6 +110,11 @@ static func joint_for(class_a: String, class_b: String) -> Dictionary:
 static func multiplier(class_id: String, pollution: String) -> float:
 	var c: Dictionary = CLASSES[class_id]
 	return c.strong.get(pollution, c.weak.get(pollution, 1.0))
+
+
+## How far an ability reaches from its caster.
+static func reach(ab: Dictionary) -> float:
+	return ab.get("length", ab.get("range", ab.get("radius", 40.0)))
 
 
 ## Default loadout for a class: the first option in every slot.
