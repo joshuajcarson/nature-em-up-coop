@@ -6,7 +6,7 @@ Something terrible happened in Earth's past. Not one apocalypse but all of them:
 runaway climate change, engineered blights, chemical warfare, farmland stripped to dust. Life is
 coming back, and you're the spirits of nature preparing the ground for it.
 
-A co-op action roguelite with late-NES / early-SNES looks (16-bit palette, small chunky front-facing sprites, ring-menu-era
+A co-op action roguelite with late-NES / early-SNES looks (16-bit palette, small chunky sprites, ring-menu-era
 charm). **Every run is meant to end in a win.** Progress isn't about surviving; it's about restoring
 harder places, more completely, with higher scores.
 

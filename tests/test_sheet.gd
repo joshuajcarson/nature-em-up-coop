@@ -33,7 +33,7 @@ func _init() -> void:
 
 
 func _husk_ok() -> bool:
-	var tags := ["front"]
+	var tags := ["front", "walk_right", "walk_up"]
 	var husk: SpriteFrames = Sheet.load_creature("res://art/creatures/dust_husk", tags)
 	if husk == null:
 		return false

@@ -17,14 +17,15 @@ var _sprite := Sprite2D.new()
 var _anim := 0.0
 var _step_sfx: AudioStreamPlayer2D  # footstep sound, for kinds that have one (STEP_SOUNDS)
 var _last_pos := Vector2.ZERO
-var _body: AnimatedSprite2D  # front-facing animated sprite, for kinds with a creature folder (CREATURES)
+var _body: AnimatedSprite2D  # directional animated sprite, for kinds with a creature folder (CREATURES)
 var _height := 16.0          # drawn height, for the health bar
+var _face_left := false
 
 const Sheet := preload("res://scripts/sheet.gd")
 ## Kinds drawn from a creature prototype folder (art/creatures/<id>/, see the Creature Lab) instead of a placeholder.
 const CREATURES := {"dusthusk": "res://art/creatures/dust_husk"}
-const CREATURE_ANIMS := ["front"]  # creatures face the camera only, 4 frames (docs/FORGE_SETUP.md §5)
-const STEP_FRAMES := [0]  # the frame where the iron leg comes down
+const CREATURE_ANIMS := ["front", "walk_right", "walk_up"]  # 4 frames each; left mirrors right (docs/FORGE_SETUP.md §5)
+const STEP_FRAMES := {"front": [0], "walk_right": [2], "walk_up": [0]}  # where the iron leg comes down
 
 ## Kinds whose walk makes a sound on some steps (Roster.STEP_SOUND_CHANCE): the Dust Husk's scrap-iron leg grinds (docs/vision/areas/barren.md).
 const STEP_SOUNDS := {"dusthusk": ["res://audio/sfx/husk_grind_1.wav", "res://audio/sfx/husk_grind_2.wav", "res://audio/sfx/husk_grind_3.wav"]}
@@ -103,17 +104,26 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## Walks while moving; stands on the first frame when still.
+## Walks toward the direction of travel (front, back, or right; left mirrors right); stands on frame 0 when still.
 func _animate_body(moved: Vector2) -> void:
-	if moved.length() > 0.05:
-		_body.play("front")
-	elif _body.is_playing():
-		_body.stop()
-		_body.frame = 0
+	if moved.length() <= 0.05:
+		if _body.is_playing():
+			_body.stop()
+			_body.frame = 0
+		return
+	var anim := "front"
+	if absf(moved.x) >= absf(moved.y):
+		anim = "walk_right"
+		_face_left = moved.x < 0
+	elif moved.y < 0:
+		anim = "walk_up"
+	_body.flip_h = _face_left and anim == "walk_right"
+	if _body.animation != anim or not _body.is_playing():
+		_body.play(anim)
 
 
 func _on_body_frame() -> void:
-	if _step_sfx and _body.is_playing() and _body.frame in STEP_FRAMES and randf() < Roster.STEP_SOUND_CHANCE:
+	if _step_sfx and _body.is_playing() and _body.frame in STEP_FRAMES.get(String(_body.animation), []) 			and randf() < Roster.STEP_SOUND_CHANCE:
 		_step_sfx.play()
 
 

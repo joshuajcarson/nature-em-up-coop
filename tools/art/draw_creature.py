@@ -1,10 +1,10 @@
-"""Hand-drawn creature sprites: front-facing, 4 frames, late-NES / early-SNES detail (docs/FORGE_SETUP.md §5).
+"""Hand-drawn creature sprites: 4 frames per view (front; walkers add right and back), late-NES / early-SNES detail (docs/FORGE_SETUP.md §5).
 
     python tools/art/draw_creature.py              # writes every creature below
     python tools/art/draw_creature.py dust_husk    # just one
 
 Each creature is ASCII pixel art (keys from make_placeholder_art.KEY, plus the extras below; '.' is transparent).
-Writes art/creatures/<id>/<tag>.png + <tag>.json per animation (front; the Husk also has a trial walk_right/walk_up) (Aseprite format, read by scripts/sheet.gd and the Creature Lab).
+Writes art/creatures/<id>/<tag>.png + <tag>.json per animation (front, plus walk_right/walk_up for walkers) (Aseprite format, read by scripts/sheet.gd and the Creature Lab).
 creature.json (name, notes, sounds) is kept by hand beside them.
 """
 import json

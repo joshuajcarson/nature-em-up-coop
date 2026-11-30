@@ -104,11 +104,11 @@ godot --path .
 
 A creature in progress lives in `art/creatures/<id>/`: a `creature.json` (name, area, status, notes, and which
 frames of which animation play which sounds) plus one sheet per animation (`<tag>.png` + `<tag>.json`, Aseprite format).
-For now every creature has exactly one animation, `front` (see §5). The quickest route at this quality level is
+Every creature has a `front` animation; walking creatures add `walk_right` and `walk_up` (see §5). The quickest route at this quality level is
 hand-drawn ASCII pixel art in `tools/art/draw_creature.py`, which writes `front.png` + `front.json`:
 
 ```
-python tools/art/draw_creature.py spotter_drone
+python tools/art/draw_creature.py dust_husk
 ```
 
 Forge is still fine for drafts (below); clean the result down to the §5 target.
@@ -127,7 +127,7 @@ as backdrop, and the step sounds. After merging to `main` it is also on GitHub P
 | Asset | Size | Notes |
 |---|---|---|
 | Characters, enemies | 16×16, 2-frame sheet (32×16) | Feet on the bottom row, facing right/down |
-| Creatures (`art/creatures/<id>/`) | 16–24 px wide, up to ~32 tall | **Front-facing only, 4 frames** (`front`); no side or back views for now |
+| Creatures (`art/creatures/<id>/`) | 16–24 px wide, up to ~32 tall | 4 frames per animation: `front` always; walkers add `walk_right` (left is a flip) and `walk_up` (back). Draw every view from the same body rows so they stay consistent |
 | Tiles | 16×16 cells in `art/generated/tiles.png` | Order is fixed; it must match the enum in `scripts/session/world.gd` |
 | Everything | palette only | `check_palette.py` must pass; `tools/check.sh` runs it |
 
