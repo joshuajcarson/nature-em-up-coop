@@ -3,6 +3,8 @@
 Godot 4.5 GDScript project. Read [README.md](README.md) for layout and commands, and
 [docs/DESIGN.md](docs/DESIGN.md) for what the game is. Local Godot on the maintainer's machine:
 `C:\bench\Godot\Godot_v4.5.1-stable_mono_win64_console.exe` (export it as `GODOT` for the tools).
+Local Forge for art generation: `C:\bench\image-gen` (or set `FORGE_HOME`). Use the `forge` skill
+(`python tools/forge.py status|start|stop`) and stop Forge when an art session ends, since the GPU has 8 GB.
 
 ## Conventions
 

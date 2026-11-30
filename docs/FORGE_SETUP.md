@@ -40,7 +40,13 @@ check that its license allows use in a free/commercial game, put it in `webui/mo
 
 ## 4. Generate an asset
 
-Start Forge (`run.bat`), wait for `http://127.0.0.1:7860`, then from the repo root:
+Start Forge and wait until its API answers, then generate from the repo root:
+
+```
+python tools/forge.py start      # or status / stop; set FORGE_HOME to the folder with run.bat
+```
+
+`tools/forge.py stop` shuts it down and frees the GPU when you're done. Starting `run.bat` by hand also works.
 
 ```
 python tools/art/forge_generate.py sludgeling "toxic green slime blob creature with two eyes" --variants 4 --seed 100
