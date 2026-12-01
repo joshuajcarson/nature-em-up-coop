@@ -52,6 +52,7 @@ var _marked := {}    # peer -> seconds left on a Spotter Drone mark
 var _portals: Array[Sprite2D] = []  # one per cleansed site once the grove is open
 var _next_enemy := 0  # id for creatures spawned mid-run (King of the Hill waves)
 var _wave_t := {}     # site -> seconds to its next King of the Hill wave
+var _cards := []      # Keycard Run, parallel to world.keycards: {carrier: peer or 0, done, card: Sprite2D, switch: Sprite2D}
 
 
 func setup(seed_value: int, loadouts: Dictionary, showcase_map := false) -> void:
@@ -100,6 +101,10 @@ func _ready() -> void:
 		add_child(e)
 		enemies[n] = e
 	_next_enemy = world.spawns.size()
+	for k in world.keycards:
+		var sw := _ground_sprite("res://art/generated/switch.png", k.switch)
+		sw.z_index = 0
+		_cards.append({"carrier": 0, "done": false, "card": _ground_sprite("res://art/generated/keycard.png", k.card), "switch": sw})
 
 	hud = Hud.new()
 	hud.session = self
@@ -153,6 +158,7 @@ func _physics_process(delta: float) -> void:
 		return
 	elapsed += delta
 	_portal_tick()
+	_carry_tick()
 	queue_redraw()
 	if multiplayer.is_server():
 		_host_tick(delta)
@@ -298,7 +304,7 @@ func _resolve(classes: Array, ab: Dictionary, pos: Vector2, dir: Vector2, scorer
 		_cleared.rpc(res.cleared)
 	var enemy_hits := 0
 	for e in enemies.values():
-		if e.hp > 0.0 and shape.call(e.position):
+		if e.hp > 0.0 and shape.call(e.position) and not Roster.MOVES.get(e.kind, {}).get("immune", false):
 			e.hp -= ab.damage * best_mult.call(e.type)
 			enemy_hits += 1
 			if e.hp <= 0.0:
@@ -349,6 +355,7 @@ func _host_tick(delta: float) -> void:
 			_hold_tick(i, delta)
 		elif world.sites[i].goal == "shelter" and not world.sites[i].done:
 			_shelter_tick(i, delta)
+	_keycard_tick()
 
 	_site_check_t -= delta
 	if _site_check_t <= 0.0:
@@ -397,6 +404,10 @@ func _host_tick(delta: float) -> void:
 func _goal_met(i: int, s: Dictionary) -> bool:
 	var mine := enemies.values().filter(func(e): return e.site == i)
 	match s.goal:
+		"silence":  # every gun sunk and the tractor wrecked; husks and drones can stay
+			return not mine.any(_is_gun)
+		"keycard":
+			return not mine.any(func(e): return e.kind == "flamethrower")
 		"hold":
 			return s.hold >= Roster.HOLD.time
 		"colossus":  # the boss is down; the rest of the spill can wait
@@ -497,6 +508,87 @@ func _hatch(e, m: Dictionary) -> void:
 		var pos: Vector2 = e.position + Vector2.from_angle(TAU * n / pack) * 8.0
 		_spawn_enemy.rpc(_next_enemy, {"site": e.site, "type": e.type, "pos": pos, "elite": randf() < Roster.ELITE_CHANCE})
 		_next_enemy += 1
+## Silence the Guns targets: the marked guns and the flame tractor.
+func _is_gun(e) -> bool:
+	return Roster.MOVES.get(e.kind, {}).has("mark") or e.kind == "flame_tractor"
+
+
+## Host: Keycard Run. A living player walking over a loose keycard picks it up (one each); a carrier reaching a
+## switch shuts down the flamethrower guarding it; a carrier who goes down or leaves drops it where they were.
+func _keycard_tick() -> void:
+	for k in _cards.size():
+		var c: Dictionary = _cards[k]
+		if c.done:
+			continue
+		var at: Vector2 = c.card.position
+		if c.carrier == 0:
+			for p in players.values():
+				if not p.dead and p.position.distance_to(at) <= Roster.KEYCARD.radius \
+						and not _cards.any(func(o): return o.carrier == p.peer_id):
+					_card.rpc(k, p.peer_id, at)
+					break
+			continue
+		var p = players.get(c.carrier)
+		if p == null or p.dead:
+			_card.rpc(k, 0, at - Vector2(0, -22))  # back on the ground under where it rode
+		elif p.position.distance_to(world.keycards[k].switch) <= Roster.KEYCARD.radius:
+			_card_used.rpc(k)
+			var sw: Vector2 = world.keycards[k].switch
+			var guards := enemies.values().filter(func(e): return e.kind == "flamethrower" and e.site == world.keycards[k].site)
+			guards.sort_custom(func(a, b): return a.position.distance_to(sw) < b.position.distance_to(sw))
+			if not guards.is_empty():
+				_enemy_dead.rpc(guards[0].id)
+
+
+## Every peer: a carried keycard rides above its carrier's head.
+func _carry_tick() -> void:
+	for c in _cards:
+		if c.carrier != 0 and not c.done and players.has(c.carrier):
+			c.card.position = players[c.carrier].position + Vector2(0, -22)
+
+
+@rpc("authority", "call_local", "reliable")
+func _card(k: int, peer: int, at: Vector2) -> void:
+	var c: Dictionary = _cards[k]
+	c.carrier = peer
+	c.card.position = at
+	c.card.z_index = 10 if peer else -5
+	if peer:
+		hud.toast("Keycard! Carry it to a switch" if peer == multiplayer.get_unique_id() else "Partner has a keycard")
+
+
+@rpc("authority", "call_local", "reliable")
+func _card_used(k: int) -> void:
+	var c: Dictionary = _cards[k]
+	c.done = true
+	c.carrier = 0
+	c.card.queue_free()
+	c.switch.frame = 1
+	c.switch.modulate = Color(0.6, 0.6, 0.6)
+	hud.toast("Flamethrower shut down!")
+
+
+func _ground_sprite(path: String, at: Vector2) -> Sprite2D:
+	var sp := Sprite2D.new()
+	sp.texture = load(path)
+	sp.hframes = 2
+	sp.offset = Vector2(0, -8)
+	sp.position = at
+	sp.z_index = -5
+	add_child(sp)
+	return sp
+
+
+## HUD: how far site `i`'s goal has got, shown after its name (hud.gd _progress has the rest).
+func goal_progress(i: int) -> String:
+	var s: Dictionary = world.sites[i]
+	var mine := enemies.values().filter(func(e): return e.site == i)
+	match s.goal:
+		"silence":
+			return "  ·  %d left" % mine.filter(_is_gun).size()
+		"keycard":
+			return "  ·  %d left" % mine.filter(func(e): return e.kind == "flamethrower").size()
+	return ""
 
 
 @rpc("authority", "call_local", "reliable")
@@ -692,12 +784,13 @@ func _latch(e, m: Dictionary, delta: float) -> void:
 		_damage_player(p.peer_id, m.latch_damage)
 
 
-## Vats and war machines never move. Machines sink once the tile under them is cleansed.
+## Vats and war machines never move. Mines sink once the tile under them is cleansed, guns once all their marked ground is.
 func _still(e, m: Dictionary) -> void:
 	if e.kind == "moth_nest":
 		_hatch(e, m)
 		return
-	if m.get("sinks", false) and not world.is_polluted(world.cell_at(e.position)):
+	if (m.get("sinks", false) and not world.is_polluted(world.cell_at(e.position))) \
+			or (m.has("mark") and not Array(world.mark_cells(e.home, e.kind, e.site)).any(world.is_polluted)):
 		_enemy_dead.rpc(e.id)
 		return
 	if e.hit_cd > 0.0:
@@ -705,7 +798,7 @@ func _still(e, m: Dictionary) -> void:
 	var target = _nearest(e.position, m.range)
 	if target == null:
 		return
-	var k: float = Roster.MOVES.spotter_drone.charge if m.get("sinks", false) and _marked.get(target.peer_id, 0.0) > 0.0 else 1.0
+	var k: float = Roster.MOVES.spotter_drone.charge if (m.get("sinks", false) or m.has("mark")) and _marked.get(target.peer_id, 0.0) > 0.0 else 1.0
 	e.hit_cd = m.cooldown * k
 	_telegraph(e, m, target, m.windup * k)
 
@@ -890,9 +983,16 @@ func _add_portal(i: int) -> void:
 	_portals.append(portal)
 
 
-## King of the Hill and Shelter Run beacons, on the ground under everyone.
+## King of the Hill and Shelter Run beacons, on the ground under everyone, and Silence the Guns'
+## marked cells, outlined and pulsing while still polluted.
 func _draw() -> void:
 	var pulse := 0.6 + 0.4 * sin(elapsed * 4.0)
+	for e in enemies.values():
+		if Roster.MOVES.get(e.kind, {}).has("mark"):
+			for c in world.mark_cells(e.home, e.kind, e.site):
+				if world.is_polluted(c):
+					var r := Rect2(Vector2(c % World.W, c / World.W) * World.T + Vector2(1, 1), Vector2(World.T - 2, World.T - 2))
+					draw_rect(r, Game.col(Roster.MARK_COLOR) * Color(1, 1, 1, pulse), false, 1.0)
 	for s in world.sites:
 		if s.goal == "shelter" and not s.done:  # lit: a pulsing ring whose teal arc drains; done: lit for good; waiting: dim
 			for j in s.beacons.size():
@@ -993,6 +1093,10 @@ func enemy_near(pos: Vector2, r: float) -> bool:
 func bot_goal(from: Vector2) -> Vector2:
 	if grove_open():
 		return world.grove_center
+	var me = local_player()
+	for k in _cards.size():  # carrying a keycard: straight to its switch
+		if me and _cards[k].carrier == me.peer_id and not _cards[k].done:
+			return world.keycards[k].switch
 	for s in world.sites:  # holding a beacon: stay in it (attacks auto-aim at the waves)
 		if s.goal == "hold" and not s.done and from.distance_to(s.center) <= Roster.HOLD.radius * 1.5:
 			return s.center
@@ -1001,8 +1105,8 @@ func bot_goal(from: Vector2) -> Vector2:
 			var c := world.nearest_polluted_within(b, Roster.SHELTER.radius)
 			return b if c == Vector2.INF else c
 	var best := Vector2.INF
-	for e in enemies.values():
-		if e.position.distance_to(from) < 90.0 and from.distance_to(e.position) < from.distance_to(best):
+	for e in enemies.values():  # nothing to gain from hitting what can't be hurt
+		if not Roster.MOVES.get(e.kind, {}).get("immune", false) and e.position.distance_to(from) < 90.0 and from.distance_to(e.position) < from.distance_to(best):
 			best = e.position
 	if best != Vector2.INF:
 		return best
@@ -1010,9 +1114,18 @@ func bot_goal(from: Vector2) -> Vector2:
 	for s in world.sites:  # King of the Hill: stand in the beacon (cleansing doesn't finish it)
 		if s.goal == "hold" and not s.done and from.distance_to(s.center) < from.distance_to(best):
 			best = s.center
-	for e in enemies.values():  # Spill Colossus, Great Spore Bloater, Moth Nests: cleansing doesn't finish it either; hunt it
-		if e.kind in ["spill_colossus", "great_bloater", "moth_nest"] and from.distance_to(e.position) < from.distance_to(best):
+	for e in enemies.values():  # Spill Colossus, Great Spore Bloater, Moth Nests, the flame tractor: cleansing doesn't finish it; hunt it
+		if e.kind in ["spill_colossus", "great_bloater", "moth_nest", "flame_tractor"] and from.distance_to(e.position) < from.distance_to(best):
 			best = e.position
+	for e in enemies.values():  # Silence the Guns: the nearest still-polluted marked cell
+		if Roster.MOVES.get(e.kind, {}).has("mark"):
+			for c in world.mark_cells(e.home, e.kind, e.site):
+				var at := (Vector2(c % World.W, c / World.W) + Vector2(0.5, 0.5)) * World.T
+				if world.is_polluted(c) and from.distance_to(at) < from.distance_to(best):
+					best = at
+	for c in _cards:  # Keycard Run: go get a loose card
+		if c.carrier == 0 and not c.done and from.distance_to(c.card.position) < from.distance_to(best):
+			best = c.card.position
 	if best == Vector2.INF:
 		for e in enemies.values():
 			if from.distance_to(e.position) < from.distance_to(best):

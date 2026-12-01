@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 		var info: Dictionary = Roster.GOAL_INFO[s.goal]
 		_objective.text = "%s%s%s
 %s" % ["SPECIAL: " if s.special else "", info.name,
-			_progress(s), info.desc]
+			_progress(s) + session.goal_progress(site_i), info.desc]
 	if me:
 		var hp: float = session.hps.get(me.peer_id, 0.0)
 		var lines := ["HP %d/%d%s" % [hp, Roster.CLASSES[me.class_id].hp, "   DOWN - regrowing..." if me.dead else ""]]

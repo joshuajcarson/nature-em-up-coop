@@ -45,7 +45,7 @@ Restoring the soil around a machine's base makes it **sink into the new earth** 
 
 **Counter:** treat every red patch as a wall that hasn't arrived yet, and restore the soil around a
 machine to sink it.
-**Built:** all four. The sweep gun's lane points where you stood (it doesn't rotate yet); the flame tractor drives toward you and its cone points where you are; mines show as faint dots until you're close, then blink and burst. The pit, the gun and the mines sink when the tile under them is cleansed; the tractor has to be destroyed.
+**Built:** all four. The sweep gun's lane points where you stood (it doesn't rotate yet); the flame tractor drives toward you and its cone points where you are; mines show as faint dots until you're close, then blink and burst. The pit and the gun sink once all their marked ground is restored (hits do nothing); mines sink when the tile under them is cleansed; the tractor has to be destroyed.
 
 ### Dust Husk
 
@@ -58,7 +58,7 @@ which also warns you a Husk is coming before it is on screen. **Pattern:** shamb
 into firing lanes**; it is weak, but it makes you move where the machines want you. **Counter:** circle sideways
 to the lanes, never along them.
 **Built:** it rises and flushes rust-red as it winds up, and its hit **shoves** you back, toward the Mortar Pit's red circles.
-The **Mortar Pit** is in: a red circle fills where you stood, then the shell lands; cleansing the tile under it sinks it.
+The **Mortar Pit** is in: a red circle fills where you stood, then the shell lands; restoring its marked ground sinks it.
 
 ### Spotter Drone
 
@@ -73,12 +73,15 @@ beaming a mark on them; a marked player's Mortar Pit circles fill and refire fas
 
 ## Goals
 
-**Default: Silence the Guns.** Sink every machine. Each one has **marked ground** at its base that
-you restore to sink it, so the fight is about reaching the marks, not hitting the machine. Husks and
-drones can be left alive. **Not built yet** (the site still uses the plain cleanse-and-clear goal).
+**Default: Silence the Guns.** Sink every gun and wreck the flame tractor. Each gun stands on **marked
+ground**, a square of tiles outlined in pulsing red. Hitting a gun does nothing; restoring every marked
+tile under it sinks it, so the fight is about reaching the marks under fire. Husks and drones can be
+left alive.
 
-**Special: Keycard Run.** Flamethrowers that nothing can hurt guard the site. Keycards lie in the
-open; carry one to its switch to shut a flamethrower down. **Not built yet.**
+**Special: Keycard Run.** Flamethrowers that nothing can hurt guard the site, each one over a switch.
+Keycards lie in the open; walk over one to pick it up (it rides above your head, so your partner can
+see who has it) and carry it to a switch to shut that flamethrower down. Go down and you drop it.
+Done when every flamethrower is off.
 
 ## Obstacles
 
@@ -121,4 +124,5 @@ Spotter mark range and how much faster machines charge while you're marked; mach
 - [`64834f2`](https://github.com/joshuajcarson/nature-em-up-coop/commit/64834f2f3529ec3c6f20fe0619fc60866fbeca9d) Creatures wind up, strike and each have a move of their own; Mortar Pit joins the Wasteland
 - [`f76f820`](https://github.com/joshuajcarson/nature-em-up-coop/commit/f76f820a96b436b66f9706b0cf8d597d6799cb11) feat: Spotter Drone hovers over Dust Wasteland sites and marks players for the Mortar Pits
 - [`51c2a37`](https://github.com/joshuajcarson/nature-em-up-coop/commit/51c2a379c74635c862130e764503a172a5ff7e10) feat: nine planned enemies drawn and spawning, three or more per area
+- [`f2cd8c5`](https://github.com/joshuajcarson/nature-em-up-coop/commit/f2cd8c56e5f8cf93037519f42ff0717b87610b70) feat: Dust Wasteland goals, Silence the Guns and Keycard Run
 <!-- built-in:end -->
