@@ -8,6 +8,7 @@ const W := 108
 const H := 72
 const GROVE_RADIUS := 3
 const BLOCKING := [WATER, TREE, ROCK, HEDGE, CLIFF, JUNK]
+const BLENDS := [WATER, TREE, CLIFF, JUNK]  # dual-grid regions, atlas rows 1.. (make_placeholder_art.py BLENDS)
 
 var cells := PackedByteArray()
 var toxicity := PackedFloat32Array()  # remaining pollution per cell; only the host's copy matters
@@ -199,11 +200,46 @@ func _build_layer() -> void:
 	src.texture_region_size = Vector2i(T, T)
 	for i in JUNK + 1:
 		src.create_tile(Vector2i(i, 0))
+	for row in range(1, BLENDS.size() + 1):
+		for mask in range(1, 16):
+			src.create_tile(Vector2i(mask, row))
 	ts.add_source(src, 0)
 	layer.tile_set = ts
 	add_child(layer)
 	for i in cells.size():
-		layer.set_cell(Vector2i(i % W, i / W), 0, Vector2i(cells[i], 0))
+		# region cells show bare ground; their blend layer draws the rounded mass (lone trees keep their sprite)
+		var t: int = cells[i] if _blended(i % W, i / W) < 0 else DORMANT if (i % W * 7 + i / W * 13) % 5 else DORMANT2
+		layer.set_cell(Vector2i(i % W, i / W), 0, Vector2i(t, 0))
+	# Dual grid: one layer per region type, offset half a cell, each tile picked by which of its four
+	# corner cells (cell centres) are that type. Regions never change after generation, so this is built once.
+	for row in BLENDS.size():
+		var blend := TileMapLayer.new()
+		blend.tile_set = ts
+		blend.position = Vector2(-T, -T) / 2
+		add_child(blend)
+		for y in H + 1:
+			for x in W + 1:
+				var mask := 0
+				for b in 4:
+					if _blended(x - 1 + b % 2, y - 1 + b / 2) == row:
+						mask |= 1 << b
+				if mask:
+					blend.set_cell(Vector2i(x, y), 0, Vector2i(mask, row + 1))
+
+
+## Which BLENDS row cell (x, y) is drawn by, or -1. Off-map counts as forest (the border is trees);
+## a tree with no tree beside it stays a single tree sprite.
+func _blended(x: int, y: int) -> int:
+	if x < 0 or y < 0 or x >= W or y >= H:
+		return BLENDS.find(TREE)
+	var t := cells[y * W + x]
+	if t != TREE:
+		return BLENDS.find(t)
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var n: Vector2i = Vector2i(x, y) + d
+		if n.x < 0 or n.y < 0 or n.x >= W or n.y >= H or cells[n.y * W + n.x] == TREE:
+			return BLENDS.find(TREE)
+	return -1
 
 
 func cell_at(p: Vector2) -> int:

@@ -7,6 +7,7 @@ enum in scripts/session/world.gd and TILE_COLORS in hud.gd) and one 2-frame 32x1
 plus concept sprites for designed-but-unbuilt enemies in art/concept/.
 Animated characters (four facings, walk, cast) live in tools/art/pixel_character.py.
 """
+import math
 import random
 
 from PIL import Image
@@ -24,6 +25,7 @@ KEY = {
     "o": "orange", "y": "sun", "Y": "pale_sun", "r": "red", "g": "toxic", "l": "lime", "d": "sludge",
     "b": "blight", "P": "pink", "i": "ice", "c": "sky_blue", "a": "sand", "n": "soil", "G": "leaf",
     "e": "grey", "E": "grey_dark", "t": "rad_teal", "h": "ash", "B": "bark", "L": "leaf_dark",
+    "H": "leaf_light", "q": "grey_light",
 }
 
 SPRITES = {
@@ -439,12 +441,131 @@ def tiles() -> list[Image.Image]:
             cliff, junk]
 
 
+# Dual-grid blend sets: atlas rows 1.. (BLENDS order must match world.gd BLENDS), column = corner mask.
+# A blend tile sits half a cell up-left of the grid, so its four corners are four cell centres:
+# bit 1 top-left, 2 top-right, 4 bottom-left, 8 bottom-right set = that cell is the region's type.
+# Each region type: top-surface texture, outline, (face texture rows top->bottom or None), edge scallop depth.
+BLENDS = ["water", "tree", "cliff", "junk"]
+FACE = 5  # px of 3/4 front face where a region's south edge meets open ground
+ROUND = 7  # convex corner radius, px
+
+
+# one tree crown; the forest top tiles it in staggered rows
+CROWN = """
+LLGGGGLL
+LGHHGGGL
+GHHGGGGG
+GHGGGGGG
+GGGGGGGL
+GGGGGGLL
+LGGGGLLL
+LLLLLLLL
+""".split()
+# junkyard heap top: tyres, rusted plates, pipe ends (wraps at 16 px)
+SCRAP = """
+EEsEkkkEEsrroEEE
+EkkkeeekEsrroksE
+kEEkeqekEEkkkEEE
+EEsEkkkEssEEEkEE
+sEEEEsEEEoorrEEs
+EEkkkkEEEoorrkEE
+EkeeeekEsEkkkEEs
+EkeqkekEEEEEsEEE
+EkeeeekEsEEkkkkE
+EEkkkkEEEEkrrrok
+EsEEEsEEkEkrrrok
+EEoorEEkekEkkkkE
+rEoorEEkqkEEsEEE
+rEkkkEEEkEEEEssE
+EEEEsEEsEEeeeeEE
+sEEEEEEEEEkkkkEs
+""".split()
+assert all(len(r) == 8 for r in CROWN) and all(len(r) == 16 for r in SCRAP)
+
+
+def _top(kind: str, x: int, y: int) -> str:
+    """Top-surface colour at tile pixel (x, y); period 16 so neighbouring tiles join seamlessly."""
+    if kind == "water":
+        return "sky_blue" if (y % 8 == 3 and (x + y // 8 * 5) % 16 < 4) else "water"
+    if kind == "tree":
+        return KEY[CROWN[y % 8][(x + (4 if y % 16 >= 8 else 0)) % 8]]
+    if kind == "cliff":  # plateau: lighter rock, a few cracks
+        h = (x * 7 + y * 13 + (x * y) % 5) % 23
+        return "ink" if (x + 2 * y) % 16 == 0 and y % 8 < 3 else "grey_light" if h == 0 else "grey"
+    return KEY[SCRAP[y][x]]
+
+
+def _face(kind: str, x: int, depth: int) -> str:
+    """Front face colour, `depth` px down from the lip (0..FACE-1)."""
+    if kind == "cliff":
+        if depth == 0:
+            return "grey_light"
+        return "ink" if depth == FACE - 1 or x % 6 == 2 else "grey_dark"
+    if kind == "junk":
+        if depth == FACE - 1:
+            return "ink"
+        return "orange" if depth == 0 else "red" if (x + depth) % 5 == 0 else "grey_dark"
+    # tree: shaded canopy underside with trunks between the crowns
+    if x % 8 in (3, 4) and depth >= 2:
+        return "bark"
+    return "ink" if depth == FACE - 1 else "leaf_dark"
+
+
+def _inside(mask: int, x: int, y: int, scallop: int) -> bool:
+    if not (0 <= y < 16):  # outside the tile: assume the corner's cell carries on unrounded
+        y = min(max(y, 0), 15)
+        cx = int(min(max(x, 0), 15) >= 8)
+        return bool(mask & (1 << (cx + 2 * int(y >= 8))))
+    if not (0 <= x < 16):
+        return bool(mask & (1 << (int(x >= 8) + 2 * int(y >= 8))))
+    cx, cy = int(x >= 8), int(y >= 8)
+    on = lambda a, b: bool(mask & (1 << (a + 2 * b)))
+    ax, ay = abs(x + 0.5 - 8), abs(y + 0.5 - 8)  # distance from the tile centre (where four cells meet)
+    bump = lambda t: round(scallop * (1 - abs(math.sin(math.pi * (t + 0.5) / 8))))  # rounded bumps, notches at cell corners and mid-edges
+    if on(cx, cy):
+        ex = ax - (0 if on(1 - cx, cy) else bump(y))
+        ey = ay - (0 if on(cx, 1 - cy) else bump(x))
+        if ex < 0 or ey < 0:
+            return False
+        if not on(1 - cx, cy) and not on(cx, 1 - cy) and ex < ROUND and ey < ROUND:
+            return math.hypot(ROUND - ex, ROUND - ey) <= ROUND
+        return True
+    if on(1 - cx, cy) and on(cx, 1 - cy):  # concave corner: fillet into the open quadrant
+        r = ROUND - 3
+        return ax < r and ay < r and math.hypot(r - ax, r - ay) > r
+    return False
+
+
+def blend_tile(kind: str, mask: int) -> Image.Image:
+    img = Image.new("RGBA", (T, T), (0, 0, 0, 0))
+    scallop = {"tree": 2, "water": 1}.get(kind, 1)
+    edge = "soil_dark" if kind == "water" else "leaf_dark" if kind == "tree" else "ink"
+    for y in range(T):
+        for x in range(T):
+            if not _inside(mask, x, y, scallop):
+                continue
+            c = _top(kind, x, y)
+            if any(not _inside(mask, x + dx, y + dy, scallop) for dx, dy in ((1, 0), (-1, 0), (0, -1))):
+                c = edge
+            if kind != "water":  # 3/4 view: open ground within FACE px below -> this pixel is the front face
+                drop = next((d for d in range(1, FACE + 1) if not _inside(mask, x, y + d, scallop)), 0)
+                if drop:
+                    c = _face(kind, x, FACE - drop)
+            elif not _inside(mask, x, y + 1, scallop):
+                c = edge
+            img.putpixel((x, y), P[c] + (255,))
+    return img
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     tl = tiles()
-    atlas = Image.new("RGBA", (T * len(tl), T))
+    atlas = Image.new("RGBA", (T * max(len(tl), 16), T * (1 + len(BLENDS))), (0, 0, 0, 0))
     for i, t in enumerate(tl):
         atlas.paste(t, (i * T, 0))
+    for row, kind in enumerate(BLENDS, 1):
+        for mask in range(1, 16):
+            atlas.paste(blend_tile(kind, mask), (mask * T, row * T))
     atlas.save(OUT / "tiles.png")
     for out, sprites in ((OUT, SPRITES), (CONCEPT, CONCEPT_SPRITES)):
         out.mkdir(parents=True, exist_ok=True)
