@@ -9,6 +9,8 @@ const H := 72
 const GROVE_RADIUS := 3
 const BLOCKING := [WATER, TREE, ROCK, HEDGE, CLIFF, JUNK]
 const BLENDS := [WATER, TREE, CLIFF, JUNK]  # dual-grid regions, atlas rows 1.. (make_placeholder_art.py BLENDS)
+const GROUND := [GRASS, TOXIC, BLIGHT, FROST, BARREN, GROVE]  # dual-grid ground, the atlas rows after BLENDS (FLOWERS blends as GRASS)
+const FLOWER_DECO := Vector2i(15, 0)  # blossoms only, drawn over the blended grass
 
 var cells := PackedByteArray()
 var toxicity := PackedFloat32Array()  # remaining pollution per cell; only the host's copy matters
@@ -17,7 +19,8 @@ var sites := []                       # {type, center: Vector2, cells, remaining
 var spawns := []                      # {site, type, pos, elite, kind?}
 var keycards := []                    # Keycard Run: {site, card: Vector2, switch: Vector2}, one per flamethrower
 var grove_center: Vector2
-var layer := TileMapLayer.new()
+var layer := TileMapLayer.new()  # topmost: single-cell objects (rocks, hedges, lone trees, flowers)
+var _ground := []                 # one dual-grid TileMapLayer per GROUND type; repainted as cells change
 var astar := AStarGrid2D.new()  # used by test bots
 
 
@@ -200,16 +203,26 @@ func _build_layer() -> void:
 	src.texture_region_size = Vector2i(T, T)
 	for i in JUNK + 1:
 		src.create_tile(Vector2i(i, 0))
-	for row in range(1, BLENDS.size() + 1):
+	src.create_tile(FLOWER_DECO)
+	for row in range(1, BLENDS.size() + GROUND.size() + 1):
 		for mask in range(1, 16):
 			src.create_tile(Vector2i(mask, row))
 	ts.add_source(src, 0)
-	layer.tile_set = ts
-	add_child(layer)
+	# Draw order: bare soil, ground blends, region blends, objects.
+	var soil := TileMapLayer.new()
+	soil.tile_set = ts
+	add_child(soil)
 	for i in cells.size():
-		# region cells show bare ground; their blend layer draws the rounded mass (lone trees keep their sprite)
-		var t: int = cells[i] if _blended(i % W, i / W) < 0 else DORMANT if (i % W * 7 + i / W * 13) % 5 else DORMANT2
-		layer.set_cell(Vector2i(i % W, i / W), 0, Vector2i(t, 0))
+		soil.set_cell(Vector2i(i % W, i / W), 0, Vector2i(DORMANT if (i % W * 7 + i / W * 13) % 5 else DORMANT2, 0))
+	for row in GROUND.size():
+		var g := TileMapLayer.new()
+		g.tile_set = ts
+		g.position = Vector2(-T, -T) / 2
+		add_child(g)
+		_ground.append(g)
+	for y in H + 1:
+		for x in W + 1:
+			_paint_ground(x, y)
 	# Dual grid: one layer per region type, offset half a cell, each tile picked by which of its four
 	# corner cells (cell centres) are that type. Regions never change after generation, so this is built once.
 	for row in BLENDS.size():
@@ -225,6 +238,49 @@ func _build_layer() -> void:
 						mask |= 1 << b
 				if mask:
 					blend.set_cell(Vector2i(x, y), 0, Vector2i(mask, row + 1))
+	layer.tile_set = ts
+	add_child(layer)
+	for i in cells.size():
+		_paint_object(i)
+
+
+## Repaint cell i after it changed: its object tile and the four ground blend tiles that touch it.
+func _paint(i: int) -> void:
+	_paint_object(i)
+	for d in 4:
+		_paint_ground(i % W + d % 2, i / W + d / 2)
+
+
+func _paint_object(i: int) -> void:
+	var t := cells[i]
+	var at := Vector2i(i % W, i / W)
+	if t == FLOWERS:
+		layer.set_cell(at, 0, FLOWER_DECO)
+	elif t == ROCK or t == HEDGE or (t == TREE and _blended(at.x, at.y) < 0):
+		layer.set_cell(at, 0, Vector2i(t, 0))
+	else:
+		layer.erase_cell(at)
+
+
+## Dual-grid tile (x, y) of every ground layer: its corners are cells (x-1..x, y-1..y).
+func _paint_ground(x: int, y: int) -> void:
+	var masks := []
+	masks.resize(GROUND.size())
+	masks.fill(0)
+	for b in 4:
+		var cx := x - 1 + b % 2
+		var cy := y - 1 + b / 2
+		if cx < 0 or cy < 0 or cx >= W or cy >= H:
+			continue
+		var t := cells[cy * W + cx]
+		var row := GROUND.find(GRASS if t == FLOWERS else t)
+		if row >= 0:
+			masks[row] |= 1 << b
+	for row in GROUND.size():
+		if masks[row]:
+			_ground[row].set_cell(Vector2i(x, y), 0, Vector2i(masks[row], BLENDS.size() + row + 1))
+		else:
+			_ground[row].erase_cell(Vector2i(x, y))
 
 
 ## Which BLENDS row cell (x, y) is drawn by, or -1. Off-map counts as forest (the border is trees);
@@ -313,7 +369,7 @@ func apply_cleared(idx: PackedInt32Array) -> void:
 			continue
 		toxicity[i] = 0.0
 		cells[i] = FLOWERS if (i * 2654435761) % 7 == 0 else GRASS
-		layer.set_cell(Vector2i(i % W, i / W), 0, Vector2i(cells[i], 0))
+		_paint(i)
 		if site_of[i] >= 0:
 			sites[site_of[i]].remaining -= 1
 
@@ -324,7 +380,7 @@ func apply_hedge(i: int, on: bool) -> void:
 	if not on and cells[i] != HEDGE:
 		return
 	cells[i] = HEDGE if on else GRASS
-	layer.set_cell(Vector2i(i % W, i / W), 0, Vector2i(cells[i], 0))
+	_paint(i)
 	astar.set_point_solid(Vector2i(i % W, i / W), on)
 
 
@@ -333,7 +389,7 @@ func apply_repolluted(i: int) -> void:
 		return
 	toxicity[i] = 1.0
 	cells[i] = Roster.POLLUTION[sites[site_of[i]].type].tile
-	layer.set_cell(Vector2i(i % W, i / W), 0, Vector2i(cells[i], 0))
+	_paint(i)
 	sites[site_of[i]].remaining += 1
 
 

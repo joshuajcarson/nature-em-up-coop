@@ -396,14 +396,14 @@ def tiles() -> list[Image.Image]:
         for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
             flowers.putpixel((fx + dx, fy + dy), P[c if (dx, dy) != (0, 0) else "straw"] + (255,))
     water = speckle("water", [("sky_blue", 0.15), ("ice", 0.04)], 5)
-    tree = speckle("soil", [("soil_dark", 0.1)], 6)
+    tree = Image.new("RGBA", (T, T), (0, 0, 0, 0))  # objects are transparent: the blended ground shows round them
     blob(tree, 8, 7, 7, "leaf_dark")
     blob(tree, 7, 6, 5.5, "leaf")
     blob(tree, 6, 4.5, 2.5, "leaf_light")
     for y in range(12, 16):
         for x in (7, 8):
             tree.putpixel((x, y), P["bark"] + (255,))
-    rock = speckle("soil", [("soil_dark", 0.1)], 8)
+    rock = Image.new("RGBA", (T, T), (0, 0, 0, 0))
     blob(rock, 8, 9, 6, "grey_dark")
     blob(rock, 7.5, 8, 5, "grey")
     blob(rock, 6, 6.5, 2, "grey_light")
@@ -437,8 +437,19 @@ def tiles() -> list[Image.Image]:
     blob(junk, 8, 5, 3.5, "grey")
     for x in range(3, 13):  # a bent pipe across the heap
         junk.putpixel((x, 12 - x // 3), P["ink"] + (255,))
+    global GROUND_TEX
+    GROUND_TEX = {"grass": grass, "toxic": toxic, "blight": blight, "frost": frost, "barren": barren, "grove": grove}
     return [dormant, dormant2, grass, flowers, water, tree, rock, toxic, blight, frost, barren, grove, hedge,
             cliff, junk]
+
+
+def flower_deco() -> Image.Image:
+    """Atlas row 0, column 15: just the FLOWERS blossoms, drawn over the blended grass."""
+    img = Image.new("RGBA", (T, T), (0, 0, 0, 0))
+    for fx, fy, c in [(3, 4, "pink"), (11, 3, "sun"), (7, 10, "white"), (13, 12, "mauve"), (2, 13, "sun")]:
+        for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
+            img.putpixel((fx + dx, fy + dy), P[c if (dx, dy) != (0, 0) else "straw"] + (255,))
+    return img
 
 
 # Dual-grid blend sets: atlas rows 1.. (BLENDS order must match world.gd BLENDS), column = corner mask.
@@ -446,6 +457,11 @@ def tiles() -> list[Image.Image]:
 # bit 1 top-left, 2 top-right, 4 bottom-left, 8 bottom-right set = that cell is the region's type.
 # Each region type: top-surface texture, outline, (face texture rows top->bottom or None), edge scallop depth.
 BLENDS = ["water", "tree", "cliff", "junk"]
+# Ground blend sets follow in the next atlas rows (world.gd GROUND): flat, no face, texture = the row-0 tile.
+GROUND = ["grass", "toxic", "blight", "frost", "barren", "grove"]
+GROUND_EDGE = {"grass": "leaf_dark", "toxic": "sludge", "blight": "deep_purple", "frost": "ice", "barren": "ash",
+               "grove": "leaf"}
+GROUND_TEX = {}  # filled by tiles()
 FACE = 5  # px of 3/4 front face where a region's south edge meets open ground
 ROUND = 7  # convex corner radius, px
 
@@ -544,6 +560,10 @@ def blend_tile(kind: str, mask: int) -> Image.Image:
         for x in range(T):
             if not _inside(mask, x, y, scallop):
                 continue
+            if kind in GROUND:  # ground: tile texture, rim on every edge
+                rim = any(not _inside(mask, x + dx, y + dy, scallop) for dx, dy in ((1, 0), (-1, 0), (0, -1), (0, 1)))
+                img.putpixel((x, y), P[GROUND_EDGE[kind]] + (255,) if rim else GROUND_TEX[kind].getpixel((x, y)))
+                continue
             c = _top(kind, x, y)
             if any(not _inside(mask, x + dx, y + dy, scallop) for dx, dy in ((1, 0), (-1, 0), (0, -1))):
                 c = edge
@@ -560,10 +580,12 @@ def blend_tile(kind: str, mask: int) -> Image.Image:
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     tl = tiles()
-    atlas = Image.new("RGBA", (T * max(len(tl), 16), T * (1 + len(BLENDS))), (0, 0, 0, 0))
+    atlas = Image.new("RGBA", (T * 16, T * (1 + len(BLENDS) + len(GROUND))), (0, 0, 0, 0))
+    assert len(tl) < 16
     for i, t in enumerate(tl):
         atlas.paste(t, (i * T, 0))
-    for row, kind in enumerate(BLENDS, 1):
+    atlas.paste(flower_deco(), (15 * T, 0))
+    for row, kind in enumerate(BLENDS + GROUND, 1):
         for mask in range(1, 16):
             atlas.paste(blend_tile(kind, mask), (mask * T, row * T))
     atlas.save(OUT / "tiles.png")

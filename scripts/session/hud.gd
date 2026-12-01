@@ -80,7 +80,7 @@ func _process(delta: float) -> void:
 			ready = "  READY (E / Y)" + ("  partner ready too: press together!" if session.partner_charged(me.peer_id) else "")
 		lines.append("%s [%s%s]%s" % [Roster.ABILITIES[me.choice.special].name, "#".repeat(bar), "-".repeat(10 - bar), ready])
 		var cell: int = session.world.cell_at(me.position)
-		var type: String = session.world.pollution_type(cell) if cell >= 0 and session.world.is_polluted(cell) else ""
+		var type: String = session.world.pollution_type(cell) if cell >= 0 else ""  # whole site, cleansed cells too
 		if type != "":
 			var m := Roster.multiplier(me.class_id, type)
 			lines.append("%s  %s" % [Roster.POLLUTION[type].name, "STRONG x%.1f" % m if m > 1 else ("weak x%.1f" % m if m < 1 else "")])
