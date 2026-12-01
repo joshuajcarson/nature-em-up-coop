@@ -20,7 +20,7 @@ const POLLUTION := {
 ## Run rules
 const SITE_COUNT_MIN := 6         # sites per map, rolled from the seed; at least one of each pollution type
 const SITE_COUNT_MAX := 12
-const WALL_FREQUENCY := 0.05      # impassable regions (cliffs, forest, junkyards): lower = bigger blobs
+const WALL_FREQUENCY := 0.03      # impassable regions (cliffs, forest, junkyards): lower = bigger blobs
 const WALL_THRESHOLD := 0.2       # noise above this is a wall; higher = fewer walls
 const WALL_EDGE_BAND := 12.0      # tiles from the map edge where walls thicken, so maps aren't rectangles
 const WALL_EDGE_BIAS := 0.55

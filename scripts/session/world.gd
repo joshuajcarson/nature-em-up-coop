@@ -45,6 +45,8 @@ func generate(seed_value: int, showcase := false) -> void:
 	kinds.seed = seed_value + 2
 	kinds.frequency = 0.02
 	grove_center = (Vector2(gc) + Vector2(0.5, 0.5)) * T
+	var region := PackedByteArray()  # 1 = part of a big impassable region (or the map border)
+	region.resize(n)
 	for y in H:
 		for x in W:
 			var v := noise.get_noise_2d(x, y)
@@ -60,9 +62,16 @@ func generate(seed_value: int, showcase := false) -> void:
 				t = wall
 			if x == 0 or y == 0 or x == W - 1 or y == H - 1:
 				t = TREE
+				wall = TREE
+			if wall >= 0:
+				region[y * W + x] = 1
 			if Vector2i(x, y).distance_to(gc) <= GROVE_RADIUS + 1:
 				t = GROVE if Vector2i(x, y).distance_to(gc) <= GROVE_RADIUS else DORMANT
 			cells[y * W + x] = t
+	# Lone trees and rocks only where they hug a region, so open ground has no maze of single-tile snags.
+	for i in n:
+		if not region[i] and cells[i] in [TREE, ROCK] 				and not (region[i - 1] or region[i + 1] or region[i - W] or region[i + W]):
+			cells[i] = DORMANT if (i % W * 7 + i / W * 13) % 5 else DORMANT2
 
 	# sites: every pollution type at least once, spread apart, away from the grove
 	var types: Array = Roster.POLLUTION.keys()
