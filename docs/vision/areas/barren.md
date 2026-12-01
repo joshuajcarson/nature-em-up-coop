@@ -124,4 +124,5 @@ Spotter mark range and how much faster machines charge while you're marked; mach
 - [`64834f2`](https://github.com/joshuajcarson/nature-em-up-coop/commit/64834f2f3529ec3c6f20fe0619fc60866fbeca9d) Creatures wind up, strike and each have a move of their own; Mortar Pit joins the Wasteland
 - [`f76f820`](https://github.com/joshuajcarson/nature-em-up-coop/commit/f76f820a96b436b66f9706b0cf8d597d6799cb11) feat: Spotter Drone hovers over Dust Wasteland sites and marks players for the Mortar Pits
 - [`51c2a37`](https://github.com/joshuajcarson/nature-em-up-coop/commit/51c2a379c74635c862130e764503a172a5ff7e10) feat: nine planned enemies drawn and spawning, three or more per area
+- [`f2cd8c5`](https://github.com/joshuajcarson/nature-em-up-coop/commit/f2cd8c56e5f8cf93037519f42ff0717b87610b70) feat: Dust Wasteland goals, Silence the Guns and Keycard Run
 <!-- built-in:end -->
