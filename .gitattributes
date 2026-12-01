@@ -2,3 +2,8 @@
 *.sh text eol=lf
 *.gd text eol=lf
 *.png binary
+# Godot rewrites these with LF on every import/save; check them out as LF so they don't show as changed
+*.import text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.godot text eol=lf
