@@ -13,7 +13,8 @@ var cells := PackedByteArray()
 var toxicity := PackedFloat32Array()  # remaining pollution per cell; only the host's copy matters
 var site_of := PackedInt32Array()     # site index per cell, -1 if none
 var sites := []                       # {type, center: Vector2, cells, remaining, goal, special, done, hold, beacons, lit, left}
-var spawns := []                      # {site, type, pos, elite}
+var spawns := []                      # {site, type, pos, elite, kind?}
+var keycards := []                    # Keycard Run: {site, card: Vector2, switch: Vector2}, one per flamethrower
 var grove_center: Vector2
 var layer := TileMapLayer.new()
 var astar := AStarGrid2D.new()  # used by test bots
@@ -119,12 +120,28 @@ func generate(seed_value: int, showcase := false) -> void:
 		if sites[i].goal == "shelter":  # beacons ringed halfway out, inside the site (its cells overwrite walls)
 			for k in Roster.SHELTER.beacons:
 				sites[i].beacons.append({"pos": sites[i].center + Vector2.from_angle(TAU * k / Roster.SHELTER.beacons) * radius * 0.5 * T, "done": false})
+		if sites[i].goal == "keycard":  # flamethrowers on the site's long axis, each guarding the switch in front of it
+			for k in Roster.KEYCARD.count:
+				var a := Vector2.from_angle(PI / 2 + TAU * k / Roster.KEYCARD.count)
+				var ft: Vector2 = sites[i].center + a * radius * 0.6 * T
+				var sw: Vector2 = sites[i].center + a * radius * 0.3 * T
+				var card: Vector2 = sites[i].center + a.rotated(PI / 4) * radius * 0.7 * T  # off the guns' axis
+				for at in [ft, sw, card]:
+					_pollute(cell_at(at), i)
+				spawns.append({"site": i, "type": type, "pos": ft, "elite": false, "kind": "flamethrower"})
+				keycards.append({"site": i, "card": card, "switch": sw})
 		var slot := 0
+		var mslot := 0
 		for kind in Roster.POLLUTION[type].get("extras", {}):
 			var kpack: int = Roster.MOVES.get(kind, {}).get("pack", 1)
 			for j in Roster.POLLUTION[type].extras[kind]:
 				var off: Vector2
-				if kind in Roster.STILL:  # in a ring near the centre, which is always polluted, so machines don't sink at once
+				if Roster.MOVES.get(kind, {}).has("mark"):  # guns sit apart, on marked ground that's all polluted
+					off = Vector2.from_angle(PI * mslot) * radius * 0.6 * T
+					mslot += 1
+					for mc in mark_cells(sites[i].center + off, kind, -1):
+						_pollute(mc, i)
+				elif kind in Roster.STILL:  # in a ring near the centre, which is always polluted, so machines don't sink at once
 					off = Vector2.from_angle(TAU * slot / 6.0) * T * 1.5
 					slot += 1
 				elif j % kpack == 0:
@@ -203,6 +220,30 @@ func is_walkable(p: Vector2) -> bool:
 
 func is_polluted(i: int) -> bool:
 	return cells[i] >= TOXIC and cells[i] <= BARREN
+
+
+## Generation: cell `c` joins site `i`, polluted (marked ground and keycard spots are always on the site).
+func _pollute(c: int, i: int) -> void:
+	if c < 0 or site_of[c] == i:
+		return
+	cells[c] = Roster.POLLUTION[sites[i].type].tile
+	toxicity[c] = 1.0
+	site_of[c] = i
+	sites[i].cells += 1
+	sites[i].remaining += 1
+
+
+## Silence the Guns: the square of cells round a machine's base (Roster.MOVES[kind].mark tiles out), restricted to
+## site `site` (-1: all). Every peer computes it from the machine's home, so nothing travels over the network.
+func mark_cells(pos: Vector2, kind: String, site: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var r: int = Roster.MOVES.get(kind, {}).get("mark", -1)
+	var c := Vector2i(pos / T)
+	for y in range(c.y - r, c.y + r + 1):
+		for x in range(c.x - r, c.x + r + 1):
+			if x >= 0 and y >= 0 and x < W and y < H and (site < 0 or site_of[y * W + x] == site):
+				out.append(y * W + x)
+	return out
 
 
 func pollution_type(i: int) -> String:

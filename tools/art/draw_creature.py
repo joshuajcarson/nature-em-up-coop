@@ -803,6 +803,39 @@ def sweep_gun() -> dict[str, list[Image.Image]]:
     return {"front": frames}
 
 
+# --- Flamethrower: a fuel-tank turret bolted to a plinth (Keycard Run); pilot light, then the nozzle roars ---
+FLAMER = lines("""
+....kkkk....kkkk....
+...kooook..koooook..
+...koyook..kooyook..
+...koooookkkooooook.
+...kooookEEkoooook..
+...kkkkkkEEkkkkkkk..
+.......keEEek.......
+.......keEEek.......
+......kkkeekkk......
+.....kEEEEEEEEk.....
+....kEEEEEEEEEEk....
+....kkkkkkkkkkkk....
+""")
+
+
+def flamethrower() -> dict[str, list[Image.Image]]:
+    frames = []
+    for i in range(4):
+        rows = list(FLAMER)
+        if i == 1:  # pilot light at the nozzle
+            rows[8] = "......kkkYYkkk......"
+        if i == 2:  # firing: the nozzle glows and the tanks flash
+            rows[6:9] = [".......kyYYyk.......", ".......kyYYyk.......", "......kkkyykkk......"]
+            rows[2] = "...kryyok..kooyrok.."
+        f = grid(rows, 20, 14, 2)
+        if i == 3:  # smoke
+            f.alpha_composite(grid([".........h.h........", "..........h........."], 20, 14, 0))
+        frames.append(f)
+    return {"front": frames}
+
+
 # --- Flame tractor: an orange farm tractor with a flame nozzle bolted to the front; treads roll as it drives ---
 TRACTOR_FRONT = lines("""
 ......kkkkkkkk......
@@ -926,7 +959,7 @@ CREATURES = {"dust_husk": (husk, 6), "sludgeling": (sludgeling, 5), "blightmoth"
              "leaking_vat": (vat, 4), "drum_slinger": (drum_slinger, 5), "spore_bloater": (spore_bloater, 6),
              "hedge_crawler": (hedge_crawler, 5), "rad_tick": (rad_tick, 12), "fallout_hulk": (fallout_hulk, 4),
              "sweep_gun": (sweep_gun, 6), "flame_tractor": (flame_tractor, 8), "mine": (mine, 6), "spill_colossus": (spill_colossus, 4),
-             "moth_nest": (moth_nest, 4)}  # id: (frames, fps)
+             "moth_nest": (moth_nest, 4), "flamethrower": (flamethrower, 6)}  # id: (frames, fps)
 ATTACK_FPS = 10  # attack_* play in 0.4 s: Roster.ATTACK_WINDUP
 
 

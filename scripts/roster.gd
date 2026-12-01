@@ -37,7 +37,7 @@ const GOALS := {
 	"toxic": {"default": "cap_leaks", "special": "colossus"},
 	"blight": {"default": "nests", "special": "great_bloater"},
 	"frost": {"default": "shelter", "special": "hold"},
-	"barren": {"default": "clear", "special": ""},
+	"barren": {"default": "silence", "special": "keycard"},
 }
 ## What the HUD tells you while you stand in a site with that goal.
 const GOAL_INFO := {
@@ -48,7 +48,13 @@ const GOAL_INFO := {
 	"hold": {"name": "King of the Hill", "desc": "stand in the beacon while waves pour in"},
 	"nests": {"name": "Burn the Nests", "desc": "break every moth nest before the swarm buries you"},
 	"shelter": {"name": "Shelter Run", "desc": "cleanse each lit beacon's patch before it goes dark"},
+	"silence": {"name": "Silence the Guns", "desc": "restore the marked ground under every gun, and wreck the tractor"},
+	"keycard": {"name": "Keycard Run", "desc": "carry keycards to the switches to shut every flamethrower down"},
 }
+## Silence the Guns: machines with "mark" sink once every cell of the square this many tiles round their base is restored.
+const MARK_COLOR := "red"
+## Keycard Run: this many flamethrowers, each with a switch in front of it and a keycard lying nearby; px to pick up / use.
+const KEYCARD := {"count": 2, "radius": 12.0}
 ## King of the Hill: standing in the beacon fills the timer, leaving it drains it; creatures pour in while it's held.
 const HOLD := {"radius": 56.0, "time": 30.0, "drain": 0.5, "wave": 5.0, "wave_size": 3, "max_alive": 12}
 ## Burn the Nests: this many Moth Nests per site (MOVES.moth_nest has their spawn rate).
@@ -87,15 +93,15 @@ const CREATURES := {"dusthusk": "res://art/creatures/dust_husk", "sludgeling": "
 		"leaking_vat": "res://art/creatures/leaking_vat", "drum_slinger": "res://art/creatures/drum_slinger",
 		"spore_bloater": "res://art/creatures/spore_bloater", "hedge_crawler": "res://art/creatures/hedge_crawler",
 		"rad_tick": "res://art/creatures/rad_tick", "fallout_hulk": "res://art/creatures/fallout_hulk",
-		"sweep_gun": "res://art/creatures/sweep_gun", "flame_tractor": "res://art/creatures/flame_tractor",
+		"sweep_gun": "res://art/creatures/sweep_gun", "flame_tractor": "res://art/creatures/flame_tractor", "flamethrower": "res://art/creatures/flamethrower",
 		"mine": "res://art/creatures/mine",
 		"spill_colossus": "res://art/creatures/spill_colossus",
 		"great_bloater": "res://art/creatures/spore_bloater", "moth_nest": "res://art/creatures/moth_nest"}  # a Spore Bloater drawn `scale` times bigger
 ## 4 frames each; left mirrors right. Walkers also wind up and strike (attack_*).
 const WALKER_ANIMS := ["front", "walk_right", "walk_up", "attack_right", "attack_down", "attack_up"]
 const ANIMS := {"mortar_pit": ["front"], "spotter_drone": ["front"], "leaking_vat": ["front"], "sweep_gun": ["front"],
-		"mine": ["front"], "moth_nest": ["front"]}  # front-only kinds; front is also their attack cycle
-const STILL := ["mortar_pit", "leaking_vat", "sweep_gun", "mine", "moth_nest"]  # stationary kinds (session.gd _still)
+		"mine": ["front"], "moth_nest": ["front"], "flamethrower": ["front"]}  # front-only kinds; front is also their attack cycle
+const STILL := ["mortar_pit", "leaking_vat", "sweep_gun", "mine", "moth_nest", "flamethrower"]  # stationary kinds (session.gd _still)
 
 const ELITE := {"hp": 4.0, "speed": 0.8, "damage": 2.0, "aggro": 160.0, "reach": 18.0}
 const ATTACK_WINDUP := 0.4        # a creature winds up (its attack_* animation) before the hit lands; out of reach by then = dodged
@@ -113,13 +119,16 @@ const MOVES := {
 	# Area attackers ("blast"): the ground warns in the attack's shape for `windup` s, then it lands (session.gd _telegraph).
 	# Shapes: circle (filled; "aim" puts it under you, else round the creature), ring (widening shockwave), line, cone.
 	"mortar_pit": {"hp": 60.0, "range": 150.0, "windup": 1.2, "cooldown": 3.5, "radius": 18.0, "damage": 16.0,
-		"blast": "circle", "aim": true, "color": "red", "sinks": true},
+		"blast": "circle", "aim": true, "color": "red", "mark": 1, "immune": true},
 	"sweep_gun": {"hp": 60.0, "range": 140.0, "windup": 1.3, "cooldown": 4.0, "length": 140.0, "width": 7.0, "damage": 16.0,
-		"blast": "line", "color": "red", "sinks": true},
+		"blast": "line", "color": "red", "mark": 1, "immune": true},
 	"mine": {"hp": 10.0, "range": 14.0, "reveal": 56.0, "windup": 0.6, "cooldown": 99.0, "radius": 22.0, "damage": 18.0,
 		"blast": "circle", "color": "red", "sinks": true, "pops": true},
 	"flame_tractor": {"hp": 70.0, "speed": 18.0, "range": 40.0, "windup": 0.7, "cooldown": 2.6, "radius": 48.0, "angle": 70.0,
 		"damage": 12.0, "blast": "cone", "color": "orange"},
+	# Keycard Run guard: nothing hurts it; a keycard at its switch shuts it down
+	"flamethrower": {"hp": 1.0, "range": 52.0, "windup": 0.9, "cooldown": 2.4, "radius": 56.0, "angle": 70.0,
+		"damage": 14.0, "blast": "cone", "color": "orange", "immune": true},
 	"leaking_vat": {"hp": 90.0, "range": 90.0, "windup": 1.4, "cooldown": 5.0, "radius": 36.0, "damage": 6.0,
 		"blast": "circle", "color": "toxic", "repollute": true},
 	# Chemical Sludge boss (the "colossus" special): a trail three tiles wide, and a slam whose sludge ring has a gap to dash

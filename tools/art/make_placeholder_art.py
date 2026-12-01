@@ -27,6 +27,32 @@ KEY = {
 }
 
 SPRITES = {
+    # Keycard Run (Dust Wasteland special): the card lying in the open, and the switch it shuts a flamethrower down at
+    "keycard": """
+....kkkkkkkk
+...kYYYYYYYYk
+...kYkkkYYYYk
+...kYkrkYeeYk
+...kYkkkYYYYk
+...kYeeeeeeYk
+...kYYYYYYYYk
+....kkkkkkkk
+""",
+    "switch": """
+.....kkkkkk
+....kEEEEEEk
+....kEkkkkEk
+....kEkYYkEk
+....kEkkkkEk
+....kErrrrEk
+....kEEEEEEk
+.....kkeekk
+......keek
+......keek
+....kkkeekkk
+...kEEEEEEEEk
+...kkkkkkkkkk
+""",
     "mycelia": """
 .....kkkkkk
 ...kkmmmpppkk
