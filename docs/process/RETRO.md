@@ -1,7 +1,12 @@
 # Retros
 
 Log of repeated manual work and what was done about it. Newest first.
-Cadence and method: see "Retro and process sessions" in [CLAUDE.md](../../CLAUDE.md).
+Every ~5 feature sessions (or weekly), run a **process session** instead of a feature session:
+1. Skim recent commits, this file, and session transcripts for actions repeated by hand.
+2. Convert each repeated action into the cheapest fitting tool: script in `tools/` > project skill > hook > agent.
+3. Fix code-health items found along the way (dead code, duplicated logic, slow paths), each as its own `process:` or `refactor:` commit.
+4. Prune the backlog: close stale or done issues, and check `docs/ROADMAP.md` still matches what's open.
+5. Append a dated entry below: what repeated, what was automated, what's still manual and why.
 
 ## 2026-11-29: prototype session
 
