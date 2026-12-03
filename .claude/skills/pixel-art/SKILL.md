@@ -1,13 +1,12 @@
 ---
 name: pixel-art
-description: Make or change any game art (characters, enemies, creatures, concept sprites, tiles, animations) as hand-authored, palette-locked ASCII pixel art. Use for every art request in this project; Forge is on hold until the maintainer says otherwise.
+description: Make or change any game art (characters, creatures, sprites, tiles, animations) as palette-locked ASCII pixel art. Use for every art request in this project.
 ---
 
 # Pixel art: the project's art method
 
 Every sprite is ASCII drawn in a Python script, one character per pixel, mapped to the locked palette.
-Deterministic, palette-safe by construction, fast to iterate, and one unified look. **Don't use Forge**
-(`tools/forge.py`, `tools/art/forge_generate.py`) until the maintainer says otherwise.
+Deterministic, palette-safe by construction, fast to iterate, and one unified look. Forge is on hold (see CLAUDE.md).
 
 ## Where art lives
 
@@ -33,9 +32,8 @@ Palette letters are `KEY` in `make_placeholder_art.py` (`k` ink, `f` skin, `p`/`
 
 ## Rules
 
-- Quality target: late NES / early SNES (docs/FORGE_SETUP.md §5): about 4-8 palette colours per sprite, 1 px ink
+- Quality target: late NES / early SNES: about 4-8 palette colours per sprite, 1 px ink
   outline, flat fills with at most one shade, no dithering or noise.
-
 - Feet on the bottom row; a stopped character stands on frame 0, so frame 0 of a walk must read as standing.
 - Keep the body centred in the frame so `flip_h` mirrors cleanly.
 - `python tools/art/check_palette.py` must pass (`tools/check.sh` runs it); `tests/test_sheet.gd` checks every class
